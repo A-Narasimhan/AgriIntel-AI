@@ -117,6 +117,10 @@ uvicorn app.main:app --reload
 python scripts/build_knowledge_base.py
 ```
 
+The normal build uses additive/upsert ingestion and preserves existing ChromaDB
+data. To explicitly recreate the collection, use `python
+scripts/build_knowledge_base.py --reset`.
+
 ### 4. Run the frontend
 
 ```bash

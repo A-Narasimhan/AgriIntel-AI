@@ -66,11 +66,20 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
+def repair_chunk_start(text: str) -> str:
+    """Drop a legacy overlap fragment when a stored chunk starts mid-sentence."""
+    cleaned = text.strip()
+    if not cleaned or not cleaned[0].islower():
+        return cleaned
+    boundary = re.search(r"[.!?]\s+", cleaned)
+    return cleaned[boundary.end():].lstrip() if boundary else cleaned
+
+
 def _overlap_from_sentence_boundary(text: str, overlap: int) -> str:
     """Keep overlap context without starting the next chunk mid-sentence."""
     tail = text[-overlap:] if len(text) > overlap else text
     boundary = max(tail.rfind("."), tail.rfind("!"), tail.rfind("?"))
-    return tail[boundary + 1:].strip() if boundary >= 0 else tail.strip()
+    return tail[boundary + 1:].strip() if boundary >= 0 else ""
 
 
 def chunk_page_text(
@@ -156,9 +165,10 @@ def chunk_page_text(
                             overlap_text = _overlap_from_sentence_boundary(sub_chunk, chunk_overlap)
                             sub_chunk = f"{overlap_text} {sent}".strip()
                         else:
-                            # Hard split if sentence is unusually long
+                            # Preserve an unusually long sentence instead of
+                            # creating a citation fragment that starts mid-sentence.
                             chunks.append({
-                                "text": sent[:chunk_size],
+                                "text": sent,
                                 "metadata": {
                                     **base_metadata,
                                     "page": page_number,
@@ -166,7 +176,7 @@ def chunk_page_text(
                                 }
                             })
                             chunk_idx += 1
-                            sub_chunk = sent[chunk_size - chunk_overlap:]
+                            sub_chunk = ""
                 current_chunk = sub_chunk
 
     if current_chunk and len(current_chunk) >= min_chunk_length:

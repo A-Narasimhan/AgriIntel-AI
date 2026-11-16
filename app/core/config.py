@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 100
     default_top_k: int = 4
+    retrieval_mode: str = "enhanced"
+    reranker_enabled: bool = False
+    reranker_model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    reranker_candidate_k: int = 20
 
     # Supported Crops
     supported_crops: List[str] = ["rice", "cotton", "maize", "groundnut", "soybean"]

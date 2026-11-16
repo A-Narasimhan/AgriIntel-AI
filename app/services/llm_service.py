@@ -9,15 +9,30 @@ without hardcoding API keys or dependencies.
 import re
 from typing import List, Optional, Tuple
 import json
+import logging
 import httpx
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext, SourceReference
 from app.rag.metadata import normalize_crop_name
 
+logger = logging.getLogger(__name__)
+
 
 class LLMService:
     """Manages prompt engineering, evidence grounding, and LLM calls."""
+
+    def _source_registry_entry(self, source_name: str) -> dict:
+        try:
+            with settings.sources_registry_path.open("r", encoding="utf-8") as registry_file:
+                registry = json.load(registry_file)
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.warning("Source registry unavailable; citation links omitted: %s", exc)
+            return {}
+        for source in registry.get("sources", []):
+            if source.get("filename") == source_name:
+                return source
+        return {}
 
     @property
     def provider(self) -> str:
@@ -47,7 +62,13 @@ class LLMService:
             "'Reliable supporting information was not found in the curated ICAR knowledge base for this query.'\n"
             "5. Cite the source document, institution, and page number for every specific recommendation made.\n"
             "6. Clearly distinguish dynamic weather observations from static agricultural best practices.\n"
-            "7. Keep the advisory practical, clear, and actionable for farmers."
+            "7. Organize disease and pest answers into identification/symptoms, prevention, "
+            "and treatment/management only when the evidence supports those categories; "
+            "state when a category is not covered.\n"
+            "8. Before repeating any pesticide, fungicide, fertilizer, or chemical dose, "
+            "verify that the same retrieved evidence passage explicitly supports the requested "
+            "crop and named target. Otherwise provide a caution and do not give an actionable dose.\n"
+            "9. Keep the advisory practical, clear, and actionable for farmers."
         )
 
         # Format retrieved evidence
@@ -299,11 +320,36 @@ class LLMService:
                 return False
 
         groups = intent_groups[detected_intent]
+        known_subject_terms = (
+            LLMService._named_disease_terms(query)
+            if detected_intent == "disease"
+            else LLMService._named_pest_terms(query)
+            if detected_intent == "pest"
+            else []
+        )
+        ignored_subject_terms = {
+            "what", "which", "how", "should", "could", "would", "about",
+            "manage", "management", "control", "treat", "treatment",
+            "prevent", "prevention", "symptom", "symptoms", "disease",
+            "diseases", "pest", "pests", "insect", "insects",
+            normalize_crop_name(crop or ""),
+        }
+        unknown_subject_terms = [
+            term for term in re.findall(r"[a-z]+", query_lower)
+            if len(term) > 3 and term not in ignored_subject_terms
+        ]
 
         for chunk in chunks:
             if crop and normalize_crop_name(chunk.crop) != normalize_crop_name(crop):
                 continue
             content = chunk.text.lower()
+            if (
+                detected_intent in ("disease", "pest")
+                and not known_subject_terms
+                and unknown_subject_terms
+                and not all(term in content for term in unknown_subject_terms)
+            ):
+                continue
 
             # For irrigation questions, require BOTH water-management
             # evidence and a relevant stage/stress/scheduling signal in the same chunk.
@@ -401,6 +447,11 @@ class LLMService:
                     or LLMService._matches_named_disease(chunk.text, named_disease_terms)
                 )
             ]
+            if not named_disease_terms and unknown_subject_terms:
+                eligible_chunks = [
+                    text for text in eligible_chunks
+                    if all(term in text for term in unknown_subject_terms)
+                ]
             return bool(eligible_chunks) and LLMService._has_requested_disease_evidence(
                 " ".join(eligible_chunks), query_lower
             )
@@ -517,6 +568,29 @@ class LLMService:
             if re.search(rf"\b{re.escape(term)}\b", query_lower)
         ]
 
+    @staticmethod
+    def _matches_crop_context(chunk: RetrievedChunk, crop: str, query: str) -> bool:
+        """Keep generic-metadata passages when their text supports the requested subject."""
+        chunk_crop = normalize_crop_name(chunk.crop)
+        if chunk_crop == normalize_crop_name(crop):
+            return True
+        content = chunk.text.lower()
+        crop_terms = {
+            "rice": ("rice", "paddy", "dhan"),
+            "cotton": ("cotton", "kapas"),
+            "maize": ("maize", "corn", "makkai"),
+            "groundnut": ("groundnut", "peanut", "mungphali"),
+            "soybean": ("soybean", "soya"),
+        }.get(normalize_crop_name(crop), (normalize_crop_name(crop),))
+        if any(term in content for term in crop_terms):
+            return True
+        named_terms = LLMService._named_disease_terms(query) + LLMService._named_pest_terms(query)
+        if bool(named_terms) and any(
+            re.search(rf"\b{re.escape(term)}\b", content)
+            for term in named_terms
+        ):
+            return True
+        return chunk_crop in (None, "", "general")
 
     async def generate_advisory(
         self,
@@ -527,13 +601,21 @@ class LLMService:
         chunks: List[RetrievedChunk],
         crop_stage: Optional[str] = None,
         intent: Optional[str] = None,
+        intents: Optional[List[str]] = None,
     ) -> Tuple[str, List[SourceReference], bool]:
         """
         Generate grounded advisory.
         Returns (advisory_text, sources_list, is_evidence_grounded).
         """
 
-        if intent == "pest" and not self._named_pest_terms(query):
+        requested_intents = [
+            value for value in (intents or ([intent] if intent else []))
+            if value and value != "general"
+        ]
+        if not requested_intents and intent:
+            requested_intents = [intent]
+
+        if "pest" in requested_intents and not self._named_pest_terms(query):
             advisory = (
                 f"Please identify the specific {crop.capitalize()} pest you are "
                 "observing, such as a named insect or symptom, so that the "
@@ -541,17 +623,16 @@ class LLMService:
             )
             return advisory, [], False
 
-        if intent == "disease":
-            relevant_chunks = [
-                c for c in chunks
-                if (not crop or normalize_crop_name(c.crop) == normalize_crop_name(crop))
-                and self._chunk_supports_disease_aspect(c.text, query)
-            ]
-        else:
-            relevant_chunks = [
-                c for c in chunks
-                if self._has_relevant_evidence(query, [c], intent=intent, crop=crop)
-            ]
+        relevant_chunks = [
+            c for c in chunks
+            if (not crop or self._matches_crop_context(c, crop, query))
+            and any(
+                self._has_relevant_evidence(
+                    query, [c], intent=requested_intent, crop=crop
+                )
+                for requested_intent in (requested_intents or [intent])
+            )
+        ]
 
         preferred_regions = self._location_regions(location)
         regional_limit = False
@@ -567,9 +648,18 @@ class LLMService:
                 relevant_chunks = []
                 regional_limit = True
 
-        if not relevant_chunks or not self._has_relevant_evidence(
-            query, relevant_chunks, intent=intent, crop=crop
-        ):
+        intent_coverage = all(
+            any(
+                (
+                    self._has_relevant_evidence(
+                        query, [c], intent=requested_intent, crop=crop
+                    )
+                )
+                for c in relevant_chunks
+            )
+            for requested_intent in (requested_intents or [intent])
+        )
+        if not relevant_chunks or not intent_coverage:
             if regional_limit:
                 advisory = (
                     f"The curated evidence found for this {crop.capitalize()} disease "
@@ -601,11 +691,14 @@ class LLMService:
         # Collect source references strictly for evidence actually used
         sources: List[SourceReference] = []
         for c in relevant_chunks:
+            source_entry = self._source_registry_entry(c.source)
             sources.append(
                 SourceReference(
                     source_id=c.source,
                     title=c.title,
                     crop=c.crop,
+                    institution=source_entry.get("institution"),
+                    source_url=source_entry.get("source_url"),
                     page=c.page,
                     year=c.year,
                     excerpt=c.text[:180] + "..." if len(c.text) > 180 else c.text,
@@ -666,10 +759,72 @@ class LLMService:
         lines.append("\n**Curated Agricultural Recommendations**:")
         for idx, chunk in enumerate(chunks[:3], 1):
             source_citation = f"[Source: {chunk.title} ({chunk.source}), Page {chunk.page or 1}]"
-            # Extract first 2-3 sentences from chunk
             text_cleaned = chunk.text.replace("\n", " ").strip()
-            sentences = [s.strip() for s in text_cleaned.split(".") if len(s.strip()) > 15]
-            summary_sentences = ". ".join(sentences[:3]) + "." if sentences else text_cleaned[:250] + "..."
+            sentences = [
+                sentence.strip()
+                for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text_cleaned)
+                if len(sentence.strip()) > 15
+            ]
+            named_terms = (
+                self._named_disease_terms(query)
+                + self._named_pest_terms(query)
+            )
+            focused = [
+                sentence for sentence in sentences
+                if any(
+                    re.search(rf"\b{re.escape(term)}\b", sentence.lower())
+                    for term in named_terms
+                )
+            ]
+            selected_sentences = focused[:3] if focused else sentences[:3]
+            verified_sentences = []
+            crop_terms = {
+                "rice": ("rice", "paddy"),
+                "cotton": ("cotton",),
+                "maize": ("maize", "corn"),
+                "groundnut": ("groundnut", "peanut"),
+                "soybean": ("soybean", "soya"),
+            }.get(normalize_crop_name(crop), (normalize_crop_name(crop),))
+            chemical_pattern = re.compile(
+                r"\b(?:spray|fungicide|insecticide|herbicide|pesticide|dose|"
+                r"\d+(?:\.\d+)?\s*(?:g|kg|ml|l|%|litre|liter))\b",
+                re.IGNORECASE,
+            )
+            for sentence in selected_sentences:
+                if chemical_pattern.search(sentence):
+                    has_crop_context = any(
+                        re.search(rf"\b{re.escape(term)}\b", text_cleaned, re.IGNORECASE)
+                        for term in crop_terms
+                    )
+                    has_subject_context = any(
+                        re.search(rf"\b{re.escape(term)}\b", text_cleaned, re.IGNORECASE)
+                        for term in named_terms
+                    )
+                    if not (has_crop_context and has_subject_context):
+                        caution = (
+                            "The retrieved passage mentions a chemical recommendation, "
+                            "but its crop and target context is insufficient to provide a safe dose."
+                        )
+                        if caution not in verified_sentences:
+                            verified_sentences.append(caution)
+                        continue
+                verified_sentences.append(sentence)
+            summary_sentences = (
+                ". ".join(sentence.rstrip(".!?") for sentence in verified_sentences) + "."
+                if verified_sentences
+                else text_cleaned[:250] + "..."
+            )
+            summary_lower = summary_sentences.lower()
+            if any(term in summary_lower for term in ("symptom", "lesion", "signs", "identify")):
+                category = "Identification / Symptoms"
+            elif any(term in summary_lower for term in (
+                "prevent", "prevention", "sanitation", "seed treatment",
+                "monitor", "rotation",
+            )):
+                category = "Prevention"
+            else:
+                category = "Treatment / Management"
+            summary_sentences = f"**{category}**: {summary_sentences}"
             lines.append(f"{idx}. {summary_sentences}\n   ↳ *Citation*: {source_citation}")
 
         lines.append(

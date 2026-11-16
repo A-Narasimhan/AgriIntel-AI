@@ -5,7 +5,11 @@ metadata filtering and optional intent-based evidence filtering.
 """
 
 import re
-from typing import List, Optional, Tuple
+import logging
+import math
+from difflib import SequenceMatcher
+from collections import Counter
+from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk
@@ -14,6 +18,8 @@ from app.rag.vector_store import vector_store
 from app.rag.metadata import normalize_crop_name
 from app.services.query_service import query_service
 
+logger = logging.getLogger(__name__)
+
 
 class RetrievalService:
     """Orchestrates query embedding and crop/intent-filtered retrieval."""
@@ -21,6 +27,210 @@ class RetrievalService:
     def __init__(self):
         self.embedding = embedding_service
         self.vector_store = vector_store
+        self._reranker = None
+        self.reranker_status = "disabled"
+        self._lexical_documents: Optional[List[RetrievedChunk]] = None
+        self._lexical_terms: Optional[List[Counter]] = None
+        self._lexical_document_frequency: Optional[Counter] = None
+
+    def _get_reranker(self, force: bool = False):
+        """Load the optional reranker once and expose failures explicitly."""
+        if not settings.reranker_enabled and not force:
+            self.reranker_status = "disabled"
+            return None
+        if self._reranker is not None:
+            self.reranker_status = "active"
+            return self._reranker
+        try:
+            from sentence_transformers import CrossEncoder
+
+            self._reranker = CrossEncoder(settings.reranker_model_name)
+            self.reranker_status = "active"
+            return self._reranker
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            self.reranker_status = "unavailable"
+            logger.warning(
+                "Cross-encoder reranking unavailable; using baseline ordering: %s",
+                exc,
+            )
+            return None
+
+    @staticmethod
+    def _normalized_text(text: str) -> str:
+        return " ".join((text or "").lower().split())
+
+    @staticmethod
+    def _tokens(text: str) -> List[str]:
+        return re.findall(r"[a-z0-9]+", (text or "").lower())
+
+    def _get_lexical_index(self) -> Tuple[List[RetrievedChunk], List[Counter], Counter]:
+        if (
+            self._lexical_documents is not None
+            and self._lexical_terms is not None
+            and self._lexical_document_frequency is not None
+        ):
+            return (
+                self._lexical_documents,
+                self._lexical_terms,
+                self._lexical_document_frequency,
+            )
+        try:
+            documents = self.vector_store.all_chunks()
+        except (AttributeError, OSError, RuntimeError, ValueError) as exc:
+            logger.warning("Lexical retrieval unavailable; using semantic candidates: %s", exc)
+            documents = []
+        term_counts = [Counter(self._tokens(chunk.text)) for chunk in documents]
+        document_frequency = Counter()
+        for counts in term_counts:
+            document_frequency.update(counts.keys())
+        self._lexical_documents = documents
+        self._lexical_terms = term_counts
+        self._lexical_document_frequency = document_frequency
+        return documents, term_counts, document_frequency
+
+    def _lexical_search(
+        self,
+        query: str,
+        crop: Optional[str],
+        top_k: int,
+    ) -> List[RetrievedChunk]:
+        documents, term_counts, document_frequency = self._get_lexical_index()
+        if not documents:
+            return []
+        query_terms = self._tokens(query)
+        if not query_terms:
+            return []
+        average_length = sum(sum(counts.values()) for counts in term_counts) / len(term_counts)
+        query_counts = Counter(query_terms)
+        scored = []
+        for index, (chunk, counts) in enumerate(zip(documents, term_counts)):
+            if crop and not self._matches_crop_context(chunk, crop, query):
+                continue
+            length = sum(counts.values()) or 1
+            score = 0.0
+            for term in query_counts:
+                frequency = counts.get(term, 0)
+                if not frequency:
+                    continue
+                df = document_frequency.get(term, 0)
+                idf = math.log(1 + (len(documents) - df + 0.5) / (df + 0.5))
+                score += idf * (frequency * 2.2) / (
+                    frequency + 1.2 * (0.25 + 0.75 * length / max(average_length, 1))
+                )
+            if score:
+                scored.append((score, index))
+        scored.sort(key=lambda item: item[0], reverse=True)
+        return [documents[index].model_copy(deep=True) for _, index in scored[:top_k]]
+
+    @classmethod
+    def _matches_crop_context(
+        cls,
+        chunk: RetrievedChunk,
+        crop: str,
+        query: str,
+    ) -> bool:
+        """Allow strong subject evidence when crop metadata is absent or generic."""
+        chunk_crop = normalize_crop_name(chunk.crop)
+        if chunk_crop == crop:
+            return True
+        content = cls._normalized_text(chunk.text)
+        crop_terms = {
+            "rice": ("rice", "paddy", "dhan"),
+            "cotton": ("cotton", "kapas"),
+            "maize": ("maize", "corn", "makkai"),
+            "groundnut": ("groundnut", "peanut", "mungphali"),
+            "soybean": ("soybean", "soya"),
+        }.get(crop, (crop,))
+        if any(term in content for term in crop_terms):
+            return True
+        named_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
+        if bool(named_terms) and any(
+            re.search(rf"\b{re.escape(term)}\b", content)
+            for term in named_terms
+        ):
+            return True
+        return chunk_crop in (None, "", "general")
+
+    @staticmethod
+    def _fuse_candidates(
+        semantic: List[RetrievedChunk],
+        lexical: List[RetrievedChunk],
+        top_k: int,
+        rrf_k: int = 60,
+    ) -> List[RetrievedChunk]:
+        by_id: Dict[str, RetrievedChunk] = {}
+        scores: Dict[str, float] = {}
+        for rank, chunk in enumerate(semantic, 1):
+            key = chunk.chunk_id or f"semantic:{rank}:{chunk.text}"
+            by_id[key] = chunk
+            scores[key] = scores.get(key, 0.0) + 1.0 / (rrf_k + rank)
+        for rank, chunk in enumerate(lexical, 1):
+            key = chunk.chunk_id or f"lexical:{rank}:{chunk.text}"
+            if key not in by_id:
+                by_id[key] = chunk
+            scores[key] = scores.get(key, 0.0) + 1.0 / (rrf_k + rank)
+        fused = []
+        for key, chunk in by_id.items():
+            chunk.fusion_score = scores[key]
+            fused.append(chunk)
+        fused.sort(key=lambda chunk: chunk.fusion_score or 0.0, reverse=True)
+        return fused[:top_k]
+
+    @classmethod
+    def _deduplicate(cls, chunks: List[RetrievedChunk]) -> List[RetrievedChunk]:
+        """Remove empty, identical, and substantially overlapping passages."""
+        seen = set()
+        identified = []
+        unique: List[RetrievedChunk] = []
+        for chunk in chunks:
+            key = cls._normalized_text(chunk.text)
+            if not key or key in seen:
+                continue
+            if chunk.chunk_id and any(
+                prior.chunk_id
+                and SequenceMatcher(None, key, cls._normalized_text(prior.text)).ratio() >= 0.90
+                for prior in identified
+            ):
+                continue
+            seen.add(key)
+            identified.append(chunk)
+            unique.append(chunk)
+        return unique
+
+    @staticmethod
+    def _stage_score(chunk: RetrievedChunk, stage: Optional[str]) -> int:
+        if not stage:
+            return 0
+        stage_terms = [term for term in re.findall(r"[a-z]+", stage.lower()) if len(term) > 3]
+        content = chunk.text.lower()
+        return sum(term in content for term in stage_terms)
+
+    def _rerank(
+        self,
+        query: str,
+        chunks: List[RetrievedChunk],
+        force: bool = False,
+    ) -> List[RetrievedChunk]:
+        reranker = self._get_reranker(force=force)
+        if reranker is None or not chunks:
+            return chunks
+        pairs = [(query, chunk.text) for chunk in chunks]
+        try:
+            scores = reranker.predict(pairs)
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            self.reranker_status = "failed"
+            logger.warning(
+                "Cross-encoder reranking failed; using pre-rerank ordering: %s",
+                exc,
+            )
+            return chunks
+        for chunk, score in zip(chunks, scores):
+            chunk.rerank_score = float(score)
+        return sorted(
+            chunks,
+            key=lambda chunk: chunk.rerank_score if chunk.rerank_score is not None else float("-inf"),
+            reverse=True,
+        )
 
     @staticmethod
     def _matches_intent(
@@ -45,7 +255,8 @@ class RetrievalService:
             ),
             "pest": (
                 "pest", "insect", "bollworm", "whitefly",
-                "aphid", "thrips", "jassid", "borer",
+                "aphid", "thrips", "jassid", "borer", "armyworm",
+                "caterpillar", "planthopper", "hopper", "mite",
             ),
             "disease": (
                 "disease", "rot", "blight", "rust", "wilt",
@@ -77,11 +288,22 @@ class RetrievalService:
         if terms is None:
             return True
 
-        if not any(term in content for term in terms):
+        named_terms = (
+            RetrievalService._named_disease_terms(query)
+            if intent == "disease"
+            else RetrievalService._named_pest_terms(query)
+            if intent == "pest"
+            else []
+        )
+        has_named_subject = any(
+            re.search(rf"\b{re.escape(term)}\b", text)
+            for term in named_terms
+        )
+        if not any(term in content for term in terms) and not has_named_subject:
             return False
 
         if intent == "disease":
-            named_disease_terms = RetrievalService._named_disease_terms(query)
+            named_disease_terms = named_terms
             if named_disease_terms and not RetrievalService._matches_named_disease(
                 chunk.text, named_disease_terms
             ):
@@ -91,10 +313,17 @@ class RetrievalService:
             ):
                 return False
         elif intent == "pest":
-            named_pest_terms = RetrievalService._named_pest_terms(query)
+            named_pest_terms = named_terms
             if not named_pest_terms or not any(
                 re.search(rf"\b{re.escape(term)}\b", text)
                 for term in named_pest_terms
+            ):
+                return False
+            if RetrievalService._asks_for_management(query) and not any(
+                term in text for term in (
+                    "control", "management", "manage", "monitor",
+                    "spray", "insecticide", "trap", "threshold",
+                )
             ):
                 return False
 
@@ -167,6 +396,62 @@ class RetrievalService:
         return score
 
     @staticmethod
+    def _asks_for_management(query: str) -> bool:
+        return bool(re.search(
+            r"\b(control|manage|management|treat|treatment|prevent|prevention|apply|application|spray)\b",
+            query.lower(),
+        ))
+
+    @staticmethod
+    def _entity_relevance_score(
+        chunk: RetrievedChunk,
+        query: str,
+        intents: List[str],
+    ) -> int:
+        """Prefer named pest/disease and requested agronomic evidence."""
+        content = chunk.text.lower()
+        score = 0
+        for requested_intent in intents:
+            if requested_intent == "disease":
+                terms = RetrievalService._named_disease_terms(query)
+                score += 30 * sum(
+                    RetrievalService._matches_named_disease(chunk.text, [term])
+                    for term in terms
+                )
+            elif requested_intent == "pest":
+                terms = RetrievalService._named_pest_terms(query)
+                score += 30 * sum(
+                    bool(re.search(rf"\b{re.escape(term)}\b", content))
+                    for term in terms
+                )
+            elif requested_intent == "nutrient_management":
+                score += 12 * sum(
+                    term in content for term in (
+                        "fertilizer", "fertiliser", "nutrient", "urea",
+                        "npk", "dap", "potash", "zinc", "manure",
+                    )
+                )
+            if RetrievalService._asks_for_management(query):
+                score += 5 * sum(
+                    term in content for term in (
+                        "control", "management", "manage", "apply",
+                        "application", "treatment", "spray",
+                    )
+                )
+        return score
+
+    @staticmethod
+    def _matches_any_intent(
+        chunk: RetrievedChunk,
+        query: str,
+        intents: List[str],
+    ) -> bool:
+        return any(
+            RetrievalService._matches_intent(chunk, requested_intent, query)
+            for requested_intent in intents
+        )
+
+    @staticmethod
     def _regional_scope(text: str) -> Optional[str]:
         regions = (
             "Jammu & Kashmir", "Jammu and Kashmir", "Telangana", "Andhra Pradesh",
@@ -235,7 +520,18 @@ class RetrievalService:
     def _has_requested_disease_evidence(content: str, query: str) -> bool:
         task_terms = RetrievalService._disease_task_terms(query)
         if task_terms:
-            return any(term in content for term in task_terms)
+            named_terms = RetrievalService._named_disease_terms(query)
+            windows = []
+            for term in named_terms:
+                for match in re.finditer(rf"\b{re.escape(term)}\b", content):
+                    windows.append(content[max(0, match.start() - 180):match.end() + 180])
+            if "tikka" in named_terms:
+                for match in re.finditer(r"\bleaf\s*spots?\b", content):
+                    windows.append(content[max(0, match.start() - 180):match.end() + 180])
+            return any(
+                any(task_term in window for task_term in task_terms)
+                for window in windows
+            )
         return any(term in content for term in RetrievalService._disease_evidence_terms())
 
     def retrieve(
@@ -244,13 +540,28 @@ class RetrievalService:
         crop: Optional[str] = None,
         top_k: Optional[int] = None,
         intent: Optional[str] = None,
+        intents: Optional[List[str]] = None,
         location: Optional[str] = None,
+        growth_stage: Optional[str] = None,
+        mode: Optional[str] = None,
+        rerank: Optional[bool] = None,
+        hybrid: Optional[bool] = None,
     ) -> List[RetrievedChunk]:
         """
         Retrieve crop-specific evidence, optionally filtered by intent.
         """
         k = top_k if top_k is not None else settings.default_top_k
-        candidate_k = max(k, 20 if intent == "disease" else 10)
+        retrieval_mode = (mode or settings.retrieval_mode).lower()
+        requested_intents = [
+            value for value in (intents or ([intent] if intent else ["general"]))
+            if value
+        ] or ["general"]
+        candidate_k = max(
+            k,
+            settings.reranker_candidate_k if rerank else (
+                20 if "disease" in requested_intents or len(requested_intents) > 1 else 10
+            ),
+        )
         normalized_crop = normalize_crop_name(crop)
 
         query_vector = self.embedding.embed_query(query)
@@ -258,19 +569,60 @@ class RetrievalService:
         if not query_vector:
             return []
 
-        results = self.vector_store.search(
+        semantic_results = self.vector_store.search(
             query_embedding=query_vector,
             crop=normalized_crop,
             top_k=candidate_k,
         )
+        # A strict metadata filter must not turn a valid query into an empty result.
+        # Retry semantically without the filter only when it produced no candidates.
+        can_retry_without_crop = (
+            normalized_crop
+            and retrieval_mode != "baseline"
+            and hasattr(self.vector_store, "count")
+            and self.vector_store.count() > len(semantic_results)
+            and len(semantic_results) < candidate_k
+        )
+        if can_retry_without_crop:
+            fallback_results = self.vector_store.search(
+                query_embedding=query_vector,
+                crop=None,
+                top_k=candidate_k,
+            )
+            known_ids = {chunk.chunk_id for chunk in semantic_results if chunk.chunk_id}
+            semantic_results.extend(
+                chunk for chunk in fallback_results
+                if not chunk.chunk_id or chunk.chunk_id not in known_ids
+            )
+        if hybrid is None:
+            hybrid = retrieval_mode != "baseline"
+        lexical_results = self._lexical_search(query, normalized_crop, candidate_k) if hybrid else []
+        results = (
+            self._fuse_candidates(semantic_results, lexical_results, candidate_k)
+            if hybrid else semantic_results
+        )
+        if hybrid and normalized_crop and len(results) < candidate_k:
+            fallback_results = self._lexical_search(query, None, candidate_k)
+            known_ids = {chunk.chunk_id for chunk in results if chunk.chunk_id}
+            results.extend(
+                chunk for chunk in fallback_results
+                if not chunk.chunk_id or chunk.chunk_id not in known_ids
+            )
         for chunk in results:
             chunk.regional_scope = self._regional_scope(chunk.text)
 
-        filtered = [
-            chunk
-            for chunk in results
-            if self._matches_intent(chunk, intent, query)
+        if normalized_crop:
+            results = [
+                chunk for chunk in results
+                if self._matches_crop_context(chunk, normalized_crop, query)
+            ]
+
+        filtered = results if retrieval_mode == "baseline" else [
+            chunk for chunk in results
+            if self._matches_any_intent(chunk, query, requested_intents)
         ]
+        if retrieval_mode != "baseline":
+            filtered = self._deduplicate(filtered)
         preferred_regions = self._location_regions(location)
         if preferred_regions:
             applicable_exists = any(
@@ -284,19 +636,74 @@ class RetrievalService:
                     if self._regional_scope(chunk.text) is None
                     or self._regional_scope(chunk.text) in preferred_regions
                 ]
-        filtered.sort(
-            key=lambda chunk: (
-                self._relevance_score(chunk, query, intent),
-                1 if (
-                    not preferred_regions
-                    or self._regional_scope(chunk.text) is None
-                    or self._regional_scope(chunk.text) in preferred_regions
-                ) else 0,
-                chunk.score if chunk.score is not None else 0.0,
-            ),
-            reverse=True,
-        )
-        return filtered[:k]
+        if retrieval_mode == "baseline":
+            filtered = filtered[:k]
+        else:
+            filtered.sort(
+                key=lambda chunk: (
+                    1 if (
+                        normalized_crop
+                        and normalize_crop_name(chunk.crop) == normalized_crop
+                    ) else 0,
+                    self._stage_score(chunk, growth_stage),
+                    self._entity_relevance_score(chunk, query, requested_intents),
+                    self._relevance_score(chunk, query, intent),
+                    1 if (
+                        not preferred_regions
+                        or self._regional_scope(chunk.text) is None
+                        or self._regional_scope(chunk.text) in preferred_regions
+                    ) else 0,
+                    chunk.fusion_score if hybrid and chunk.fusion_score is not None
+                    else (chunk.score if chunk.score is not None else 0.0),
+                ),
+                reverse=True,
+            )
+        if rerank is None:
+            rerank = settings.reranker_enabled and retrieval_mode != "baseline"
+        if rerank and retrieval_mode != "baseline":
+            filtered = self._rerank(query, filtered, force=rerank is True)
+        if len(requested_intents) > 1 and retrieval_mode != "baseline":
+            covered: List[RetrievedChunk] = []
+            for requested_intent in requested_intents:
+                first_match = next(
+                    (
+                        chunk for chunk in filtered
+                        if self._matches_intent(chunk, requested_intent, query)
+                        and chunk not in covered
+                    ),
+                    None,
+                )
+                if first_match is not None:
+                    covered.append(first_match)
+            filtered = covered + [chunk for chunk in filtered if chunk not in covered]
+        return self._select_diverse(filtered, k, query, requested_intents)
+
+    @classmethod
+    def _select_diverse(
+        cls,
+        chunks: List[RetrievedChunk],
+        top_k: int,
+        query: str,
+        intents: List[str],
+    ) -> List[RetrievedChunk]:
+        """Select relevant evidence while avoiding repeated passages."""
+        selected: List[RetrievedChunk] = []
+        for chunk in chunks:
+            if any(
+                chunk.chunk_id
+                and previous.chunk_id
+                and SequenceMatcher(
+                    None,
+                    cls._normalized_text(chunk.text),
+                    cls._normalized_text(previous.text),
+                ).ratio() >= 0.82
+                for previous in selected
+            ):
+                continue
+            selected.append(chunk)
+            if len(selected) >= top_k:
+                break
+        return selected
 
 
 retrieval_service = RetrievalService()

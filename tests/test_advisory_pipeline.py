@@ -542,3 +542,23 @@ def test_intent_normalization_and_fallback_behavior():
         chunks=[fertilizer_chunk],
         intent=None,
     ) is False
+
+
+def test_unknown_disease_does_not_use_unrelated_crop_evidence():
+    from app.services.llm_service import LLMService
+
+    unrelated_chunk = RetrievedChunk(
+        text="For soybean weed management, apply the recommended herbicide after crop emergence.",
+        source="soybean_management_advisory.pdf",
+        title="Soybean Management Advisory",
+        crop="soybean",
+        page=12,
+        topic="weed_management",
+    )
+
+    assert LLMService._has_relevant_evidence(
+        query="What is the cure for blue moon disease in soybean?",
+        chunks=[unrelated_chunk],
+        intent="disease",
+        crop="soybean",
+    ) is False

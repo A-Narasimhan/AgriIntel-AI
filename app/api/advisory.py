@@ -39,6 +39,7 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         explicit_crop=request.crop,
         explicit_stage=request.crop_stage,
     )
+    detected_intents = query_service.extract_intents(request.query)
 
     query_crop = query_service.extract_query_crop(request.query)
     if request.crop and query_crop and query_crop != detected_crop:
@@ -66,6 +67,8 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
     crop=detected_crop,
     top_k=settings.default_top_k,
     intent=intent,
+    intents=detected_intents,
+    growth_stage=detected_stage,
     location=request.location,
 )
 
@@ -81,6 +84,7 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         chunks=chunks,
         crop_stage=detected_stage,
         intent=intent,
+        intents=detected_intents,
     )
 
     # 5. Persist interaction

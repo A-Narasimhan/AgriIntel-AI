@@ -2,7 +2,12 @@
 Unit tests for text chunker and page boundary preservation.
 """
 
-from app.rag.chunker import chunk_page_text, clean_text, is_chunk_relevant_to_crop
+from app.rag.chunker import (
+    chunk_page_text,
+    clean_text,
+    is_chunk_relevant_to_crop,
+    repair_chunk_start,
+)
 
 
 def test_clean_text_removes_excessive_whitespace():
@@ -51,6 +56,29 @@ def test_chunk_overlap_does_not_start_mid_sentence():
     assert len(chunks) >= 2
     for chunk in chunks[1:]:
         assert chunk["text"][0].isupper()
+
+
+def test_long_sentence_is_not_split_into_mid_sentence_fragment():
+    text = "Maize Fall Armyworm control " + ("requires careful monitoring " * 80) + "."
+    chunks = chunk_page_text(
+        text=text,
+        page_number=4,
+        base_metadata={"crop": "maize"},
+        chunk_size=180,
+        chunk_overlap=50,
+    )
+
+    assert len(chunks) == 1
+    assert chunks[0]["text"].startswith("Maize")
+
+
+def test_repair_chunk_start_removes_legacy_overlap_fragment():
+    assert repair_chunk_start("well as the spores remain in soil. Therefore, plough deeply.") == (
+        "Therefore, plough deeply."
+    )
+    assert repair_chunk_start("Maize fertilizer guidance starts here.") == (
+        "Maize fertilizer guidance starts here."
+    )
 
 
 def test_chunk_page_text_filters_short_noise():

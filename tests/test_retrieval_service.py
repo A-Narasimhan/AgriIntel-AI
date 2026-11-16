@@ -1,6 +1,9 @@
 """Focused tests for candidate-pool expansion and intent-grounded retrieval."""
 
+from collections import Counter
+
 from app.core.schemas import RetrievedChunk
+from app.core.config import settings
 from app.services.llm_service import LLMService
 from app.services.retrieval_service import RetrievalService
 
@@ -19,14 +22,18 @@ class _FakeVectorStore:
         self.search_kwargs = kwargs
         return self.candidates[:kwargs["top_k"]]
 
+    def count(self):
+        return len(self.candidates)
 
-def _chunk(text, topic=None, crop="cotton"):
+
+def _chunk(text, topic=None, crop="cotton", chunk_id=None):
     return RetrievedChunk(
         text=text,
         source="cotton_guide.pdf",
         title="Cotton Guide",
         crop=crop,
         topic=topic,
+        chunk_id=chunk_id,
     )
 
 
@@ -45,6 +52,34 @@ def test_retrieval_requests_at_least_ten_candidates():
 
     assert vector_store.search_kwargs["top_k"] == 10
     assert vector_store.search_kwargs["crop"] == "cotton"
+
+
+def test_hybrid_fuses_lexical_candidates_with_semantic_candidates():
+    semantic = _chunk(
+        "Maize crop cultivation information.",
+        crop="maize",
+        chunk_id="semantic",
+    )
+    lexical = _chunk(
+        "Fall Armyworm management in maize uses monitoring and control.",
+        crop="maize",
+        chunk_id="lexical",
+    )
+    service, _ = _retrieval_service([semantic, lexical])
+    service._lexical_documents = [lexical]
+    service._lexical_terms = [Counter(service._tokens(lexical.text))]
+    service._lexical_document_frequency = Counter(service._tokens(lexical.text))
+
+    results = service.retrieve(
+        "How to control Fall Armyworm in maize?",
+        crop="maize",
+        top_k=2,
+        intent="pest",
+        hybrid=True,
+    )
+
+    assert results[0].chunk_id == "lexical"
+    assert results[0].fusion_score is not None
 
 
 def test_retrieval_returns_no_more_than_requested_top_k():
@@ -340,6 +375,263 @@ def test_region_scope_is_preserved_for_source_labeling():
     )
 
     assert results[0].regional_scope == "Jammu and Kashmir"
+
+
+def test_enhanced_retrieval_deduplicates_repeated_passages():
+    duplicate = _chunk("Cotton irrigation during flowering prevents water stress.")
+    service, _ = _retrieval_service([duplicate, _chunk(duplicate.text)])
+
+    results = service.retrieve(
+        "cotton irrigation during flowering",
+        crop="cotton",
+        top_k=4,
+        intent="irrigation",
+    )
+
+    assert len(results) == 1
+
+
+def test_baseline_mode_preserves_semantic_candidate_order():
+    candidates = [
+        _chunk("Cotton variety selection evidence.", topic="cultivation"),
+        _chunk("Cotton irrigation during flowering.", topic="irrigation"),
+    ]
+    service, _ = _retrieval_service(candidates)
+
+    results = service.retrieve(
+        "cotton irrigation",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+        mode="baseline",
+    )
+
+    assert results == candidates
+
+
+def test_crop_filter_falls_back_when_persistent_store_has_no_crop_matches():
+    candidates = [_chunk("General irrigation during flowering.", crop="general")]
+    service, vector_store = _retrieval_service(candidates)
+    calls = []
+    original_search = vector_store.search
+
+    def search(**kwargs):
+        calls.append(kwargs)
+        if kwargs["crop"] == "cotton":
+            return []
+        return original_search(**kwargs)
+
+    vector_store.search = search
+    results = service.retrieve(
+        "cotton irrigation during flowering",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert len(calls) == 2
+    assert calls[0]["crop"] == "cotton"
+    assert calls[1]["crop"] is None
+    assert results == candidates
+
+
+def test_crop_filter_merges_unfiltered_candidates_when_crop_pool_is_small():
+    crop_chunk = _chunk("Cotton irrigation during flowering.", topic="irrigation")
+    general_chunk = _chunk(
+        "General irrigation during flowering.", topic="irrigation", crop="general"
+    )
+    service, vector_store = _retrieval_service([crop_chunk, general_chunk])
+
+    def search(**kwargs):
+        if kwargs["crop"] == "cotton":
+            return [crop_chunk]
+        return [crop_chunk, general_chunk]
+
+    vector_store.search = search
+    results = service.retrieve(
+        "cotton irrigation during flowering",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert results == [crop_chunk, general_chunk]
+
+
+def test_optional_reranker_sets_scores_without_downloading_model(monkeypatch):
+    class _FakeReranker:
+        def predict(self, pairs):
+            assert len(pairs) == 2
+            return [0.1, 0.9]
+
+    candidates = [
+        _chunk("Cotton irrigation during flowering.", topic="irrigation"),
+        _chunk("Cotton water management at flowering.", topic="irrigation"),
+    ]
+    service, _ = _retrieval_service(candidates)
+    service._reranker = _FakeReranker()
+    monkeypatch.setattr(settings, "reranker_enabled", True)
+
+    results = service.retrieve(
+        "cotton irrigation",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+        rerank=True,
+    )
+
+    assert results[0].rerank_score == 0.9
+    assert service.reranker_status == "active"
+
+
+def test_explicit_reranking_loads_when_setting_is_disabled(monkeypatch):
+    class _FakeReranker:
+        def predict(self, pairs):
+            return [0.8]
+
+    candidates = [_chunk("Cotton irrigation during flowering.", topic="irrigation")]
+    service, _ = _retrieval_service(candidates)
+    service._reranker = _FakeReranker()
+    monkeypatch.setattr(settings, "reranker_enabled", False)
+
+    results = service.retrieve(
+        "cotton irrigation",
+        crop="cotton",
+        top_k=1,
+        intent="irrigation",
+        rerank=True,
+    )
+
+    assert results[0].rerank_score == 0.8
+    assert service.reranker_status == "active"
+
+
+def test_reranker_failure_preserves_pre_rerank_results(monkeypatch):
+    class _BrokenReranker:
+        def predict(self, pairs):
+            raise RuntimeError("model unavailable")
+
+    candidates = [_chunk("Cotton irrigation during flowering.", topic="irrigation")]
+    service, _ = _retrieval_service(candidates)
+    service._reranker = _BrokenReranker()
+    monkeypatch.setattr(settings, "reranker_enabled", True)
+
+    results = service.retrieve(
+        "cotton irrigation",
+        crop="cotton",
+        top_k=1,
+        intent="irrigation",
+        rerank=True,
+    )
+
+    assert results == candidates
+    assert service.reranker_status == "failed"
+
+
+def test_rice_blast_query_excludes_unrelated_rice_pests():
+    candidates = [
+        _chunk(
+            "Rice stem borer control uses recommended insecticide.",
+            topic="pest_management",
+            crop="rice",
+        ),
+        _chunk(
+            "Rice blast causes spindle-shaped lesions. Control blast with field sanitation and the recommended fungicide.",
+            topic="disease_management",
+            crop="rice",
+        ),
+    ]
+    service, _ = _retrieval_service(candidates)
+
+    results = service.retrieve(
+        "How to control blast disease in paddy fields?",
+        crop="rice",
+        top_k=2,
+        intents=["disease"],
+    )
+
+    assert len(results) == 1
+    assert "blast" in results[0].text.lower()
+
+
+def test_maize_fall_armyworm_query_requires_management_evidence():
+    candidates = [
+        _chunk(
+            "Fall Armyworm infestation is observed in maize whorls.",
+            topic="pest_management",
+            crop="maize",
+        ),
+        _chunk(
+            "Fall Armyworm in maize: monitor whorls and apply the recommended insecticide for control.",
+            topic="pest_management",
+            crop="maize",
+        ),
+    ]
+    service, _ = _retrieval_service(candidates)
+
+    results = service.retrieve(
+        "How to control Fall Armyworm in maize crop?",
+        crop="maize",
+        top_k=2,
+        intents=["pest"],
+    )
+
+    assert len(results) == 1
+    assert "insecticide" in results[0].text.lower()
+
+
+def test_combined_maize_query_covers_pest_and_fertilizer():
+    candidates = [
+        _chunk(
+            "Fall Armyworm in maize: monitor whorls and apply insecticide for control.",
+            topic="pest_management",
+            crop="maize",
+        ),
+        _chunk(
+            "Apply nitrogen fertilizer and urea to maize during vegetative growth.",
+            topic="nutrient_management",
+            crop="maize",
+        ),
+    ]
+    service, _ = _retrieval_service(candidates)
+
+    results = service.retrieve(
+        "How to control Fall Armyworm and apply fertilizers in maize crop?",
+        crop="maize",
+        top_k=2,
+        intents=["pest", "nutrient_management"],
+    )
+
+    assert len(results) == 2
+    assert any("armyworm" in result.text.lower() for result in results)
+    assert any("fertilizer" in result.text.lower() for result in results)
+
+
+def test_near_duplicate_chunks_do_not_dominate_results():
+    first = _chunk(
+        "Fall Armyworm control in maize requires monitoring whorls and applying insecticide.",
+        chunk_id="faw-1",
+    )
+    near_duplicate = _chunk(
+        "Fall Armyworm control in maize requires monitoring whorls and applying insecticide. "
+        "Monitor.",
+        chunk_id="faw-2",
+    )
+    distinct = _chunk(
+        "Maize fertilizer application should split nitrogen between sowing and vegetative growth.",
+        topic="nutrient_management",
+        chunk_id="fert-1",
+    )
+    service, _ = _retrieval_service([first, near_duplicate, distinct])
+
+    results = service.retrieve(
+        "How to control Fall Armyworm and apply fertilizers in maize crop?",
+        crop="maize",
+        top_k=3,
+        intents=["pest", "nutrient_management"],
+    )
+
+    assert len(results) == 2
 
 
 def test_combined_disease_query_is_ungrounded_when_only_symptoms_are_supported():

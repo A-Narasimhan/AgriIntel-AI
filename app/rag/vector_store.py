@@ -9,6 +9,7 @@ from chromadb.config import Settings as ChromaSettings
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk
+from app.rag.chunker import repair_chunk_start
 from app.rag.metadata import normalize_crop_name
 
 
@@ -89,6 +90,7 @@ class ChromaVectorStore:
         distances = results["distances"][0] if results.get("distances") else []
 
         for i, text in enumerate(docs):
+            text = repair_chunk_start(text)
             meta = metas[i] if i < len(metas) else {}
             # For cosine distance, similarity can be estimated as 1 - distance
             dist = distances[i] if i < len(distances) else 1.0
@@ -104,6 +106,12 @@ class ChromaVectorStore:
                     year=meta.get("year"),
                     topic=meta.get("topic"),
                     score=similarity,
+                    distance=dist,
+                    chunk_id=(
+                        results.get("ids", [[]])[0][i]
+                        if results.get("ids") and i < len(results["ids"][0])
+                        else None
+                    ),
                 )
             )
 
@@ -112,6 +120,34 @@ class ChromaVectorStore:
     def count(self) -> int:
         """Return total number of chunks currently indexed."""
         return self._collection.count()
+
+    def all_chunks(self) -> List[RetrievedChunk]:
+        """Return the indexed corpus for local lexical retrieval."""
+        total_docs = self._collection.count()
+        if total_docs == 0:
+            return []
+        rows = self._collection.get(
+            include=["documents", "metadatas"],
+            limit=total_docs,
+        )
+        documents = rows.get("documents") or []
+        metadatas = rows.get("metadatas") or []
+        ids = rows.get("ids") or []
+        return [
+            RetrievedChunk(
+                text=repair_chunk_start(text),
+                source=(metadatas[index] or {}).get("source", "unknown"),
+                title=(metadatas[index] or {}).get(
+                    "title", "Agricultural Advisory Document"
+                ),
+                crop=(metadatas[index] or {}).get("crop", "general"),
+                page=(metadatas[index] or {}).get("page"),
+                year=(metadatas[index] or {}).get("year"),
+                topic=(metadatas[index] or {}).get("topic"),
+                chunk_id=ids[index] if index < len(ids) else None,
+            )
+            for index, text in enumerate(documents)
+        ]
 
     def clear(self) -> None:
         """Reset the collection."""

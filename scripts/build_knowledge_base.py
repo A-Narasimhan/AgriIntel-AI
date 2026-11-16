@@ -11,13 +11,14 @@ the missing documents cleanly.
 
 from pathlib import Path
 import sys
+import argparse
 
 from app.core.config import settings
 from app.services.ingestion_service import ingestion_service
 from app.rag.vector_store import vector_store
 
 
-def build_knowledge_base():
+def build_knowledge_base(reset: bool = False):
     """Scan and ingest approved agricultural PDFs into ChromaDB."""
     print("=" * 60)
     print("AgriIntel AI — Agricultural Knowledge Base Builder")
@@ -42,8 +43,11 @@ def build_knowledge_base():
         print(f"Current vector count in ChromaDB: {vector_store.count()}")
         return
 
-    print("\nResetting vector store to ensure clean ingestion without stale or contaminated chunks...")
-    vector_store.clear()
+    if reset:
+        print("\nResetting vector store as explicitly requested...")
+        vector_store.clear()
+    else:
+        print("\nUsing additive/upsert ingestion; existing ChromaDB data will be preserved.")
     print("Starting ingestion and embedding generation...")
     result = ingestion_service.ingest_all_crops()
 
@@ -55,4 +59,11 @@ def build_knowledge_base():
 
 
 if __name__ == "__main__":
-    build_knowledge_base()
+    parser = argparse.ArgumentParser(description="Index approved agricultural PDFs.")
+    parser.add_argument(
+        "--reset",
+        action="store_true",
+        help="Delete and recreate the configured collection before ingestion.",
+    )
+    args = parser.parse_args()
+    build_knowledge_base(reset=args.reset)

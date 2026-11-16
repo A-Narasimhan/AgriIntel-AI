@@ -47,6 +47,13 @@ def test_intent_classification():
         assert intent == expected_intent, f"Failed intent for query: {q}"
 
 
+def test_multi_intent_query_preserves_all_requirements():
+    query = "How to control Fall Armyworm and apply fertilizers in maize crop?"
+
+    assert query_service.extract_intents(query) == ["pest", "nutrient_management"]
+    assert query_service.extract_context(query, explicit_crop="maize")[1] == "pest"
+
+
 def test_growth_stage_extraction():
     crop, intent, stage = query_service.extract_context(
         "Severe water stress during flowering stage in cotton",

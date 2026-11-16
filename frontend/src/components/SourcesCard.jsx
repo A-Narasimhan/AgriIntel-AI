@@ -26,7 +26,19 @@ export default function SourcesCard({ sources }) {
             <div className="source-card-header">
               <div className="source-card-title-area">
                 <FileTextIcon size={15} className="source-file-icon text-emerald" />
-                <h4 className="source-doc-title">{src.title}</h4>
+                {src.source_url ? (
+                  <a
+                    className="source-doc-title"
+                    href={src.page != null ? `${src.source_url}#page=${src.page}` : src.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open the source publication"
+                  >
+                    {src.title}
+                  </a>
+                ) : (
+                  <h4 className="source-doc-title">{src.title}</h4>
+                )}
               </div>
 
               <div className="source-tags-row">

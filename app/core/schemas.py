@@ -40,6 +40,10 @@ class RetrievedChunk(BaseModel):
     year: Optional[int] = Field(None, description="Publication year.")
     topic: Optional[str] = Field(None, description="Agricultural domain/topic.")
     score: Optional[float] = Field(None, description="Relevance score (higher is more similar).")
+    distance: Optional[float] = Field(None, description="Raw Chroma distance; not a probability.")
+    chunk_id: Optional[str] = Field(None, description="Stable vector-store chunk identifier.")
+    rerank_score: Optional[float] = Field(None, description="Optional cross-encoder score.")
+    fusion_score: Optional[float] = Field(None, description="Hybrid reciprocal-rank fusion score.")
     regional_scope: Optional[str] = Field(None, description="Regional scope inferred from passage text.")
 
 
@@ -88,6 +92,7 @@ class SourceReference(BaseModel):
     title: str
     crop: str
     institution: Optional[str] = None
+    source_url: Optional[str] = None
     page: Optional[int] = None
     year: Optional[int] = None
     excerpt: Optional[str] = None

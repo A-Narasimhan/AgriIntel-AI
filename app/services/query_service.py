@@ -87,15 +87,12 @@ class QueryUnderstandingService:
         if not crop:
             crop = self.extract_query_crop(query)
 
-        # 2. Intent resolution
-        intent = "general"
-        q_lower = query.lower()
-        for i_name, patterns in INTENT_KEYWORD_PATTERNS.items():
-            if any(re.search(pat, q_lower) for pat in patterns):
-                intent = i_name
-                break
+        # 2. Intent resolution. Keep the historical primary intent in this tuple.
+        intents = self.extract_intents(query)
+        intent = intents[0] if intents else "general"
 
         # 3. Growth stage resolution
+        q_lower = query.lower()
         stage = explicit_stage
         if not stage:
             for s_name, patterns in STAGE_KEYWORD_PATTERNS.items():
@@ -104,6 +101,33 @@ class QueryUnderstandingService:
                     break
 
         return crop, intent, stage
+
+    @staticmethod
+    def extract_intents(query: str) -> list[str]:
+        """Return every explicitly detected intent in stable priority order."""
+        q_lower = query.lower()
+        return [
+            intent
+            for intent, patterns in INTENT_KEYWORD_PATTERNS.items()
+            if any(re.search(pattern, q_lower) for pattern in patterns)
+        ] or ["general"]
+
+    @staticmethod
+    def extract_topics(query: str) -> list[str]:
+        """Extract normalized named agricultural topics for lexical and semantic ranking."""
+        normalized = re.sub(r"\s+", " ", query.lower().replace("-", " ")).strip()
+        topics = []
+        aliases = (
+            ("fall armyworm", ("fall armyworm", "fall army worm", " spodoptera ")),
+            ("rice blast", ("rice blast", "paddy blast", "blast disease")),
+            ("stem borer", ("stem borer", "stem borers")),
+            ("brown plant hopper", ("brown plant hopper", "brown planthopper")),
+            ("fertilizer", ("fertilizer", "fertiliser", "urea", "npk", "dap", "potash")),
+        )
+        for topic, terms in aliases:
+            if any(term.strip() in normalized for term in terms):
+                topics.append(topic)
+        return topics
 
 
 query_service = QueryUnderstandingService()
