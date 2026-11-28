@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import Header from './components/Header'
 import WeatherCard from './components/WeatherCard'
 import AdvisoryCard from './components/AdvisoryCard'
+import ResponseContextCard from './components/ResponseContextCard'
 import SourcesCard from './components/SourcesCard'
 import KnowledgeBaseStatus from './components/KnowledgeBaseStatus'
 import {
@@ -18,7 +19,7 @@ import {
   SproutIcon
 } from './components/Icons'
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
+const API_BASE = import.meta.env.VITE_API_BASE || ''
 
 const CROPS = [
   { value: '', label: 'Select Target Crop' },
@@ -94,14 +95,19 @@ export default function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!query.trim()) return
+    const trimmedQuery = query.trim()
+    if (Array.from(trimmedQuery).length < 2) {
+      setError('Please enter a query with at least 2 characters.')
+      setResult(null)
+      return
+    }
 
     setLoading(true)
     setError(null)
     setResult(null)
 
     try {
-      const payload = { query: query.trim() }
+      const payload = { query: trimmedQuery }
       if (crop) payload.crop = crop
       if (location.trim()) payload.location = location.trim()
       if (cropStage.trim()) payload.crop_stage = cropStage.trim()
@@ -116,7 +122,7 @@ export default function App() {
       try {
         data = await res.json()
       } catch {
-        // Non-JSON response (e.g. proxy error or gateway timeout)
+        // A non-JSON error body is reported using the HTTP status below.
       }
 
       if (!res.ok) {
@@ -132,14 +138,21 @@ export default function App() {
             errorMsg = JSON.stringify(data.detail)
           }
         }
-        setError(errorMsg)
-      } else if (data) {
-        setResult(data)
+        throw new Error(errorMsg)
       }
+
+      if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.advisory !== 'string') {
+        throw new Error('The advisory service returned an unexpected response. Please try again or contact support.')
+      }
+
+      setResult(data)
     } catch (err) {
-      setError(
-        `Cannot connect to AgriIntel backend (${err.message || 'Network Error'}). Ensure FastAPI server is running at ${API_BASE}.`
-      )
+      if (err instanceof TypeError) {
+        const backend = API_BASE ? ` at ${API_BASE}` : ''
+        setError(`Cannot connect to the AgriIntel backend${backend}. Check the server connection and try again. (${err.message})`)
+      } else {
+        setError(err.message || 'Unable to generate an advisory. Please try again.')
+      }
     } finally {
       setLoading(false)
     }
@@ -241,7 +254,7 @@ export default function App() {
                     onChange={e => setLocation(e.target.value)}
                   />
                 </div>
-                <span className="field-hint">Used for live Open-Meteo precipitation & temperature intelligence.</span>
+                <span className="field-hint">Used to request location-specific weather context.</span>
               </div>
 
               {/* Growth Stage Field */}
@@ -323,7 +336,7 @@ export default function App() {
                 </div>
                 <h3 className="empty-state-title">Agricultural Advisory Engine Ready</h3>
                 <p className="empty-state-description">
-                  Select a crop, input a farmer query, and specify an optional location. AgriIntel AI synthesizes grounded agronomic recommendations strictly citing peer-reviewed ICAR extension publications and live meteorological conditions.
+                  Select a crop, input a farmer query, and specify an optional location. AgriIntel AI uses retrieved agricultural evidence and weather context when available.
                 </p>
 
                 <div className="empty-capabilities-grid">
@@ -361,25 +374,25 @@ export default function App() {
 
           {/* Loading Skeleton State */}
           {loading && (
-            <div className="card loading-card">
+            <div className="card loading-card" role="status" aria-live="polite">
               <div className="loading-content">
                 <div className="loading-spinner-large" />
                 <h3 className="loading-title">Generating Agricultural Advisory...</h3>
                 <p className="loading-subtitle">
-                  Searching 1,205 ICAR chunks · Retrieving Open-Meteo forecasts · Enforcing grounding rules
+                  Retrieving supporting evidence and available weather context
                 </p>
                 <div className="loading-steps">
                   <div className="loading-step active">
                     <CheckCircleIcon size={14} className="text-emerald" />
-                    <span>Query Understanding & Crop Resolution</span>
+                    <span>Understanding the query and crop</span>
                   </div>
                   <div className="loading-step active">
                     <div className="step-spinner" />
-                    <span>Dense Vector Retrieval (all-MiniLM-L6-v2)</span>
+                    <span>Retrieving supporting agricultural evidence</span>
                   </div>
                   <div className="loading-step pending">
                     <span className="step-circle" />
-                    <span>Evidence-Grounded Synthesis & Provenance Check</span>
+                    <span>Preparing the advisory response</span>
                   </div>
                 </div>
               </div>
@@ -388,7 +401,7 @@ export default function App() {
 
           {/* Error State */}
           {error && !loading && (
-            <div className="card error-card">
+            <div className="card error-card" role="alert">
               <div className="error-card-header">
                 <AlertTriangleIcon size={20} className="text-rose" />
                 <h3 className="error-title">Advisory Generation Error</h3>
@@ -411,6 +424,7 @@ export default function App() {
           {result && !loading && (
             <div className="results-wrapper">
               <WeatherCard weather={result.weather} />
+              <ResponseContextCard data={result} />
               <AdvisoryCard data={result} />
               <SourcesCard sources={result.sources} />
             </div>

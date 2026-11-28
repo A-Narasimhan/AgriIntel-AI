@@ -11,22 +11,21 @@ import {
 } from './Icons'
 
 export default function WeatherCard({ weather }) {
-  if (!weather) return null
-
-  if (!weather.is_available) {
+  if (!weather || weather.is_available !== true) {
+    const unavailableLabel = weather?.is_available === false ? 'Unavailable' : 'Not returned'
     return (
       <div className="card weather-card">
         <div className="card-header">
           <div className="card-title-group">
             <MapPinIcon size={16} className="card-icon text-muted" />
-            <h3 className="card-title">Real-Time Meteorological Context</h3>
+            <h3 className="card-title">Weather Information</h3>
           </div>
-          <span className="badge badge-neutral">Offline Fallback</span>
+          <span className="badge badge-neutral">{unavailableLabel}</span>
         </div>
         <div className="weather-fallback-box">
           <InfoIcon size={16} className="fallback-icon" />
           <p className="fallback-text">
-            {weather.note || 'No location provided. Advisory proceeds strictly using static ICAR domain evidence.'}
+            {weather?.note || 'Weather information is unavailable for this advisory.'}
           </p>
         </div>
       </div>
@@ -38,7 +37,9 @@ export default function WeatherCard({ weather }) {
       <div className="card-header">
         <div className="card-title-group">
           <MapPinIcon size={16} className="card-icon text-emerald" />
-          <h3 className="card-title">Meteorological Context — {weather.location}</h3>
+          <h3 className="card-title">
+            {weather.location ? `Meteorological Context — ${weather.location}` : 'Weather Information'}
+          </h3>
         </div>
         <div className="badge badge-emerald">
           <span className="status-indicator-dot dot-live" />
@@ -115,6 +116,17 @@ export default function WeatherCard({ weather }) {
           </div>
         )}
       </div>
+      {weather.temperature == null &&
+        weather.humidity == null &&
+        weather.precipitation == null &&
+        weather.wind_speed == null &&
+        !weather.condition &&
+        !weather.forecast_summary && (
+          <div className="weather-fallback-box">
+            <InfoIcon size={16} className="fallback-icon" />
+            <p className="fallback-text">No weather measurements were returned.</p>
+          </div>
+        )}
     </div>
   )
 }

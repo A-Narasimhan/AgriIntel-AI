@@ -22,10 +22,8 @@ export default function Header() {
 
       <div className="header-right">
         <div className="header-status-pill">
-          <span className="status-indicator-dot" />
           <DatabaseIcon size={14} className="status-icon" />
           <span className="status-label">ICAR RAG Infrastructure</span>
-          <span className="status-badge">Online</span>
         </div>
 
         <div className="header-project-pill">

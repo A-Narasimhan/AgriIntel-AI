@@ -1,16 +1,29 @@
-# React + Vite
+# AgriIntel AI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Run locally
 
-Currently, two official plugins are available:
+Install dependencies with `npm install`, then start the Vite server with `npm run dev`. The development server proxies API paths to `http://localhost:8000`. Set `VITE_API_BASE` when the API is hosted at a different origin; otherwise requests use the same origin.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Advisory API contract
 
-## React Compiler
+The query form sends `POST /advisory` with a JSON body containing:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```json
+{
+  "query": "Farmer's natural-language question",
+  "crop": "rice",
+  "location": "Warangal",
+  "crop_stage": "flowering"
+}
+```
 
-## Expanding the Oxlint configuration
+`query` is required. `crop`, `location`, and `crop_stage` are included only when provided; the backend may infer the crop from the query.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The interface consumes the backend's `AdvisoryResponse` fields: `advisory`, `crop`, `crop_stage`, `location`, `intent`, `interaction_id`, `timestamp`, `query`, `weather`, `sources`, and `evidence_grounded`. Weather fields are rendered when present (`location`, `temperature`, `humidity`, `precipitation`, `wind_speed`, `condition`, `forecast_summary`, `is_available`, and `note`). Source fields follow `SourceReference` (`source_id`, `title`, `crop`, `institution`, `source_url`, `page`, `year`, `excerpt`, and `regional_scope`). Missing optional fields are not synthesized by the interface. Non-success HTTP responses display the API's `detail` when provided.
+
+The backend's supported-crops endpoint is `GET /crops` and returns `supported_crops`; the query form offers rice, cotton, maize, groundnut, and soybean in line with the current API schema.
+
+## Checks
+
+- `npm run lint`
+- `npm run build`
