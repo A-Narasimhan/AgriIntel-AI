@@ -27,8 +27,8 @@
 | `GET /crops` — supported crop list | ✅ Done |
 | `GET /interactions` — dataset inspection | ✅ Done |
 | React + Vite frontend | ✅ Done |
-| Evaluation benchmark queries (20 queries × 5 crops) | ✅ Done |
-| pytest test suite (19 tests) | ✅ All passing |
+| Retrieval benchmark (50 queries × 5 crops, awaiting annotation) | ✅ Structure ready |
+| pytest test suite | ✅ All passing |
 
 **Knowledge base PDF documents**: awaiting genuine ICAR publications → place into `data/knowledge_base/<crop>/`
 
@@ -141,8 +141,14 @@ pytest
 ### 6. Run retrieval evaluation (after indexing PDFs)
 
 ```bash
-python scripts/test_retrieval.py
+python scripts/evaluate_retrieval.py
 ```
+
+This compares baseline, crop-aware, crop/intent/stage-aware, and optional
+cross-encoder configurations. Results are written to
+`data/evaluation/retrieval_results.json` and `.csv`. The benchmark remains
+unmeasured until humans populate and review relevance labels; see
+`docs/RETRIEVAL_BENCHMARK_ANNOTATION_GUIDE.md`.
 
 ---
 
