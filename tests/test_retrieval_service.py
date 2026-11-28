@@ -26,12 +26,13 @@ class _FakeVectorStore:
         return len(self.candidates)
 
 
-def _chunk(text, topic=None, crop="cotton", chunk_id=None):
+def _chunk(text, topic=None, crop="cotton", chunk_id=None, page=None, source=None):
     return RetrievedChunk(
         text=text,
-        source="cotton_guide.pdf",
+        source=source or "cotton_guide.pdf",
         title="Cotton Guide",
         crop=crop,
+        page=page,
         topic=topic,
         chunk_id=chunk_id,
     )
@@ -45,12 +46,12 @@ def _retrieval_service(candidates):
     return service, vector_store
 
 
-def test_retrieval_requests_at_least_ten_candidates():
+def test_retrieval_expands_irrigation_candidate_pool():
     service, vector_store = _retrieval_service([])
 
     service.retrieve("cotton irrigation", crop="cotton", top_k=3, intent="irrigation")
 
-    assert vector_store.search_kwargs["top_k"] == 10
+    assert vector_store.search_kwargs["top_k"] == 20
     assert vector_store.search_kwargs["crop"] == "cotton"
 
 
@@ -82,6 +83,22 @@ def test_hybrid_fuses_lexical_candidates_with_semantic_candidates():
     assert results[0].fusion_score is not None
 
 
+def test_rrf_keeps_the_union_available_for_later_filtering():
+    semantic = [
+        _chunk(f"Cotton irrigation evidence {index}.", chunk_id=f"semantic-{index}")
+        for index in range(20)
+    ]
+    lexical = [
+        _chunk(f"Cotton irrigation evidence {index}.", chunk_id=f"lexical-{index}")
+        for index in range(20)
+    ]
+
+    fused = RetrievalService._fuse_candidates(semantic, lexical, top_k=20)
+
+    assert len(fused) == 40
+    assert semantic[-1] in fused
+
+
 def test_retrieval_returns_no_more_than_requested_top_k():
     candidates = [_chunk(f"Cotton irrigation at flowering; evidence {index}.") for index in range(10)]
     service, _ = _retrieval_service(candidates)
@@ -105,7 +122,7 @@ def test_cotton_irrigation_evidence_in_expanded_candidates_survives_filtering():
 
     results = service.retrieve("cotton irrigation", crop="cotton", top_k=2, intent="irrigation")
 
-    assert vector_store.search_kwargs["top_k"] == 10
+    assert vector_store.search_kwargs["top_k"] == 20
     assert results == [relevant]
     assert LLMService._has_relevant_evidence("cotton irrigation during flowering", results)
 
@@ -200,6 +217,93 @@ def test_rice_blast_retrieval_prefers_symptoms_and_control_over_generic_context(
     )
 
 
+def test_source_topic_metadata_does_not_satisfy_requested_intent():
+    topic_only = _chunk(
+        "Maintain cotton spacing and apply the recommended basal fertilizer.",
+        topic="irrigation",
+    )
+    service, _ = _retrieval_service([topic_only])
+
+    results = service.retrieve(
+        "What irrigation is needed for cotton?",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert results == []
+
+
+def test_crop_metadata_does_not_admit_explicitly_other_crop_passages():
+    banana_passage = _chunk(
+        "Banana irrigation is adjusted by season and applied around each palm.",
+        topic="irrigation",
+        crop="groundnut",
+    )
+    sesame_passage = _chunk(
+        "Sesame requires water during long dry spells.",
+        topic="irrigation",
+        crop="cotton",
+    )
+    service, _ = _retrieval_service([banana_passage, sesame_passage])
+
+    groundnut_results = service.retrieve(
+        "How should groundnut irrigation be managed?",
+        crop="groundnut",
+        top_k=2,
+        intent="irrigation",
+    )
+    cotton_results = service.retrieve(
+        "What irrigation is needed for cotton?",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert groundnut_results == []
+    assert cotton_results == []
+
+
+def test_crop_filter_uses_previous_chunk_to_detect_section_continuation():
+    sesame_heading = _chunk(
+        "Sesame water management during long dry spells.",
+        topic="irrigation",
+        crop="cotton",
+    )
+    sesame_continuation = _chunk(
+        "However, maintain soil moisture with light irrigations during dry spells.",
+        topic="irrigation",
+        crop="cotton",
+    )
+
+    assert not RetrievalService._matches_crop_context(
+        sesame_continuation,
+        "cotton",
+        "cotton irrigation during dry spells",
+        previous_chunk=sesame_heading,
+    )
+
+
+def test_crop_filter_keeps_tikka_evidence_before_a_next_crop_section():
+    tikka_passage = _chunk(
+        "For management of tikka disease or brown spots on leaves, "
+        "Dithane M-45 should be sprayed. Pulses such as chickpea suffer "
+        "white powdery fungal growth on leaves.",
+        topic="tikka_disease, water_management",
+        crop="groundnut",
+    )
+    service, _ = _retrieval_service([tikka_passage])
+
+    results = service.retrieve(
+        "How should Tikka disease be controlled in groundnut?",
+        crop="groundnut",
+        top_k=2,
+        intent="disease",
+    )
+
+    assert results == [tikka_passage]
+
+
 def test_groundnut_tikka_retrieval_requires_tikka_evidence():
     candidates = [
         _chunk(
@@ -234,6 +338,175 @@ def test_groundnut_tikka_retrieval_requires_tikka_evidence():
         results,
         intent="disease",
         crop="groundnut",
+    )
+
+
+def test_groundnut_tikka_query_prioritizes_direct_page_three_evidence():
+    generic_leaf_spot = [
+        _chunk(
+            f"Groundnut early leaf spot control uses fungicide option {index}.",
+            topic="disease_management",
+            crop="groundnut",
+        )
+        for index in range(9)
+    ]
+    page_three_tikka = _chunk(
+        "Tebuconazole per liter of water for control of Tikka leaf spot and spray "
+        "twice at an interval of 15 days.",
+        topic="disease_management",
+        crop="groundnut",
+        chunk_id="groundnut_production_guide_p3_c2_e93fa6c9",
+        page=3,
+        source="groundnut_production_guide.pdf",
+    )
+    service, _ = _retrieval_service(generic_leaf_spot + [page_three_tikka])
+
+    results = service.retrieve(
+        "How should Tikka disease be controlled in groundnut?",
+        crop="groundnut",
+        top_k=4,
+        intents=["disease"],
+    )
+
+    assert results[0] == page_three_tikka
+    assert results[0].page == 3
+    assert results[0].source == "groundnut_production_guide.pdf"
+
+
+def test_groundnut_flowering_and_peg_penetration_irrigation_is_retrieved():
+    irrigation = _chunk(
+        "Provide supplemental irrigation 20 mm at flowering and peg penetration stage.",
+        topic="water_management",
+        crop="groundnut",
+        chunk_id="groundnut-p2-irrigation",
+    )
+    service, _ = _retrieval_service([
+        _chunk(
+            "Groundnut varieties are selected for the local growing season.",
+            topic="cultivation",
+            crop="groundnut",
+        ),
+        irrigation,
+    ])
+
+    results = service.retrieve(
+        "What supplemental irrigation is recommended for groundnut at flowering "
+        "and peg penetration?",
+        crop="groundnut",
+        top_k=4,
+        intents=["irrigation"],
+    )
+
+    assert irrigation in results
+    assert LLMService._has_relevant_evidence(
+        "What supplemental irrigation is recommended for groundnut at flowering "
+        "and peg penetration?",
+        results,
+        intent="irrigation",
+        crop="groundnut",
+    )
+
+
+def test_combined_groundnut_disease_and_irrigation_query_covers_both_intents():
+    disease = _chunk(
+        "Groundnut Tikka leaf spot can be managed with the recommended fungicide.",
+        topic="disease_management",
+        crop="groundnut",
+        chunk_id="groundnut-tikka",
+    )
+    irrigation = _chunk(
+        "Provide supplemental irrigation 20 mm at flowering and peg penetration stage.",
+        topic="water_management",
+        crop="groundnut",
+        chunk_id="groundnut-irrigation",
+    )
+    service, _ = _retrieval_service([disease, irrigation])
+    query = (
+        "How can Tikka disease be managed in groundnut, and what supplemental "
+        "irrigation is needed during flowering and peg penetration?"
+    )
+
+    results = service.retrieve(
+        query,
+        crop="groundnut",
+        top_k=4,
+        intents=["disease", "irrigation"],
+    )
+
+    assert disease in results
+    assert irrigation in results
+    assert LLMService._has_relevant_evidence(
+        query, results, intent="disease", crop="groundnut"
+    )
+    assert LLMService._has_relevant_evidence(
+        query, results, intent="irrigation", crop="groundnut"
+    )
+
+
+def test_lower_ranked_cotton_irrigation_stages_survive_final_selection():
+    decoys = [
+        _chunk(
+            f"Cotton irrigation guidance discusses vegetative growth; example {index}.",
+            topic="irrigation",
+            chunk_id=f"cotton-decoy-{index}",
+        )
+        for index in range(13)
+    ]
+    irrigation = _chunk(
+        "Irrigation: The first irrigation should be given 4 to 6 weeks after sowing "
+        "and subsequent ones at intervals of two or three weeks. Cotton must not "
+        "suffer water stress during flowering and fruiting stages.",
+        topic="irrigation",
+        chunk_id="cotton-stage-irrigation",
+    )
+    service, _ = _retrieval_service(decoys + [irrigation])
+
+    results = service.retrieve(
+        "What are critical stages for irrigation in Bt cotton under water-limited conditions?",
+        crop="cotton",
+        top_k=4,
+        intents=["irrigation"],
+    )
+
+    assert irrigation in results
+    assert results[0] == irrigation
+
+
+def test_cotton_grounding_rejects_tomato_irrigation_under_cotton_metadata():
+    tomato = _chunk(
+        "ICAR Advisory\nTomato\nIntercropping with Bt cotton is encouraged. "
+        "Tomato irrigation should be increased during flowering and fruiting.",
+        topic="irrigation",
+        crop="cotton",
+    )
+    service, _ = _retrieval_service([tomato])
+
+    assert not LLMService._has_relevant_evidence(
+        "What irrigation stages are important for cotton?",
+        [tomato],
+        intent="irrigation",
+        crop="cotton",
+    )
+    assert service.retrieve(
+        "What irrigation stages are important for cotton?",
+        crop="cotton",
+        top_k=4,
+        intents=["irrigation"],
+    ) == []
+
+
+def test_generic_moisture_stress_does_not_ground_cotton_irrigation():
+    stress_only = _chunk(
+        "Cotton may experience moisture stress during flowering and fruiting.",
+        topic="irrigation",
+        crop="cotton",
+    )
+
+    assert not LLMService._has_relevant_evidence(
+        "What irrigation stages are important for cotton?",
+        [stress_only],
+        intent="irrigation",
+        crop="cotton",
     )
 
 
@@ -375,6 +648,12 @@ def test_region_scope_is_preserved_for_source_labeling():
     )
 
     assert results[0].regional_scope == "Jammu and Kashmir"
+
+
+def test_location_regions_cover_guntur_rajasthan_and_maharashtra():
+    assert RetrievalService._location_regions("Guntur") == ("Andhra Pradesh",)
+    assert RetrievalService._location_regions("Rajasthan") == ("Rajasthan",)
+    assert RetrievalService._location_regions("Maharashtra") == ("Maharashtra",)
 
 
 def test_enhanced_retrieval_deduplicates_repeated_passages():

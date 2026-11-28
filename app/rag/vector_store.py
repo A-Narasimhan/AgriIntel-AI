@@ -48,6 +48,66 @@ class ChromaVectorStore:
         )
         return len(chunk_ids)
 
+    def sync_source_chunks(
+        self,
+        source: str,
+        crop: str,
+        chunk_ids: List[str],
+        texts: List[str],
+        embeddings: List[List[float]],
+        metadatas: List[Dict[str, Any]],
+    ) -> int:
+        """Upsert one source's current chunks and remove its stale indexed IDs."""
+        lengths = {len(chunk_ids), len(texts), len(embeddings), len(metadatas)}
+        if len(lengths) != 1:
+            raise ValueError("Chunk IDs, texts, embeddings, and metadata must align.")
+
+        unique_chunks: Dict[str, tuple] = {}
+        for chunk_id, text, embedding, metadata in zip(
+            chunk_ids, texts, embeddings, metadatas
+        ):
+            unique_chunks.setdefault(
+                chunk_id, (text, embedding, metadata)
+            )
+
+        where_filter = {
+            "$and": [
+                {"source": source},
+                {"crop": normalize_crop_name(crop) or crop},
+            ]
+        }
+        existing = self._collection.get(where=where_filter, include=["metadatas"])
+        existing_ids = set(existing.get("ids") or [])
+        current_ids = set(unique_chunks)
+        if current_ids:
+            id_matches = self._collection.get(
+                ids=list(current_ids),
+                include=["metadatas"],
+            )
+            for index, chunk_id in enumerate(id_matches.get("ids") or []):
+                metadata = (id_matches.get("metadatas") or [])[index] or {}
+                if (
+                    metadata.get("source") != source
+                    or normalize_crop_name(metadata.get("crop")) !=
+                    normalize_crop_name(crop)
+                ):
+                    raise ValueError(
+                        f"Chunk ID {chunk_id!r} belongs to another source or crop."
+                    )
+
+        if unique_chunks:
+            self.add_chunks(
+                chunk_ids=list(unique_chunks),
+                texts=[values[0] for values in unique_chunks.values()],
+                embeddings=[values[1] for values in unique_chunks.values()],
+                metadatas=[values[2] for values in unique_chunks.values()],
+            )
+
+        stale_ids = existing_ids - current_ids
+        if stale_ids:
+            self._collection.delete(ids=list(stale_ids))
+        return len(unique_chunks)
+
     def search(
         self,
         query_embedding: List[float],

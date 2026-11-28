@@ -39,6 +39,27 @@ def test_chunk_page_text_preserves_page_number():
         assert len(c["text"]) <= 600
 
 
+def test_default_chunking_separates_recommendations_on_dense_pages():
+    relevant_sentence = (
+        "Timely irrigation is crucial during flowering, pegging, and pod development in dry spells."
+    )
+    text = " ".join(
+        ["Groundnut seed rates and spacing depend on the regional variety."] * 10
+        + [relevant_sentence]
+        + ["Groundnut fertilizer recommendations depend on soil tests."] * 8
+    )
+
+    chunks = chunk_page_text(
+        text=text,
+        page_number=9,
+        base_metadata={"crop": "groundnut", "source": "guide.pdf"},
+    )
+
+    assert len(chunks) > 1
+    assert any(relevant_sentence in chunk["text"] for chunk in chunks)
+    assert all(chunk["metadata"]["page"] == 9 for chunk in chunks)
+
+
 def test_chunk_overlap_does_not_start_mid_sentence():
     text = (
         "Rice blast causes lesions on leaves and panicles. "

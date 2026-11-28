@@ -15,7 +15,11 @@ from app.core.config import settings
 from app.core.schemas import RetrievedChunk
 from app.services.embedding_service import embedding_service
 from app.rag.vector_store import vector_store
-from app.rag.metadata import normalize_crop_name
+from app.rag.metadata import (
+    has_conflicting_crop_heading,
+    has_other_crop_mention,
+    normalize_crop_name,
+)
 from app.services.query_service import query_service
 
 logger = logging.getLogger(__name__)
@@ -32,6 +36,10 @@ class RetrievalService:
         self._lexical_documents: Optional[List[RetrievedChunk]] = None
         self._lexical_terms: Optional[List[Counter]] = None
         self._lexical_document_frequency: Optional[Counter] = None
+        self._page_chunk_context: Optional[
+            Dict[Tuple[str, int, int], RetrievedChunk]
+        ] = None
+        self._page_chunk_context_store = None
 
     def _get_reranker(self, force: bool = False):
         """Load the optional reranker once and expose failures explicitly."""
@@ -122,17 +130,48 @@ class RetrievalService:
         scored.sort(key=lambda item: item[0], reverse=True)
         return [documents[index].model_copy(deep=True) for _, index in scored[:top_k]]
 
+    def _previous_chunk_context(
+        self,
+        chunk: RetrievedChunk,
+    ) -> Optional[RetrievedChunk]:
+        match = re.search(r"_p\d+_c(\d+)_", chunk.chunk_id or "")
+        if not match or chunk.page is None:
+            return None
+        chunk_index = int(match.group(1))
+        if chunk_index == 0:
+            return None
+        if self._page_chunk_context is None or self._page_chunk_context_store is not self.vector_store:
+            self._page_chunk_context = {}
+            self._page_chunk_context_store = self.vector_store
+            if hasattr(self.vector_store, "all_chunks"):
+                documents = self._lexical_documents or self.vector_store.all_chunks()
+                for document in documents:
+                    document_match = re.search(
+                        r"_p\d+_c(\d+)_",
+                        document.chunk_id or "",
+                    )
+                    if document_match and document.page is not None:
+                        self._page_chunk_context[
+                            (
+                                document.source,
+                                document.page,
+                                int(document_match.group(1)),
+                            )
+                        ] = document
+        return self._page_chunk_context.get(
+            (chunk.source, chunk.page, chunk_index - 1)
+        )
+
     @classmethod
     def _matches_crop_context(
         cls,
         chunk: RetrievedChunk,
         crop: str,
         query: str,
+        previous_chunk: Optional[RetrievedChunk] = None,
     ) -> bool:
         """Allow strong subject evidence when crop metadata is absent or generic."""
         chunk_crop = normalize_crop_name(chunk.crop)
-        if chunk_crop == crop:
-            return True
         content = cls._normalized_text(chunk.text)
         crop_terms = {
             "rice": ("rice", "paddy", "dhan"),
@@ -141,7 +180,28 @@ class RetrievalService:
             "groundnut": ("groundnut", "peanut", "mungphali"),
             "soybean": ("soybean", "soya"),
         }.get(crop, (crop,))
-        if any(term in content for term in crop_terms):
+        has_target_crop = any(
+            re.search(rf"\b{re.escape(term)}\b", content)
+            for term in crop_terms
+        )
+        if has_conflicting_crop_heading(chunk.text, crop):
+            return False
+        if has_target_crop:
+            return True
+        if has_other_crop_mention(content, crop):
+            return False
+        if previous_chunk:
+            previous_content = cls._normalized_text(previous_chunk.text)
+            previous_has_target = any(
+                re.search(rf"\b{re.escape(term)}\b", previous_content)
+                for term in crop_terms
+            )
+            previous_has_other_crop = has_other_crop_mention(
+                previous_content, crop
+            )
+            if previous_has_other_crop and not previous_has_target:
+                return False
+        if chunk_crop == crop:
             return True
         named_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
         if bool(named_terms) and any(
@@ -174,7 +234,7 @@ class RetrievalService:
             chunk.fusion_score = scores[key]
             fused.append(chunk)
         fused.sort(key=lambda chunk: chunk.fusion_score or 0.0, reverse=True)
-        return fused[:top_k]
+        return fused[:top_k * 2]
 
     @classmethod
     def _deduplicate(cls, chunks: List[RetrievedChunk]) -> List[RetrievedChunk]:
@@ -243,15 +303,15 @@ class RetrievalService:
         if not intent or intent == "general":
             return True
 
-        topic = (chunk.topic or "").lower()
         text = chunk.text.lower()
-        content = f"{topic} {text}".replace("_", " ")
+        content = text
 
         intent_terms = {
             "irrigation": (
                 "irrigation", "irrigate", "water management",
-                "water level", "moisture", "drip", "drought",
-                "water requirement", "water requirements",
+                "water level", "watering", "drip", "sprinkler",
+                "water application", "water requirement",
+                "water requirements", "supplemental irrigation",
             ),
             "pest": (
                 "pest", "insect", "bollworm", "whitefly",
@@ -338,10 +398,15 @@ class RetrievalService:
             "brown spot", "leaf curl", "mosaic",
         )
         query_lower = query.lower()
-        return [
+        matched_terms = [
             term for term in disease_terms
             if re.search(rf"\b{re.escape(term)}\b", query_lower)
         ]
+        if "tikka" in matched_terms:
+            matched_terms = [
+                term for term in matched_terms if term != "leaf spot"
+            ]
+        return matched_terms
 
     @staticmethod
     def _named_pest_terms(query: str) -> List[str]:
@@ -368,6 +433,8 @@ class RetrievalService:
                 RetrievalService._matches_named_disease(chunk.text, [term])
                 for term in named_terms
             )
+            if "tikka" in named_terms and re.search(r"\btikka\b", content):
+                score += 50
             score += 8 * sum(
                 term in content
                 for term in RetrievalService._disease_task_terms(query)
@@ -418,6 +485,8 @@ class RetrievalService:
                     RetrievalService._matches_named_disease(chunk.text, [term])
                     for term in terms
                 )
+                if "tikka" in terms and re.search(r"\btikka\b", content):
+                    score += 50
             elif requested_intent == "pest":
                 terms = RetrievalService._named_pest_terms(query)
                 score += 30 * sum(
@@ -431,6 +500,37 @@ class RetrievalService:
                         "npk", "dap", "potash", "zinc", "manure",
                     )
                 )
+            elif requested_intent == "irrigation":
+                water_terms = (
+                    "irrigation", "irrigate", "watering", "water management",
+                    "water application", "water requirement", "supplemental",
+                    "drip", "sprinkler",
+                )
+                stage_terms = (
+                    "flowering", "flower initiation", "peg penetration",
+                    "pegging", "boll formation", "boll development",
+                    "boll filling", "fruiting", "squaring", "tasseling",
+                    "silking", "pod formation", "pod development",
+                    "pod filling", "grain filling", "booting", "panicle",
+                    "tillering", "seedling",
+                )
+                score += 8 * sum(term in content for term in water_terms)
+                query_stages = [
+                    term for term in stage_terms if term in query.lower()
+                ]
+                if query_stages:
+                    score += 10 * sum(
+                        term in content for term in query_stages
+                    )
+                elif re.search(r"\b(stages?|critical)\b", query.lower()):
+                    score += 6 * sum(
+                        term in content for term in stage_terms
+                    )
+                if re.search(
+                    r"\b(?:every|interval|weeks?|days?|mm|cm|frequency|schedule)\b",
+                    content,
+                ):
+                    score += 4
             if RetrievalService._asks_for_management(query):
                 score += 5 * sum(
                     term in content for term in (
@@ -470,12 +570,18 @@ class RetrievalService:
     @staticmethod
     def _location_regions(location: Optional[str]) -> Tuple[str, ...]:
         location_lower = (location or "").lower()
+        if "guntur" in location_lower:
+            return ("Andhra Pradesh",)
         if "warangal" in location_lower or "telangana" in location_lower:
             return ("Telangana", "Andhra Pradesh")
         if "andhra" in location_lower:
             return ("Andhra Pradesh", "Telangana")
         if "jammu" in location_lower or "kashmir" in location_lower:
             return ("Jammu & Kashmir", "Jammu and Kashmir")
+        if "rajasthan" in location_lower:
+            return ("Rajasthan",)
+        if "maharashtra" in location_lower:
+            return ("Maharashtra",)
         return ()
 
     @staticmethod
@@ -559,7 +665,11 @@ class RetrievalService:
         candidate_k = max(
             k,
             settings.reranker_candidate_k if rerank else (
-                20 if "disease" in requested_intents or len(requested_intents) > 1 else 10
+                20 if (
+                    "disease" in requested_intents
+                    or "irrigation" in requested_intents
+                    or len(requested_intents) > 1
+                ) else 10
             ),
         )
         normalized_crop = normalize_crop_name(crop)
@@ -614,7 +724,12 @@ class RetrievalService:
         if normalized_crop:
             results = [
                 chunk for chunk in results
-                if self._matches_crop_context(chunk, normalized_crop, query)
+                if self._matches_crop_context(
+                    chunk,
+                    normalized_crop,
+                    query,
+                    self._previous_chunk_context(chunk),
+                )
             ]
 
         filtered = results if retrieval_mode == "baseline" else [

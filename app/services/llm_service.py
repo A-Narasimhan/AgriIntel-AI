@@ -14,13 +14,45 @@ import httpx
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext, SourceReference
-from app.rag.metadata import normalize_crop_name
+from app.rag.metadata import (
+    has_conflicting_crop_heading,
+    has_other_crop_mention,
+    normalize_crop_name,
+)
 
 logger = logging.getLogger(__name__)
 
 
 class LLMService:
     """Manages prompt engineering, evidence grounding, and LLM calls."""
+
+    _CHEMICAL_DOSE_PATTERN = re.compile(
+        r"\b\d+(?:\.\d+)?\s*(?:%|(?:kg|g|mg|ml|l)\s*"
+        r"(?:/\s*(?:ha|acre|hectares?|acres?|l|litres?|liters?|kg|seed)|"
+        r"per\s+(?:ha|acre|hectare|litre|liter|kg|seed)))",
+        re.IGNORECASE,
+    )
+    _CHEMICAL_FORMULATION_PATTERN = re.compile(
+        r"\b(?:(?P<strength>\d+(?:\.\d+)?\s*%?)\s*)?"
+        r"(?P<formulation>EC|SL|SC|WP|WG|WDG|GR|SP|DF|EW|CS|OD|FS|ZC|SE|ME)\b",
+        re.IGNORECASE,
+    )
+    _CHEMICAL_APPLICATION_PATTERN = re.compile(
+        r"\b(seed\s+treatment|spray(?:ed|ing)?|apply|applied|application|"
+        r"foliar(?:ly)?|drench(?:ed|ing)?|dust(?:ed|ing)?|"
+        r"broadcast(?:ed|ing)?|dip(?:ped|ping)?)\b",
+        re.IGNORECASE,
+    )
+    _CHEMICAL_PRODUCT_TERMS = {
+        "acaricide", "active", "an", "and", "application", "apply", "applied",
+        "at", "a", "broadcast", "chemical", "control", "dose", "drench",
+        "disease", "diseases", "dust", "field", "for", "formulation",
+        "fungicide", "herbicide", "insect", "insecticide", "infestation",
+        "management", "mix", "mixed", "nematicide", "of", "on", "per",
+        "pest", "pests", "pesticide", "product", "recommended", "seed",
+        "spray", "sprayed", "spraying", "target", "the", "to", "treatment",
+        "use", "using", "weed", "weeds", "with",
+    }
 
     def _source_registry_entry(self, source_name: str) -> dict:
         try:
@@ -65,10 +97,12 @@ class LLMService:
             "7. Organize disease and pest answers into identification/symptoms, prevention, "
             "and treatment/management only when the evidence supports those categories; "
             "state when a category is not covered.\n"
-            "8. Before repeating any pesticide, fungicide, fertilizer, or chemical dose, "
-            "verify that the same retrieved evidence passage explicitly supports the requested "
-            "crop and named target. Otherwise provide a caution and do not give an actionable dose.\n"
-            "9. Keep the advisory practical, clear, and actionable for farmers."
+            "8. Before giving a pesticide, fungicide, or herbicide dose, verify that the same "
+            "retrieved evidence passage supports the crop, named disease or pest, named product "
+            "or active ingredient, formulation, dosage, and application context. If any element "
+            "is absent, state that the evidence is insufficient and do not give a dose.\n"
+            "9. Do not infer or invent missing product, formulation, dosage, or application details.\n"
+            "10. Keep the advisory practical, clear, and actionable for farmers."
         )
 
         # Format retrieved evidence
@@ -340,7 +374,7 @@ class LLMService:
         ]
 
         for chunk in chunks:
-            if crop and normalize_crop_name(chunk.crop) != normalize_crop_name(crop):
+            if crop and not LLMService._matches_crop_context(chunk, crop, query):
                 continue
             content = chunk.text.lower()
             if (
@@ -352,63 +386,10 @@ class LLMService:
                 continue
 
             # For irrigation questions, require BOTH water-management
-            # evidence and a relevant stage/stress/scheduling signal in the same chunk.
+            # evidence and, when requested, relevant crop-stage evidence.
             if detected_intent == "irrigation":
-                water_terms = (
-                    "irrigation schedule",
-                    "irrigation at",
-                    "irrigate at",
-                    "irrigation during",
-                    "water should be applied",
-                    "apply irrigation",
-                    "irrigations should",
-                    "water requirement",
-                    "water stress management",
-                    "irrigation",
-                    "irrigate",
-                    "watering",
-                    "water management",
-                    "water stress",
-                    "water application",
-                    "submergence",
-                    "soil moisture",
-                )
-                stage_terms = (
-                    "flowering",
-                    "boll formation",
-                    "boll development",
-                    "boll filling",
-                    "critical stage",
-                    "critical stages",
-                    "water stress",
-                    "moisture stress",
-                    "irrigation schedule",
-                    "schedule",
-                    "interval",
-                    "tillering",
-                    "panicle",
-                    "booting",
-                    "tasseling",
-                    "silking",
-                    "pegging",
-                    "pod formation",
-                    "pod development",
-                    "grain filling",
-                    "seedling",
-                    "vegetative",
-                    "dry spell",
-                    "drip",
-                    "sprinkler",
-                    "water depth",
-                    "ponding",
-                    "saturation",
-                    "field capacity",
-                    "frequency",
-                )
-
-                if (
-                    any(term in content for term in water_terms)
-                    and any(term in content for term in stage_terms)
+                if LLMService._has_requested_irrigation_evidence(
+                    content, query_lower
                 ):
                     return True
 
@@ -459,6 +440,55 @@ class LLMService:
         return False
 
     @staticmethod
+    def _has_requested_irrigation_evidence(content: str, query: str) -> bool:
+        """Require direct water-management evidence, not stress wording alone."""
+        water_management_terms = (
+            "irrigation schedule", "irrigation at", "irrigation during",
+            "irrigation after", "irrigation before", "irrigation should",
+            "irrigation must", "irrigation is", "irrigations at",
+            "irrigations during", "irrigations should",
+            "supplemental irrigation", "protective irrigation",
+            "water management", "water application", "apply water",
+            "water should be applied", "water requirement",
+            "water requirements", "drip irrigation", "sprinkler irrigation",
+        )
+        irrigation_action = re.search(
+            r"\birrigations?\s+(?:every|once|weekly|fortnightly|at|during|"
+            r"after|before|should|must|is|are|interval)\b",
+            content,
+        )
+        if not irrigation_action and not any(
+            term in content for term in water_management_terms
+        ):
+            return False
+
+        stage_groups = (
+            ("flowering", "flower initiation"),
+            ("pegging", "peg penetration", "peg formation"),
+            ("boll formation", "boll development", "boll filling"),
+            ("fruiting", "squaring"),
+            ("pod formation", "pod development", "pod filling"),
+            ("grain filling", "tasseling", "silking", "booting", "panicle"),
+            ("tillering", "seedling", "vegetative"),
+        )
+        requested_stages = [
+            group for group in stage_groups
+            if any(term in query for term in group)
+        ]
+        if requested_stages:
+            return all(
+                any(term in content for term in group)
+                for group in requested_stages
+            )
+        if re.search(r"\b(stages?|critical)\b", query):
+            return any(
+                term in content
+                for group in stage_groups
+                for term in group
+            )
+        return True
+
+    @staticmethod
     def _named_pest_terms(query: str) -> List[str]:
         pest_terms = (
             "bollworm", "whitefly", "aphid", "thrips", "jassid", "armyworm",
@@ -488,13 +518,178 @@ class LLMService:
     @staticmethod
     def _location_regions(location: Optional[str]) -> Tuple[str, ...]:
         location_lower = (location or "").lower()
+        if "guntur" in location_lower:
+            return ("Andhra Pradesh",)
         if "warangal" in location_lower or "telangana" in location_lower:
             return ("Telangana", "Andhra Pradesh")
         if "andhra" in location_lower:
             return ("Andhra Pradesh", "Telangana")
         if "jammu" in location_lower or "kashmir" in location_lower:
             return ("Jammu & Kashmir", "Jammu and Kashmir")
+        if "rajasthan" in location_lower:
+            return ("Rajasthan",)
+        if "maharashtra" in location_lower:
+            return ("Maharashtra",)
         return ()
+
+    @classmethod
+    def _chemical_recommendation_details(
+        cls,
+        text: str,
+        query: str,
+        crop: str,
+        chunk: RetrievedChunk,
+    ) -> Optional[Tuple[Tuple[str, ...], str, str, str]]:
+        """Return dose details only when one passage supports every required element."""
+        if not cls._matches_crop_context(chunk, crop, query):
+            return None
+
+        target_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
+        if not target_terms or not any(
+            re.search(rf"\b{re.escape(term)}\b", text, re.IGNORECASE)
+            for term in target_terms
+        ):
+            return None
+
+        dose_matches = list(cls._CHEMICAL_DOSE_PATTERN.finditer(text))
+        formulation_matches = list(cls._CHEMICAL_FORMULATION_PATTERN.finditer(text))
+        application_matches = list(cls._CHEMICAL_APPLICATION_PATTERN.finditer(text))
+        if len(dose_matches) != 1 or len(formulation_matches) != 1 or not application_matches:
+            return None
+
+        formulation_match = formulation_matches[0]
+        product_tokens = re.findall(
+            r"[a-z][a-z0-9-]*",
+            text[:formulation_match.start()].lower(),
+        )
+        excluded_tokens = set(cls._CHEMICAL_PRODUCT_TERMS)
+        excluded_tokens.update(
+            token
+            for term in target_terms
+            for token in re.findall(r"[a-z]+", term.lower())
+        )
+        excluded_tokens.update(
+            token
+            for term in {
+                "rice": ("rice", "paddy", "dhan"),
+                "cotton": ("cotton", "kapas"),
+                "maize": ("maize", "corn", "makkai"),
+                "groundnut": ("groundnut", "peanut", "mungphali"),
+                "soybean": ("soybean", "soya"),
+            }.get(normalize_crop_name(crop), (normalize_crop_name(crop),))
+            for token in re.findall(r"[a-z]+", term.lower())
+        )
+        product = tuple(sorted({
+            token for token in product_tokens
+            if token not in excluded_tokens and not token.isdigit()
+        }))
+        if not product:
+            return None
+
+        action = application_matches[0].group(0).lower()
+        if action.startswith("spray"):
+            action = "spray"
+        elif action in {"apply", "applied", "application"}:
+            action = "apply"
+        elif action.startswith("drench"):
+            action = "drench"
+        elif action.startswith("dust"):
+            action = "dust"
+        elif action.startswith("broadcast"):
+            action = "broadcast"
+        elif action.startswith("dip"):
+            action = "dip"
+        elif action.startswith("foliar"):
+            action = "foliar"
+        else:
+            action = "seed treatment"
+
+        dose = re.sub(r"\s+", "", dose_matches[0].group(0)).lower()
+        return (
+            product,
+            formulation_match.group("formulation").lower(),
+            dose,
+            action,
+        )
+
+    @classmethod
+    def _requires_chemical_safety_check(cls, text: str, query: str) -> bool:
+        target_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
+        volume_or_seed_dose = bool(re.search(
+            r"\b\d+(?:\.\d+)?\s*(?:ml|mg|g)\s*/\s*"
+            r"(?:l|litres?|liters?|ha|acre|kg|seed)\b",
+            text,
+            re.IGNORECASE,
+        ))
+        nutrient_context = bool(re.search(
+            r"\b(?:fertilizers?|fertilisers?|urea|npk|dap|potash|nutrients?)\b",
+            text,
+            re.IGNORECASE,
+        ))
+        return bool(re.search(
+            r"\b(?:pesticides?|fungicides?|herbicides?|insecticides?|"
+            r"acaricides?|nematicides?)\b",
+            text,
+            re.IGNORECASE,
+        )) or bool(cls._CHEMICAL_FORMULATION_PATTERN.search(text)) or (
+            bool(target_terms)
+            and bool(cls._CHEMICAL_APPLICATION_PATTERN.search(text))
+        ) or (volume_or_seed_dose and not nutrient_context)
+
+    @classmethod
+    def _chemical_recommendation_is_supported(
+        cls,
+        advisory_sentence: str,
+        query: str,
+        crop: str,
+        chunks: List[RetrievedChunk],
+    ) -> bool:
+        advisory_details = None
+        for chunk in chunks:
+            advisory_details = cls._chemical_recommendation_details(
+                advisory_sentence, query, crop, chunk
+            )
+            if advisory_details is None:
+                continue
+            for evidence_sentence in re.split(r"(?<=[.!?])\s+", chunk.text):
+                evidence_details = cls._chemical_recommendation_details(
+                    evidence_sentence, query, crop, chunk
+                )
+                if evidence_details == advisory_details:
+                    return True
+        return False
+
+    @classmethod
+    def _sanitize_chemical_doses(
+        cls,
+        advisory: str,
+        query: str,
+        crop: str,
+        chunks: List[RetrievedChunk],
+    ) -> str:
+        """Replace unsupported pesticide/fungicide/herbicide dose claims with abstention."""
+        caution = (
+            "The retrieved evidence is insufficient to support a complete, safe chemical "
+            "recommendation; no actionable dose is provided."
+        )
+        sanitized_lines = []
+        for line in advisory.splitlines():
+            sentences = re.split(r"(?<=[.!?])\s+", line)
+            sanitized = []
+            for sentence in sentences:
+                has_dose = bool(cls._CHEMICAL_DOSE_PATTERN.search(sentence))
+                if (
+                    has_dose
+                    and cls._requires_chemical_safety_check(sentence, query)
+                    and not cls._chemical_recommendation_is_supported(
+                        sentence, query, crop, chunks
+                    )
+                ):
+                    sanitized.append(caution)
+                else:
+                    sanitized.append(sentence)
+            sanitized_lines.append(" ".join(sanitized))
+        return "\n".join(sanitized_lines)
 
     @staticmethod
     def _has_requested_disease_evidence(content: str, query: str) -> bool:
@@ -563,17 +758,20 @@ class LLMService:
             "brown spot", "leaf curl", "mosaic",
         )
         query_lower = query.lower()
-        return [
+        matched_terms = [
             term for term in disease_terms
             if re.search(rf"\b{re.escape(term)}\b", query_lower)
         ]
+        if "tikka" in matched_terms:
+            matched_terms = [
+                term for term in matched_terms if term != "leaf spot"
+            ]
+        return matched_terms
 
     @staticmethod
     def _matches_crop_context(chunk: RetrievedChunk, crop: str, query: str) -> bool:
         """Keep generic-metadata passages when their text supports the requested subject."""
         chunk_crop = normalize_crop_name(chunk.crop)
-        if chunk_crop == normalize_crop_name(crop):
-            return True
         content = chunk.text.lower()
         crop_terms = {
             "rice": ("rice", "paddy", "dhan"),
@@ -582,7 +780,17 @@ class LLMService:
             "groundnut": ("groundnut", "peanut", "mungphali"),
             "soybean": ("soybean", "soya"),
         }.get(normalize_crop_name(crop), (normalize_crop_name(crop),))
-        if any(term in content for term in crop_terms):
+        has_target_crop = any(
+            re.search(rf"\b{re.escape(term)}\b", content)
+            for term in crop_terms
+        )
+        if has_conflicting_crop_heading(content, crop):
+            return False
+        if has_other_crop_mention(content, crop) and not has_target_crop:
+            return False
+        if chunk_crop == normalize_crop_name(crop):
+            return True
+        if has_target_crop:
             return True
         named_terms = LLMService._named_disease_terms(query) + LLMService._named_pest_terms(query)
         if bool(named_terms) and any(
@@ -724,6 +932,9 @@ class LLMService:
                 crop_stage=crop_stage,
             )
 
+        advisory = self._sanitize_chemical_doses(
+            advisory, query, crop, relevant_chunks
+        )
         return advisory, sources, True
 
     def _generate_grounded_synthesis(
@@ -778,36 +989,22 @@ class LLMService:
             ]
             selected_sentences = focused[:3] if focused else sentences[:3]
             verified_sentences = []
-            crop_terms = {
-                "rice": ("rice", "paddy"),
-                "cotton": ("cotton",),
-                "maize": ("maize", "corn"),
-                "groundnut": ("groundnut", "peanut"),
-                "soybean": ("soybean", "soya"),
-            }.get(normalize_crop_name(crop), (normalize_crop_name(crop),))
-            chemical_pattern = re.compile(
-                r"\b(?:spray|fungicide|insecticide|herbicide|pesticide|dose|"
-                r"\d+(?:\.\d+)?\s*(?:g|kg|ml|l|%|litre|liter))\b",
-                re.IGNORECASE,
-            )
             for sentence in selected_sentences:
-                if chemical_pattern.search(sentence):
-                    has_crop_context = any(
-                        re.search(rf"\b{re.escape(term)}\b", text_cleaned, re.IGNORECASE)
-                        for term in crop_terms
+                has_dose = bool(self._CHEMICAL_DOSE_PATTERN.search(sentence))
+                if (
+                    has_dose
+                    and self._requires_chemical_safety_check(sentence, query)
+                    and not self._chemical_recommendation_details(
+                        sentence, query, crop, chunk
                     )
-                    has_subject_context = any(
-                        re.search(rf"\b{re.escape(term)}\b", text_cleaned, re.IGNORECASE)
-                        for term in named_terms
+                ):
+                    caution = (
+                        "The retrieved evidence is insufficient to support a complete, "
+                        "safe chemical recommendation; no actionable dose is provided."
                     )
-                    if not (has_crop_context and has_subject_context):
-                        caution = (
-                            "The retrieved passage mentions a chemical recommendation, "
-                            "but its crop and target context is insufficient to provide a safe dose."
-                        )
-                        if caution not in verified_sentences:
-                            verified_sentences.append(caution)
-                        continue
+                    if caution not in verified_sentences:
+                        verified_sentences.append(caution)
+                    continue
                 verified_sentences.append(sentence)
             summary_sentences = (
                 ". ".join(sentence.rstrip(".!?") for sentence in verified_sentences) + "."

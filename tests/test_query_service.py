@@ -54,6 +54,27 @@ def test_multi_intent_query_preserves_all_requirements():
     assert query_service.extract_context(query, explicit_crop="maize")[1] == "pest"
 
 
+def test_irrigation_intent_recognizes_natural_inflections():
+    queries = [
+        "When should maize be irrigated around tasseling and silking?",
+        "How often is groundnut irrigated during flowering?",
+        "When should I irrigate soybean during pod formation?",
+        "What irrigation schedule is recommended for cotton?",
+    ]
+
+    for query in queries:
+        assert "irrigation" in query_service.extract_intents(query)
+
+
+def test_multi_intent_disease_and_irrigation_is_preserved():
+    query = (
+        "How should Tikka disease be managed in groundnut, and when should "
+        "the crop be irrigated during flowering?"
+    )
+
+    assert query_service.extract_intents(query) == ["disease", "irrigation"]
+
+
 def test_growth_stage_extraction():
     crop, intent, stage = query_service.extract_context(
         "Severe water stress during flowering stage in cotton",

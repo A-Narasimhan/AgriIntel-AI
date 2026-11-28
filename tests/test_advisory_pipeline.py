@@ -2,14 +2,23 @@
 Integration tests for the Advisory and System API endpoints.
 """
 
+import asyncio
 from unittest.mock import patch, AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 from app.core.schemas import RetrievedChunk, WeatherContext
+from app.services.dataset_service import dataset_service
+from app.services.llm_service import LLMService
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolate_interaction_database(tmp_path, monkeypatch):
+    monkeypatch.setattr(dataset_service, "db_path", tmp_path / "test_interactions.db")
+    dataset_service._init_db()
 
 
 def test_get_crops_returns_five_crops():
@@ -38,6 +47,7 @@ def test_advisory_pipeline_with_explicit_crop():
     assert "advisory" in data
     assert "weather" in data
     assert isinstance(data["sources"], list)
+    assert dataset_service.count_interactions() == 1
 
 
 def test_advisory_pipeline_infers_crop_from_query():
@@ -102,6 +112,63 @@ def mock_weather():
         forecast_summary="3-Day Outlook: Dry conditions expected.",
         is_available=True,
     )
+
+
+def test_incomplete_pesticide_dose_is_withheld():
+    query = "How should pink bollworm be treated in cotton?"
+    chunk = RetrievedChunk(
+        text="For cotton pink bollworm, spray pesticide at 2 ml/L.",
+        source="synthetic.pdf",
+        title="Synthetic test evidence",
+        crop="cotton",
+        page=1,
+        chunk_id="synthetic-incomplete-chemical",
+    )
+
+    advisory = LLMService()._generate_grounded_synthesis(
+        query=query,
+        crop="cotton",
+        location=None,
+        weather=None,
+        chunks=[chunk],
+    )
+    provider_advisory = LLMService._sanitize_chemical_doses(
+        "For cotton pink bollworm, spray pesticide at 2 ml/L.",
+        query,
+        "cotton",
+        [chunk],
+    )
+
+    assert "2 ml/L" not in advisory
+    assert "2 ml/L" not in provider_advisory
+    assert "insufficient" in advisory.lower()
+    assert "insufficient" in provider_advisory.lower()
+
+
+def test_complete_pesticide_evidence_can_retain_supported_dose():
+    query = "How should pink bollworm be treated in cotton?"
+    chunk = RetrievedChunk(
+        text=(
+            "For cotton pink bollworm, spray chlorantraniliprole 18.5 SC "
+            "at 150 ml/ha."
+        ),
+        source="synthetic.pdf",
+        title="Synthetic test evidence",
+        crop="cotton",
+        page=1,
+        chunk_id="synthetic-complete-chemical",
+    )
+
+    advisory = LLMService()._generate_grounded_synthesis(
+        query=query,
+        crop="cotton",
+        location=None,
+        weather=None,
+        chunks=[chunk],
+    )
+
+    assert "150 ml/ha" in advisory
+    assert "Page 1" in advisory
 
 
 def test_advisory_pipeline_soybean_cultivation_with_relevant_evidence(mock_weather):
@@ -449,6 +516,93 @@ def test_advisory_pipeline_warangal_does_not_present_jammu_blast_as_local(mock_w
     assert "locally applicable" in data["advisory"].lower()
 
 
+@pytest.mark.parametrize(
+    ("location", "applicable_region", "excluded_regions"),
+    [
+        ("Guntur", "Andhra Pradesh", {"Rajasthan", "Maharashtra"}),
+        ("Rajasthan", "Rajasthan", {"Andhra Pradesh", "Maharashtra"}),
+        ("Maharashtra", "Maharashtra", {"Andhra Pradesh", "Rajasthan"}),
+    ],
+)
+def test_groundnut_irrigation_keeps_general_and_only_applicable_regional_evidence(
+    location, applicable_region, excluded_regions, mock_weather, monkeypatch
+):
+    chunks = [
+        RetrievedChunk(
+            text="Groundnut irrigation should be managed based on soil moisture.",
+            source="groundnut_general.pdf",
+            title="General Groundnut Guide",
+            crop="groundnut",
+            page=2,
+            chunk_id="groundnut-general",
+        ),
+        RetrievedChunk(
+            text=(
+                "Andhra Pradesh groundnut irrigation should be scheduled "
+                "carefully during flowering."
+            ),
+            source="groundnut_andhra.pdf",
+            title="Andhra Groundnut Guide",
+            crop="groundnut",
+            page=3,
+            regional_scope="Andhra Pradesh",
+            chunk_id="groundnut-andhra",
+        ),
+        RetrievedChunk(
+            text=(
+                "Rajasthan groundnut irrigation should be scheduled "
+                "carefully during flowering."
+            ),
+            source="groundnut_rajasthan.pdf",
+            title="Rajasthan Groundnut Guide",
+            crop="groundnut",
+            page=4,
+            regional_scope="Rajasthan",
+            chunk_id="groundnut-rajasthan",
+        ),
+        RetrievedChunk(
+            text=(
+                "Maharashtra groundnut irrigation should be scheduled "
+                "carefully during flowering."
+            ),
+            source="groundnut_maharashtra.pdf",
+            title="Maharashtra Groundnut Guide",
+            crop="groundnut",
+            page=5,
+            regional_scope="Maharashtra",
+            chunk_id="groundnut-maharashtra",
+        ),
+    ]
+    monkeypatch.setattr(LLMService, "provider", property(lambda self: "mock"))
+    payload = {
+        "query": "How should groundnut irrigation be managed?",
+        "crop": "groundnut",
+        "location": location,
+    }
+
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ), patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=chunks,
+    ):
+        response = client.post("/advisory", json=payload)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["evidence_grounded"] is True
+    assert {source["regional_scope"] for source in data["sources"]} == {
+        None,
+        applicable_region,
+    }
+    assert {
+        source["regional_scope"] for source in data["sources"]
+        if source["regional_scope"]
+    }.isdisjoint(excluded_regions)
+    assert all(source["page"] is not None for source in data["sources"])
+
+
 def test_advisory_pipeline_negative_yield_loss_rejected_for_harvesting_query(mock_weather):
     # Pest chunk mentioning yield loss should not be accepted as harvesting evidence
     pest_chunk = RetrievedChunk(
@@ -545,8 +699,6 @@ def test_intent_normalization_and_fallback_behavior():
 
 
 def test_unknown_disease_does_not_use_unrelated_crop_evidence():
-    from app.services.llm_service import LLMService
-
     unrelated_chunk = RetrievedChunk(
         text="For soybean weed management, apply the recommended herbicide after crop emergence.",
         source="soybean_management_advisory.pdf",
@@ -562,3 +714,36 @@ def test_unknown_disease_does_not_use_unrelated_crop_evidence():
         intent="disease",
         crop="soybean",
     ) is False
+
+
+def test_advisory_stays_ungrounded_when_one_requested_intent_is_missing():
+    irrigation_only = RetrievedChunk(
+        text=(
+            "Groundnut supplemental irrigation is recommended at flowering "
+            "and peg penetration."
+        ),
+        source="groundnut_guide.pdf",
+        title="Groundnut Guide",
+        crop="groundnut",
+        page=2,
+    )
+    query = (
+        "How should groundnut Tikka disease be controlled, and what irrigation "
+        "is needed during flowering and peg penetration?"
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="groundnut",
+            location=None,
+            weather=None,
+            chunks=[irrigation_only],
+            intent="disease",
+            intents=["disease", "irrigation"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "Reliable supporting information was not found" in advisory

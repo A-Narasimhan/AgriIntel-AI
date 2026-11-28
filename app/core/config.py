@@ -31,8 +31,8 @@ class Settings(BaseSettings):
     # Embedding and Vector Store
     embedding_model_name: str = "sentence-transformers/all-MiniLM-L6-v2"
     chroma_collection_name: str = "agri_knowledge"
-    chunk_size: int = 1000
-    chunk_overlap: int = 100
+    chunk_size: int = 300
+    chunk_overlap: int = 50
     default_top_k: int = 4
     retrieval_mode: str = "enhanced"
     reranker_enabled: bool = False

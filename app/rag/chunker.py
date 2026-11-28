@@ -86,8 +86,8 @@ def chunk_page_text(
     text: str,
     page_number: int,
     base_metadata: Dict[str, Any],
-    chunk_size: int = 1000,
-    chunk_overlap: int = 100,
+    chunk_size: int = 300,
+    chunk_overlap: int = 50,
     min_chunk_length: int = 40,
     filter_crop: bool = True,
 ) -> List[Dict[str, Any]]:

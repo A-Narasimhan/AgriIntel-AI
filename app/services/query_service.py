@@ -30,7 +30,7 @@ INTENT_KEYWORD_PATTERNS = {
         r"\bmildews?\b", r"\byellowing\b", r"\bleaf curl\b", r"\btikka\b"
     ],
     "irrigation": [
-        r"\birrigat(e|ion)\b", r"\bwater(ing)?\b", r"\bdrought\b", r"\bmoisture\b",
+        r"\birrigat(?:e|es|ed|ing|ion|ions)\b", r"\bwater(ing)?\b", r"\bdrought\b", r"\bmoisture\b",
         r"\bdrip\b", r"\bflooding\b"
     ],
     "nutrient_management": [

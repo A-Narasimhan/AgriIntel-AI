@@ -156,7 +156,7 @@ class TestOcrSkip:
         with patch("app.services.ingestion_service.vector_store") as mock_vs, \
              patch("app.services.ingestion_service.embedding_service") as mock_emb:
             mock_emb.embed_texts.return_value = [[0.1] * 384]
-            mock_vs.add_chunks.return_value = 1
+            mock_vs.sync_source_chunks.return_value = 1
 
             result = svc.ingest_pdf(pdf_path, "rice")
 
@@ -228,7 +228,7 @@ class TestFilterCropActivation:
                 },
             }]
             mock_emb.embed_texts.return_value = [[0.1] * 384]
-            mock_vs.add_chunks.return_value = 1
+            mock_vs.sync_source_chunks.return_value = 1
 
             svc.ingest_pdf(pdf_path, "rice")
 
@@ -237,6 +237,9 @@ class TestFilterCropActivation:
             assert c.kwargs.get("filter_crop") is True, (
                 f"chunk_page_text was called without filter_crop=True: {c}"
             )
+        mock_vs.sync_source_chunks.assert_called_once()
+        assert mock_vs.sync_source_chunks.call_args.kwargs["source"] == "rice_test.pdf"
+        assert mock_vs.sync_source_chunks.call_args.kwargs["crop"] == "rice"
 
     def test_cross_crop_text_not_indexed(self, tmp_path):
         """
@@ -263,7 +266,7 @@ class TestFilterCropActivation:
         with patch("app.services.ingestion_service.vector_store") as mock_vs, \
              patch("app.services.ingestion_service.embedding_service") as mock_emb:
             mock_emb.embed_texts.return_value = []
-            mock_vs.add_chunks.return_value = 0
+            mock_vs.sync_source_chunks.return_value = 0
 
             result = svc.ingest_pdf(pdf_path, "groundnut")
 

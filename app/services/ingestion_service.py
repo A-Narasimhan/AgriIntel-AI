@@ -155,7 +155,9 @@ class IngestionService:
         embeddings = embedding_service.embed_texts(texts)
 
         # Store in ChromaDB
-        indexed_count = vector_store.add_chunks(
+        indexed_count = vector_store.sync_source_chunks(
+            source=pdf_path.name,
+            crop=normalized_crop,
             chunk_ids=chunk_ids,
             texts=texts,
             embeddings=embeddings,
