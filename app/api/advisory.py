@@ -8,6 +8,7 @@ from typing import Optional
 import uuid
 
 from app.core.config import settings
+from app.rag.metadata import normalize_crop_name
 from app.core.schemas import (
     AdvisoryRequest,
     AdvisoryResponse,
@@ -40,6 +41,27 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         explicit_stage=request.crop_stage,
     )
     detected_intents = query_service.extract_intents(request.query)
+
+    requested_crop = normalize_crop_name(request.crop)
+    if requested_crop and requested_crop not in settings.supported_crops:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"'{request.crop}' is outside AgriIntel's supported crop scope. "
+                f"Supported crops: {', '.join(settings.supported_crops)}."
+            ),
+        )
+
+    unsupported_query_crop = query_service.extract_unsupported_crop(request.query)
+    if unsupported_query_crop:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"{unsupported_query_crop.capitalize()} is outside AgriIntel's "
+                f"supported crop scope. Supported crops: "
+                f"{', '.join(settings.supported_crops)}."
+            ),
+        )
 
     query_crop = query_service.extract_query_crop(request.query)
     if request.crop and query_crop and query_crop != detected_crop:
@@ -86,6 +108,27 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         intent=intent,
         intents=detected_intents,
     )
+    coverage_intents = detected_intents or [intent]
+    supported_intents, unsupported_intents = llm_service.intent_coverage(
+        query=request.query,
+        crop=detected_crop,
+        location=request.location,
+        chunks=chunks,
+        crop_stage=detected_stage,
+        intents=coverage_intents,
+    )
+    if unsupported_intents and supported_intents:
+        evidence_status = "partial"
+    elif unsupported_intents:
+        evidence_status = "insufficient"
+    else:
+        evidence_status = "supported"
+    if is_grounded and supported_intents:
+        advisory_state = "evidence_supported"
+    elif supported_intents or sources:
+        advisory_state = "limited_evidence_precaution"
+    else:
+        advisory_state = "no_safe_recommendation"
 
     # 5. Persist interaction
     interaction_id = str(uuid.uuid4())
@@ -115,6 +158,11 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         crop=detected_crop,
         location=request.location,
         intent=intent,
+        intents=detected_intents,
+        supported_intents=supported_intents,
+        unsupported_intents=unsupported_intents,
+        evidence_status=evidence_status,
+        advisory_state=advisory_state,
         crop_stage=detected_stage,
         weather=weather_ctx,
         advisory=advisory_text,

@@ -12,7 +12,12 @@ export default function ResponseContextCard({ data }) {
   if (!data) return null
 
   const hasCropInformation = data.crop || data.crop_stage || data.location
-  const hasResponseMetadata = data.intent || data.interaction_id || data.timestamp || data.query
+  const detectedIntents = Array.isArray(data.intents) && data.intents.length
+    ? data.intents
+    : data.intent
+      ? [data.intent]
+      : []
+  const hasResponseMetadata = detectedIntents.length || data.interaction_id || data.timestamp || data.query
 
   if (!hasCropInformation && !hasResponseMetadata) return null
 
@@ -69,10 +74,10 @@ export default function ResponseContextCard({ data }) {
               <h3 id="response-metadata-title" className="card-title">Response Details</h3>
             </div>
             <dl className="response-context-list">
-              {data.intent && (
+              {detectedIntents.length > 0 && (
                 <div className="response-context-item">
-                  <dt>Intent</dt>
-                  <dd>{data.intent}</dd>
+                  <dt>Intents</dt>
+                  <dd>{detectedIntents.join(', ')}</dd>
                 </div>
               )}
               {data.timestamp && (

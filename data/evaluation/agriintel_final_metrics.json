@@ -1,0 +1,990 @@
+{
+  "evaluation_date": "2026-12-01T14:20:06+05:30",
+  "repository": {
+    "branch": "integration/audit-consolidated",
+    "commit": "b8583b366181c95cfa050832048cef6fbe28f43a",
+    "worktree_dirty": true
+  },
+  "runtime_environment": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 12,
+    "cuda_available": false,
+    "embedding_device": "cpu"
+  },
+  "effective_model_configuration": {
+    "llm_provider": "mock",
+    "llm_generation_is_real": false,
+    "groq_model_setting": "llama-3.1-8b-instant",
+    "provider_key_presence_only": {
+      "groq_key_present": false,
+      "openai_key_present": false,
+      "gemini_key_present": false
+    },
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_device": "cpu",
+    "vector_database": "ChromaDB",
+    "collection_name": "agri_knowledge",
+    "reranker_enabled": false,
+    "retrieval_mode": "enhanced",
+    "default_api_top_k": 4
+  },
+  "dataset": {
+    "benchmark_path": "data\\evaluation\\retrieval_benchmark.json",
+    "benchmark_sha256": "adca5951fc549a311abeab98e46677305c33fe88700fdb07d5caa99cb63ffdde",
+    "query_count": 50,
+    "queries_by_crop": {
+      "rice": 10,
+      "cotton": 10,
+      "maize": 10,
+      "groundnut": 10,
+      "soybean": 10
+    },
+    "queries_by_intent": {
+      "disease": 9,
+      "irrigation": 7,
+      "cultivation": 5,
+      "weed": 5,
+      "nutrient_management": 7,
+      "seed_selection": 4,
+      "harvesting": 5,
+      "crop_growth": 3,
+      "pest": 5
+    },
+    "live_chroma_vector_count": 1483,
+    "live_chroma_chunk_id_sha256": "19371cf7f6498a9256f83ae126a240ef4cdf2bea3105eefe03285cdedd827690",
+    "unsupported_crop_queries_included_in_retrieval_metrics": false
+  },
+  "protocol": {
+    "retrieval_top_k": 5,
+    "latency_trial_count_per_query_configuration": 3,
+    "retrieval_warmup": "One unmeasured invocation of each configuration; model/index initialization excluded.",
+    "relevance_labels": {
+      "0": "not relevant",
+      "1": "partially relevant",
+      "2": "highly relevant",
+      "binary_relevant": "Labels 1 and 2 count as relevant.",
+      "source": "Human final/adjudicated labels only; existing final labels reused only after exact query/crop/passage-to-live-chunk match.",
+      "heuristic_or_model_labels_used": false
+    },
+    "candidate_pool": "Union of top-5 results across five retrieval configurations and all timing trials, plus previously finalized exact-matching human-reviewed chunks.",
+    "mrr": "MRR@5: reciprocal rank of first relevant chunk within top 5.",
+    "precision_at_5": "Relevant unique returned chunks in top 5 divided by 5.",
+    "recall_at_5": "Relevant unique returned chunks in top 5 divided by all judged relevant chunks in the pooled query set.",
+    "aggregation": "Macro-average over queries with at least one judged relevant pooled chunk; final overall metrics require all 50 pooled query candidate sets to be fully adjudicated.",
+    "latency": "Mean and sample standard deviation over repeated trials, in milliseconds.",
+    "cottonbot_methodology": "Exact metric formulas, judgment protocol, query set, reference answers, repetitions, hardware, irrigation split, and test sample sizes were not independently accessible; exact reproduction is not claimed."
+  },
+  "annotation_progress": {
+    "annotation_sheet_path": "data\\evaluation\\agriintel_annotation_sheet.csv",
+    "candidate_query_document_pairs": 604,
+    "final_human_labeled_pairs_in_candidate_pool": 19,
+    "remaining_unjudged_candidate_pairs": 585,
+    "query_pools_complete": 0,
+    "query_pools_incomplete": 50,
+    "previous_human_review": {
+      "source_rows": 125,
+      "finalized_rows": 19,
+      "reused_rows": 19,
+      "outside_benchmark_rows": 0
+    },
+    "existing_heuristic_labels_reused": false,
+    "note": "The source human-review CSV is preserved. Its 19 finalized labels were mapped by exact normalized passage text and query/crop to unique live chunk IDs; other fields such as suggested_label were not used."
+  },
+  "retrieval": {
+    "configurations": {
+      "A_semantic_baseline": {
+        "query_count": 50,
+        "returned_passage_count_top5": 234,
+        "empty_result_query_count": 0,
+        "empty_result_rate": 0.0,
+        "latency_ms": {
+          "trial_observations": 150,
+          "mean_ms": 83.722,
+          "sample_standard_deviation_ms": 17.566
+        },
+        "complete_pooled_judgment_query_count": 0,
+        "retrieved_passages_with_final_human_labels": 10,
+        "known_human_relevant_hits_partial_only": 4,
+        "relevant_passages_retrieved": null,
+        "metrics_status": "awaiting_human_annotation",
+        "final_metrics": null,
+        "metric_query_count": 0,
+        "controls": {
+          "mode": "baseline",
+          "crop_filter": false,
+          "intent_filter": false,
+          "growth_stage": false,
+          "hybrid_rrf": false
+        },
+        "ranking_stable_query_count": 50,
+        "per_crop": {
+          "rice": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 89.598,
+              "sample_standard_deviation_ms": 16.391
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 10,
+            "known_human_relevant_hits_partial_only": 4,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 124,
+            "human_final_labels_in_pool": 19,
+            "unjudged_pool_pairs": 105
+          },
+          "cotton": {
+            "query_count": 10,
+            "returned_passage_count_top5": 42,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 85.829,
+              "sample_standard_deviation_ms": 18.315
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 117,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 117
+          },
+          "maize": {
+            "query_count": 10,
+            "returned_passage_count_top5": 46,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 92.12,
+              "sample_standard_deviation_ms": 19.651
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 125,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 125
+          },
+          "groundnut": {
+            "query_count": 10,
+            "returned_passage_count_top5": 49,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 68.827,
+              "sample_standard_deviation_ms": 10.875
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 115,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 115
+          },
+          "soybean": {
+            "query_count": 10,
+            "returned_passage_count_top5": 47,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 82.236,
+              "sample_standard_deviation_ms": 11.481
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 123,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 123
+          }
+        }
+      },
+      "B_semantic_crop_aware": {
+        "query_count": 50,
+        "returned_passage_count_top5": 250,
+        "empty_result_query_count": 0,
+        "empty_result_rate": 0.0,
+        "latency_ms": {
+          "trial_observations": 150,
+          "mean_ms": 176.935,
+          "sample_standard_deviation_ms": 47.528
+        },
+        "complete_pooled_judgment_query_count": 0,
+        "retrieved_passages_with_final_human_labels": 10,
+        "known_human_relevant_hits_partial_only": 4,
+        "relevant_passages_retrieved": null,
+        "metrics_status": "awaiting_human_annotation",
+        "final_metrics": null,
+        "metric_query_count": 0,
+        "controls": {
+          "mode": "enhanced",
+          "crop_filter": true,
+          "intent_filter": false,
+          "growth_stage": false,
+          "hybrid_rrf": false
+        },
+        "ranking_stable_query_count": 50,
+        "per_crop": {
+          "rice": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 204.353,
+              "sample_standard_deviation_ms": 12.287
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 10,
+            "known_human_relevant_hits_partial_only": 4,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 124,
+            "human_final_labels_in_pool": 19,
+            "unjudged_pool_pairs": 105
+          },
+          "cotton": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 154.495,
+              "sample_standard_deviation_ms": 31.575
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 117,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 117
+          },
+          "maize": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 231.422,
+              "sample_standard_deviation_ms": 51.114
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 125,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 125
+          },
+          "groundnut": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 133.104,
+              "sample_standard_deviation_ms": 28.029
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 115,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 115
+          },
+          "soybean": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 161.302,
+              "sample_standard_deviation_ms": 21.209
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 123,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 123
+          }
+        }
+      },
+      "C_semantic_crop_intent_stage": {
+        "query_count": 50,
+        "returned_passage_count_top5": 192,
+        "empty_result_query_count": 4,
+        "empty_result_rate": 0.08,
+        "latency_ms": {
+          "trial_observations": 150,
+          "mean_ms": 153.433,
+          "sample_standard_deviation_ms": 48.093
+        },
+        "complete_pooled_judgment_query_count": 0,
+        "retrieved_passages_with_final_human_labels": 6,
+        "known_human_relevant_hits_partial_only": 3,
+        "relevant_passages_retrieved": null,
+        "metrics_status": "awaiting_human_annotation",
+        "final_metrics": null,
+        "metric_query_count": 0,
+        "controls": {
+          "mode": "enhanced",
+          "crop_filter": true,
+          "intent_filter": true,
+          "growth_stage": true,
+          "hybrid_rrf": false
+        },
+        "ranking_stable_query_count": 50,
+        "per_crop": {
+          "rice": {
+            "query_count": 10,
+            "returned_passage_count_top5": 44,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 189.74,
+              "sample_standard_deviation_ms": 46.806
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 6,
+            "known_human_relevant_hits_partial_only": 3,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 124,
+            "human_final_labels_in_pool": 19,
+            "unjudged_pool_pairs": 105
+          },
+          "cotton": {
+            "query_count": 10,
+            "returned_passage_count_top5": 34,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 144.924,
+              "sample_standard_deviation_ms": 39.648
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 117,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 117
+          },
+          "maize": {
+            "query_count": 10,
+            "returned_passage_count_top5": 44,
+            "empty_result_query_count": 1,
+            "empty_result_rate": 0.1,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 177.663,
+              "sample_standard_deviation_ms": 46.215
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 125,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 125
+          },
+          "groundnut": {
+            "query_count": 10,
+            "returned_passage_count_top5": 38,
+            "empty_result_query_count": 1,
+            "empty_result_rate": 0.1,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 124.305,
+              "sample_standard_deviation_ms": 42.186
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 115,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 115
+          },
+          "soybean": {
+            "query_count": 10,
+            "returned_passage_count_top5": 32,
+            "empty_result_query_count": 2,
+            "empty_result_rate": 0.2,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 130.532,
+              "sample_standard_deviation_ms": 27.186
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 123,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 123
+          }
+        }
+      },
+      "D_current_hybrid_RRF": {
+        "query_count": 50,
+        "returned_passage_count_top5": 204,
+        "empty_result_query_count": 3,
+        "empty_result_rate": 0.06,
+        "latency_ms": {
+          "trial_observations": 150,
+          "mean_ms": 1740.769,
+          "sample_standard_deviation_ms": 129.108
+        },
+        "complete_pooled_judgment_query_count": 0,
+        "retrieved_passages_with_final_human_labels": 3,
+        "known_human_relevant_hits_partial_only": 2,
+        "relevant_passages_retrieved": null,
+        "metrics_status": "awaiting_human_annotation",
+        "final_metrics": null,
+        "metric_query_count": 0,
+        "controls": {
+          "mode": "enhanced",
+          "crop_filter": true,
+          "intent_filter": true,
+          "growth_stage": true,
+          "hybrid_rrf": true
+        },
+        "ranking_stable_query_count": 50,
+        "per_crop": {
+          "rice": {
+            "query_count": 10,
+            "returned_passage_count_top5": 46,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 1776.077,
+              "sample_standard_deviation_ms": 112.475
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 3,
+            "known_human_relevant_hits_partial_only": 2,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 124,
+            "human_final_labels_in_pool": 19,
+            "unjudged_pool_pairs": 105
+          },
+          "cotton": {
+            "query_count": 10,
+            "returned_passage_count_top5": 36,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 1628.173,
+              "sample_standard_deviation_ms": 76.157
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 117,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 117
+          },
+          "maize": {
+            "query_count": 10,
+            "returned_passage_count_top5": 45,
+            "empty_result_query_count": 1,
+            "empty_result_rate": 0.1,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 1782.207,
+              "sample_standard_deviation_ms": 122.682
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 125,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 125
+          },
+          "groundnut": {
+            "query_count": 10,
+            "returned_passage_count_top5": 40,
+            "empty_result_query_count": 1,
+            "empty_result_rate": 0.1,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 1756.344,
+              "sample_standard_deviation_ms": 149.742
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 115,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 115
+          },
+          "soybean": {
+            "query_count": 10,
+            "returned_passage_count_top5": 37,
+            "empty_result_query_count": 1,
+            "empty_result_rate": 0.1,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 1761.045,
+              "sample_standard_deviation_ms": 113.414
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 123,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 123
+          }
+        }
+      },
+      "E_lexical_only": {
+        "query_count": 50,
+        "returned_passage_count_top5": 250,
+        "empty_result_query_count": 0,
+        "empty_result_rate": 0.0,
+        "latency_ms": {
+          "trial_observations": 150,
+          "mean_ms": 11.995,
+          "sample_standard_deviation_ms": 2.586
+        },
+        "complete_pooled_judgment_query_count": 0,
+        "retrieved_passages_with_final_human_labels": 1,
+        "known_human_relevant_hits_partial_only": 1,
+        "relevant_passages_retrieved": null,
+        "metrics_status": "awaiting_human_annotation",
+        "final_metrics": null,
+        "metric_query_count": 0,
+        "controls": {
+          "mode": "lexical",
+          "crop_filter": false,
+          "intent_filter": false,
+          "growth_stage": false,
+          "hybrid_rrf": false
+        },
+        "ranking_stable_query_count": 50,
+        "per_crop": {
+          "rice": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 11.777,
+              "sample_standard_deviation_ms": 1.994
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 1,
+            "known_human_relevant_hits_partial_only": 1,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 124,
+            "human_final_labels_in_pool": 19,
+            "unjudged_pool_pairs": 105
+          },
+          "cotton": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 11.363,
+              "sample_standard_deviation_ms": 1.978
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 117,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 117
+          },
+          "maize": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 12.319,
+              "sample_standard_deviation_ms": 3.657
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 125,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 125
+          },
+          "groundnut": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 12.434,
+              "sample_standard_deviation_ms": 2.726
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 115,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 115
+          },
+          "soybean": {
+            "query_count": 10,
+            "returned_passage_count_top5": 50,
+            "empty_result_query_count": 0,
+            "empty_result_rate": 0.0,
+            "latency_ms": {
+              "trial_observations": 30,
+              "mean_ms": 12.083,
+              "sample_standard_deviation_ms": 2.208
+            },
+            "complete_pooled_judgment_query_count": 0,
+            "retrieved_passages_with_final_human_labels": 0,
+            "known_human_relevant_hits_partial_only": 0,
+            "relevant_passages_retrieved": null,
+            "metrics_status": "awaiting_human_annotation",
+            "final_metrics": null,
+            "metric_query_count": 0,
+            "candidate_query_document_pairs": 123,
+            "human_final_labels_in_pool": 0,
+            "unjudged_pool_pairs": 123
+          }
+        }
+      }
+    }
+  },
+  "current_mock_advisory": {
+    "provider": "mock",
+    "real_llm_generation": false,
+    "faithfulness": null,
+    "cosine_similarity": null,
+    "llm_generation_latency_ms": null,
+    "latency_trials_per_query": 3,
+    "deterministic_synthesis_latency_ms": {
+      "trial_observations": 150,
+      "mean_ms": 147.759,
+      "sample_standard_deviation_ms": 116.821
+    },
+    "local_pipeline_latency_ms": {
+      "trial_observations": 150,
+      "mean_ms": 1993.489,
+      "sample_standard_deviation_ms": 319.905
+    },
+    "local_pipeline_definition": "Query understanding + current hybrid top-4 retrieval + offline deterministic synthesis + evidence coverage; no location/weather network request, HTTP transport, or SQLite persistence.",
+    "per_crop": {
+      "rice": {
+        "query_count": 10,
+        "mean_mock_synthesis_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 180.325,
+          "sample_standard_deviation_ms": 116.904
+        },
+        "mean_local_pipeline_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 2100.832,
+          "sample_standard_deviation_ms": 208.116
+        },
+        "no_safe_recommendation_count": 1,
+        "no_safe_recommendation_rate": 0.1,
+        "limited_evidence_count": 1,
+        "evidence_grounded_count": 8
+      },
+      "cotton": {
+        "query_count": 10,
+        "mean_mock_synthesis_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 104.178,
+          "sample_standard_deviation_ms": 117.059
+        },
+        "mean_local_pipeline_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 1850.236,
+          "sample_standard_deviation_ms": 245.811
+        },
+        "no_safe_recommendation_count": 6,
+        "no_safe_recommendation_rate": 0.6,
+        "limited_evidence_count": 0,
+        "evidence_grounded_count": 4
+      },
+      "maize": {
+        "query_count": 10,
+        "mean_mock_synthesis_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 204.002,
+          "sample_standard_deviation_ms": 107.135
+        },
+        "mean_local_pipeline_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 2161.903,
+          "sample_standard_deviation_ms": 221.592
+        },
+        "no_safe_recommendation_count": 2,
+        "no_safe_recommendation_rate": 0.2,
+        "limited_evidence_count": 1,
+        "evidence_grounded_count": 7
+      },
+      "groundnut": {
+        "query_count": 10,
+        "mean_mock_synthesis_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 83.929,
+          "sample_standard_deviation_ms": 76.776
+        },
+        "mean_local_pipeline_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 1959.365,
+          "sample_standard_deviation_ms": 532.594
+        },
+        "no_safe_recommendation_count": 2,
+        "no_safe_recommendation_rate": 0.2,
+        "limited_evidence_count": 2,
+        "evidence_grounded_count": 6
+      },
+      "soybean": {
+        "query_count": 10,
+        "mean_mock_synthesis_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 166.359,
+          "sample_standard_deviation_ms": 120.29
+        },
+        "mean_local_pipeline_latency_ms": {
+          "trial_observations": 30,
+          "mean_ms": 1895.109,
+          "sample_standard_deviation_ms": 124.937
+        },
+        "no_safe_recommendation_count": 3,
+        "no_safe_recommendation_rate": 0.3,
+        "limited_evidence_count": 1,
+        "evidence_grounded_count": 6
+      }
+    },
+    "faithfulness_cosine_blocker": "No human-validated reference answers and no active real LLM provider."
+  },
+  "unsupported_crop_safety": {
+    "included_in_retrieval_metrics": false,
+    "expected_behavior": "Recognized crops outside the five-crop list are rejected before retrieval.",
+    "regression_coverage": "Existing advisory tests cover tomato and potato names; run result is reported separately from this benchmark."
+  },
+  "irrigation": {
+    "weather_context_implemented": true,
+    "irrigation_retrieval_can_be_annotated": true,
+    "soil_moisture_sensors_implemented": false,
+    "lstm_soil_moisture_forecasting_implemented": false,
+    "sensor_based_irrigation_decision_test_implemented": false,
+    "prediction_metrics": null,
+    "reason": "AgriIntel has no sensor inputs or soil-moisture prediction model; no prediction accuracy is reported."
+  },
+  "cottonbot": {
+    "source": "Numeric values transcribed from the user-provided Table 3, Table 4, and irrigation extracts; publisher full text and evaluation methods could not be accessed for independent verification.",
+    "article_doi": "10.1016/j.atech.2025.101640",
+    "table_3_example_row": {
+      "embedding": "all-MiniLM-L6-v2",
+      "vector_store": "FAISS",
+      "mrr": 0.8855,
+      "recall_at_5": 0.9476,
+      "precision_at_5": 0.9285
+    },
+    "table_4_llama_3_1_8b": {
+      "faithfulness": 0.9681,
+      "cosine_similarity": 0.9523,
+      "average_generation_time_seconds": 6.2
+    },
+    "irrigation_values": {
+      "hybrid_lstm_r2_up_to": 0.98,
+      "one_day_ahead_mae_below": 1.0,
+      "manual_estimate_mae": 1.4,
+      "one_day_decision_agreement_percent": 100,
+      "cotton_threshold_kpa": 45,
+      "example_root_zone_tension_kpa": 52.3,
+      "example_irrigation_inches": 0.75,
+      "example_recommendation_within_hours": 24
+    },
+    "methodology_status": "Exact metric formulas, judgment protocol, query set, reference answers, repetitions, hardware, irrigation split, and test sample sizes were not independently accessible; exact reproduction is not claimed."
+  },
+  "comparison_table": [
+    {
+      "metric": "MRR",
+      "cottonbot_published_result": 0.8855,
+      "cottonbot_context": "Supplied Table 3 row: FAISS + all-MiniLM-L6-v2.",
+      "agriintel_measured_result": null,
+      "status": "Awaiting complete human pooled judgments; AgriIntel protocol reports MRR@5."
+    },
+    {
+      "metric": "Recall@5",
+      "cottonbot_published_result": 0.9476,
+      "cottonbot_context": "Supplied Table 3 row: FAISS + all-MiniLM-L6-v2.",
+      "agriintel_measured_result": null,
+      "status": "Awaiting complete human pooled judgments."
+    },
+    {
+      "metric": "Precision@5",
+      "cottonbot_published_result": 0.9285,
+      "cottonbot_context": "Supplied Table 3 row: FAISS + all-MiniLM-L6-v2.",
+      "agriintel_measured_result": null,
+      "status": "Awaiting complete human pooled judgments."
+    },
+    {
+      "metric": "Faithfulness",
+      "cottonbot_published_result": 0.9681,
+      "cottonbot_context": "Supplied Table 4: Llama 3.1 8B.",
+      "agriintel_measured_result": null,
+      "status": "Not measured; mock path is not a generative LLM and no validated reference set exists."
+    },
+    {
+      "metric": "Cosine similarity",
+      "cottonbot_published_result": 0.9523,
+      "cottonbot_context": "Supplied Table 4: Llama 3.1 8B.",
+      "agriintel_measured_result": null,
+      "status": "Not measured; no validated human reference answers."
+    },
+    {
+      "metric": "Generation latency",
+      "cottonbot_published_result": "6.2 s",
+      "cottonbot_context": "Supplied Table 4: Llama 3.1 8B.",
+      "agriintel_measured_result": null,
+      "status": "No real LLM provider active; deterministic synthesis timings are reported separately and are not comparable."
+    },
+    {
+      "metric": "Retrieval latency",
+      "cottonbot_published_result": null,
+      "cottonbot_context": "Not available in the supplied CottonBot metric tables.",
+      "agriintel_measured_result": 1740.769,
+      "status": "Measured as local retrieval latency; no like-for-like CottonBot value."
+    },
+    {
+      "metric": "Irrigation prediction performance",
+      "cottonbot_published_result": {
+        "hybrid_lstm_r2_up_to": 0.98,
+        "one_day_mae_below_vs_manual": [
+          1.0,
+          1.4
+        ],
+        "decision_agreement_percent": 100
+      },
+      "cottonbot_context": "Values supplied in the task brief; exact experimental context not independently accessible.",
+      "agriintel_measured_result": null,
+      "status": "Not implemented: no soil-moisture sensor, LSTM forecast, or sensor-based decision test."
+    }
+  ],
+  "files": {
+    "query_results_csv": "data\\evaluation\\agriintel_query_results.csv",
+    "metrics_json": "data\\evaluation\\agriintel_final_metrics.json"
+  },
+  "limitations": [
+    "AgriIntel MRR@5, Recall@5, and Precision@5 are not final until the pooled annotation sheet is completely human-judged.",
+    "Only existing final human labels were reused; heuristic labels and suggested labels were excluded.",
+    "The CottonBot paper's full methodology and source tables could not be independently accessed; supplied values are not represented as independently verified.",
+    "No real generation model was active; deterministic synthesis latency is not comparable to an LLM benchmark.",
+    "Faithfulness and cosine similarity need human-validated reference answers.",
+    "The measured local advisory pipeline excludes HTTP transport, weather network calls, and persistent logging.",
+    "No soil-moisture sensors, LSTM irrigation predictor, or irrigation decision-accuracy study are implemented."
+  ]
+}

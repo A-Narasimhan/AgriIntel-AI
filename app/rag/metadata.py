@@ -18,6 +18,9 @@ _OTHER_CROP_TERMS = (
     "banana", "cocoa", "nutmeg", "black pepper", "ginger", "sesame",
     "grape", "mango", "niger", "sunflower", "castor", "coconut",
     "arecanut", "coffee", "sugarcane", "okra", "tomato",
+    "pigeonpea", "pigeon pea", "arhar", "redgram", "red gram",
+    "chickpea", "green gram", "black gram", "cowpea", "mung bean",
+    "lentil",
 )
 
 
@@ -61,8 +64,12 @@ def has_other_crop_mention(text: str, crop: str) -> bool:
     )
 
 
-def has_conflicting_crop_heading(text: str, crop: str) -> bool:
-    """Detect another crop named as the passage's leading section heading."""
+def has_conflicting_crop_heading(
+    text: str,
+    crop: str,
+    position: Optional[int] = None,
+) -> bool:
+    """Detect a crop name or crop-group heading that contradicts the passage."""
     normalized_crop = normalize_crop_name(crop)
     if not normalized_crop or not text:
         return False
@@ -78,6 +85,40 @@ def has_conflicting_crop_heading(text: str, crop: str) -> bool:
         heading_crop = heading_to_crop.get(line)
         if heading_crop:
             return heading_crop != normalized_crop
+    category_members = {
+        r"\b(?:oilseed|pulse)\s+crops?\b": {"groundnut", "soybean"},
+        r"\b(?:cereal|cereal-grain)\s+crops?\b": {"rice", "maize"},
+        r"\b(?:fibre|fiber)\s+crops?\b": {"cotton"},
+    }
+    target_terms = _CROP_MENTION_TERMS.get(normalized_crop, (normalized_crop,))
+    target_positions = [
+        match.start()
+        for term in target_terms
+        for match in re.finditer(rf"\b{re.escape(term)}\b", text, re.IGNORECASE)
+    ]
+    for pattern, allowed_crops in category_members.items():
+        if normalized_crop in allowed_crops:
+            continue
+        headings = list(re.finditer(pattern, text, re.IGNORECASE))
+        if not headings:
+            continue
+        if position is None:
+            first_target = min(target_positions, default=len(text) + 1)
+            if headings[0].start() < first_target:
+                return True
+            continue
+        prior_headings = [
+            heading for heading in headings if heading.start() < position
+        ]
+        if not prior_headings:
+            continue
+        latest_heading = prior_headings[-1]
+        section_text = text[latest_heading.end():position]
+        if not any(
+            re.search(rf"\b{re.escape(term)}\b", section_text, re.IGNORECASE)
+            for term in target_terms
+        ):
+            return True
     return False
 
 

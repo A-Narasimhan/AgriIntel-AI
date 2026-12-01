@@ -1,0 +1,2007 @@
+﻿query_id,query,crop,growth_stage,passage_text,existing_label,suggested_label,reason_for_flagging,review_priority
+RICE-01,What are the symptoms and management of blast disease in rice?,rice,vegetative,"Brown Spot or Helminthosporiose Leaf 
+Spot: The disease symptoms appear on 
+leaves, glumes, coleoptiles, leaf sheath and 
+panicle branches. On leaves and leaf 
+sheaths the disease appears as typical oval 
+or circular spots. The spot are evenly 
+scattered all over the leaf surface. The spots 
+when fully developed are dark brown to 
+purplish-brown in colour with grayish 
+white center. The disease causes black 
+disclouration of grains so reduces seed/ 
+grain quality as well as affects the yield. False Smut or Green Smut: The disease appears only after flowering and the fungus 
+infects individual grain/florets of panicle and transforms the growth into greenish spore 
+91",0,1,label 0 despite potentially useful query and intent overlap,high
+RICE-01,What are the symptoms and management of blast disease in rice?,rice,vegetative,"YM) in adequate quantities to the soil ensures good tilth and 
+improves soil water-holding capacity. Transplanting: Use 30-35 days old nursery for medium duration varieties and 25-
+30 days nursery for short duration variety (PR 126). Transplant seedlings in lines at 
+20 x 15 cm (33 hills/sq m) and put 2 seedlings per hill. Fertilizer management: Apply fertilizers as per soil test. Omit phosphorus 
+application in rice following wheat that received recommended dose of phosphatic 
+fertilizer. Use nitrogen judiciously based on Leaf Colour Chart (LCC). To obtain higher 
+yield of PR 132, apply 25% less nitrogenous fertilizers than other varieties 
+Plant protection: To control false smut disease, initiate the spray of recommended 
+fungicides at boot stage of the crop. Plant hoppers feed at the base of rice plants and are 
+often overlooked. Their damage is noticed only when the crop is hopper burnt. Hence, 
+regular monitoring of the insect population is necessary.",0,2,label 0 despite potentially useful query and intent overlap,high
+RICE-01,What are the symptoms and management of blast disease in rice?,rice,vegetative,"6 L/ha, 1st at vegetative growth and 2ⁿƈ at 25% 
+flowering initiation can be done for blast control. Spray of Azadirachtin 0.03% EC 
+5.0L dissolved in 1000 liter of water/ha for leaf roller, stem borer and brown plant 
+hopper .Application of Bacillus thuringiensis var rustaki 2.5% @1.5 kg in 500-750 
+liter of water for stem borer and leaf folder management in rice. Chemical Pest management: Spray of fipronil 5% SC @1000-1500ml/ha in 500 
+liter water for management of stem borer, BPH, green leaf hopper, rice gall midge and 
+white backed plant hopper. Spray of thiamethoame 25% WG @100 g/ha in 500-750 
+liter water for stem borer, gall midge, leaf folder, white backed plant hopper, brown 
+plant hopper, green leaf hopper and thrips control.",1,2,label 1 may directly answer the material query,medium
+RICE-01,What are the symptoms and management of blast disease in rice?,rice,vegetative,"Plant Protection: Banded Leaf and 
+Sheath Blight disease in maize can be 
+effectively managed through an 
+integrated approach. Soil application of 
+Trichoderma (Pant Bioagent-1) at the 
+rate of 1 kg multiplied in 100 kg of 
+vermicompost (VC) or farmyard manure 
+(FYM), applied 10-15 days prior to 
+sowing, has shown good results. Additionally, seed treatment with 
+Trichoderma (Pant Bioagent-1) at 20 g 
+plant hopper and gandhi bug management. Spray of hexaconazole 5%EC 1000ml or 
+azoxystrobin 18.2%+ difenconazole 11.4% SC 500ml or mancozeb 75WP 1.5-2.0 kg 
+or isoprothiolane 40% EC 750ml/ha for of blast and sheath blight disease 
+management in rice. Fertilizer Application: The maize crop in Tarai, Bhabhar & Plain area should be 
+fertilized with NPK @ 120:60:40 kg/ha. Full P and K, ¼ N apply at sowing and rest of 
+N applied in 3 equal splits at 3-4 leaf stage, knee stage and flowering time.",1,2,label 1 may directly answer the material query,medium
+RICE-01,What are the symptoms and management of blast disease in rice?,rice,vegetative,"). For weed control, use post-
+emergence herbicide Metsulfuron Methyl + Chlorimuron Ethyl (50gm/ha). Farmers 
+currently harvesting boro rice should watch for gundhi bugs (control with 
+Ethofenprox 10EC/Imidacloprid sprays) and blast disease (apply Hexaconazole at 
+flowering), harvesting when 85% grains turn straw-colored. Tripura
+250",2,,"possible conflicting growth-stage context: flowering, maturity",high
+RICE-02,How should alternate wetting and drying be implemented for paddy irrigation?,rice,tillering,"Produce shall not have any plant disease and damages by insect greater than 10%. H. Harvesting and Post Harvest handling 
+ 
+If threshing and/or harvesting is applied, equipments shall be properly cleaned 
+and threshing process shall be handled carefully in such a way that it does not 
+introduce any admixing grain to the produce. If the machine has been 
+previously used to harvest or thresh other rice variety, it shall be cleaned to 
+get rid of all remaining grains. If produce is not sold as wet paddy, it must be dried to reduce moisture within 
+24 hours after harvested. Drying practice shall not introduce any breakage to grain in such a way that the 
+result of milling quality test of paddy is lower than the criteria required in Thai 
+Agricultural Standard for each type of rice. The moisture of paddy shall not exceed 15% for traded rice and 14% for stored rice.",0,1,label 0 may contain supporting keyword evidence,medium
+RICE-02,How should alternate wetting and drying be implemented for paddy irrigation?,rice,tillering,"CEREAL CROPS
+Paddy
+Farmers are advised to grow upland paddy with varieties like Vandana, Virendra, 
+Abhishek, Swarna Shreya, Anjali, Sahbhagi Dhan, CR Dhaan-320, IR-64, etc., using the 
+Direct Seeded Rice (DSR) method in upland areas. For direct sowing of paddy seeds 
+in upland areas, summer ploughing should be done in May, and land preparation 
+should be completed in the first week of June. Varieties such as CR Dhaan-320 and 
+Swarna Shreya should be purchased in May itself. Short-duration varieties like 
+Anjali, Sahbhagi, Vandana, and Sushak Samrat are suitable for direct sowing in the 
+first fortnight of June. For medium land paddy cultivation, to minimize delays due to late monsoon arrival, 
+nurseries for paddy seedlings should be prepared at 10-day intervals in June. Improved variety seeds like Sahbhagi Dhan should be purchased at the end of May. Nursery sowing should be done in the first week of June to enable timely Rabi crop 
+cultivation.",1,,"generic, short, or table-of-contents-like passage",high
+RICE-02,How should alternate wetting and drying be implemented for paddy irrigation?,rice,tillering,"Take up sowing of bajra/jowar (4-8 rows) as 
+border crops all around the field to avoid transmission of vectors like thrips which 
+spread PSND/PBND diseases. Spray KNO @ 0.5% or 19:19:19 immediately after dry 
+3
+spell. Provide supplemental irrigation 20mm at flowering and peg penetration stage. Install sticky traps (10/acre) and pheromone traps (4/acre) in field to monitor 
+case of stormy weather conditions, while heaping of incompletely dried paddy 
+sheaves, 25 kg of salt per acre of paddy sheaves may be sprinkled and heaped to 
+avoid damage. In normal conditions, rainfed crop should be sown between June 15 and July 15. In 
+the Kharif season, under rainfed conditions, maize should be sown only after a 
+substantial rainfall (more than 50 mm). Seed rate is 17.5-20 kg/ha for normal 
+hybrids, 7.5-10 kg/ha for sweetcorn, 12.5 kg/ha for popcorn and 25 kg/ha for baby 
+corn.",0,1,label 0 may contain supporting keyword evidence,medium
+RICE-02,How should alternate wetting and drying be implemented for paddy irrigation?,rice,tillering,"Telangana
+Farmers are advised to follow the sowing rule to take-up sowing of rainfed crops like 
+Cotton, Soybean, Maize, Jowar, Redgram, Greengram etc., only after receipt of 
+cumulative rainfall of 50-60 mm in light soils and 60-75 mm in heavy soils or the soil 
+should be wet up to top 15-20 cm depth after enter of South-West monsoon rains 
+into the state. Paddy
+Under assured irrigation farmers are advised to raise rice nurseries of long duration 
+(140-145 days) varieties from May 20th to June 20th. Under assured irrigation 
+farmers are advised to raise rice nurseries of medium duration (130-135 days) or 
+short duration (120-125 days) varieties from June 20th onwards. Month of June is 
+not optimum for raising paddy nurseries using Telangana Sona (RNR15048) variety. Take the Greengram as catch crop to preceding rice in areas where the release of 
+water into the canals and tanks is delayed.",0,1,label 0 may contain supporting keyword evidence,medium
+RICE-03,What nursery area and seed rate are recommended for transplanting rice?,rice,seedling / nursery,"Seeds should be treated with 
+Pseudomonas ϔluorescens @ 10 g/ kg seed. For transplanted rice, nursery should be 
+prepared. Wet method can be adopted in areas here water is available. Otherwise, 
+dry nursery can be raised. It is better to adopt dry method in first crop season, if the 
+time of planting is uncertain and depends on the receipt of rains. Nursery beds of 5 - 
+Kerala
+120",0,2,label 0 despite potentially useful query and intent overlap,high
+RICE-03,What nursery area and seed rate are recommended for transplanting rice?,rice,seedling / nursery,"Seed must be grown, harvested, and processed correctly for best yield and 
+quality results. The number of plants established and its seedling vigor will 
+affect the competitiveness of the crop against weeds, and determine the final 
+yield potential. 80 kg of seeds per ha, while transplanting only 
+requires 40 kg per ha, at 2 plants per hill. D. Planting 
+ 
+Rice crops can be either direct seeded or transplanted. It can be manual with 
+labour or with transplanters. The seedlings should be planted at an ideal depth of 4-5 cm at spacing of 
+15cm x 20cm or at random at 15 cm spacings. It is ideal to leave alleyways every 2 m for interculture operations, 
+movement of labour, controls pests and the better aeration results in more 
+productive tillers. E. Intercultural Operations 
+ 
+Ploughing and harrowing in fallow should be undertaken at least 10 14 
+days apart or after rain.",1,2,label 1 may directly answer the material query,medium
+RICE-03,What nursery area and seed rate are recommended for transplanting rice?,rice,seedling / nursery,"Biocontrol 
+agents like coccinellids, spiders, damsel 
+flies should be conserved. Management 
+of Stem borer is observed @ 4-5% in 
+paddy field, spray with Quinalphos @ 32 
+ml in 10 litres of water. Nursery production: The seedlings are usually ready for transplanting in 20-25 
+days when they reach 3-4 leaf stage and 15-20 cm height. Drain water 2-3 days 
+before uprooting to harden seedlings and reduce transplanting shock. Use of organic 
+amendments, biofertilizers like Azospirillum and phosphate solubilizing bacteria is 
+gaining ground among progressive farmers. For transplanted rice, 30-35 kg seed per 
+hectare is used, and for direct seeding, 75-100 kg per hectare is recommended. For 
+dibbling method use the seed rate @50 to 60 kg/ha. Seeds should be treated with 
+fungicide (like Thiram @ 2.5 g/kg seed) and biofertilizers such as Azotobactor and 
+PSB @ 25 gm/kg of seed for better seed germination.",1,2,label 1 may directly answer the material query,medium
+RICE-03,What nursery area and seed rate are recommended for transplanting rice?,rice,seedling / nursery,"Seed should be treated with Azospirrilum @ 
+20 g/kg seed. Farmers of mid and high altitude are suggested to complete the 
+transplanting by month end of May and in low altitude it should be completed by last 
+week of June. An area of 1000 mψ nursery area is sufficient for planting in one hectare 
+of land. Uprooting of 25-30 days old rice seedlings with 20 cm x 15 cm spacing and 2-
+3 seedlings/hill is considered best for timely transplanted crop. Neem based 
+formulation (15ppm) @ 0.5% or 5 ml/l of water two to three times can be used for 
+pest management. CEREAL CROPS
+Maize
+233
+Cultivation of Rice Variety Sikkim Dhan 1",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+RICE-03,What nursery area and seed rate are recommended for transplanting rice?,rice,seedling / nursery,"Haryana & Delhi
+Rice
+Nursery sowing: For early duration varieties: 15 May to 31 June. Medium, mid-early 
+and hybrid rice: 15 May to 31 May. Seed rate & seed treatment: 20-25 kg/ha seed is sufficient for transplanting. Soaking of 1 ha seed (20-30 kg seed) in 25 litre water solution with 25 g bavistin and 
+2.5 g streptocycline is done for 24 hrs. Treated seed should be covered with wet 
+gunny bags for 24-36 hrs for getting germination of seeds. CEREAL CROPS
+Improved Varieties: Medium duration: HKR-127, HKR-126, HKR-120, HSD-1, Jaya, 
+PR-106. Mid to early duration: HKR-47, IR-64, HKR 46, HKR 128, Pusa-1509, Pusa-
+1121. Early duration: HKR-48, Govind. Seed selection: Select bold and disease-free seed for better results. Treatment of 
+seed with 10 % salt solution should be done to get bold seeds. Transplanting: Manually transplant 2-3 seedlings per hill in lines. Maintain 
+spacing of 15 x 15 cm and depth of should not be more than 2-3 cm.",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+RICE-09,What indicates maturity and harvest readiness in rice?,rice,maturity / harvesting,"Nursery sowing time is May 2ⁿƈ 
+fortnight to June 1ƗƘ week in valley & lower hill and May 1st fortnight for mid hills, 
+transplanting time is June last week for valley and lower hill and 2nd fortnight of 
+June for mid hills. Varieties of Jethi rice (rainfed, direct seeds) are Vivek Dhan 154 
+& VL Dhan 221 for sowing during 4Ƙƌ week May - 1ƗƘ week of June, Chetaki rice 
+(rainfed) varieties are VL Dhan 207, 208 & 209 are suitable for sowing in mid-
+March to 1st fortnight of April. Seed rate in transplanting rice are 40 kg (bold 
+grains) and 25-30 kg/ha for fine grains is sufficient. Raising the healthy nursery in 
+basmati rice 1.0kg of seed should be sown in 25 mψ area. Planting geometry should 
+be maintained as 20*10-20cm in transplanting to obtaining higher productivity.",2,1,label 2 but weak query-term and intent support,high
+RICE-09,What indicates maturity and harvest readiness in rice?,rice,maturity / harvesting,"Seed must be grown, harvested, and processed correctly for best yield and 
+quality results. The number of plants established and its seedling vigor will 
+affect the competitiveness of the crop against weeds, and determine the final 
+yield potential. 80 kg of seeds per ha, while transplanting only 
+requires 40 kg per ha, at 2 plants per hill. D. Planting 
+ 
+Rice crops can be either direct seeded or transplanted. It can be manual with 
+labour or with transplanters. The seedlings should be planted at an ideal depth of 4-5 cm at spacing of 
+15cm x 20cm or at random at 15 cm spacings. It is ideal to leave alleyways every 2 m for interculture operations, 
+movement of labour, controls pests and the better aeration results in more 
+productive tillers. E. Intercultural Operations 
+ 
+Ploughing and harrowing in fallow should be undertaken at least 10 14 
+days apart or after rain.",2,1,label 2 but weak query-term and intent support,high
+RICE-10,How can lodging and water stress be reduced in rice?,rice,grain filling,"Dry the harvested paddy to 13-14% moisture to prevent fungal 
+growth in storage. Select suitable rice varieties: Early maturing (110-115 days): Malviya Dhan 2, Pusa 
+2-21, Pusa 33, Pusa 834, Govind, Saket 4, Narendra 97. Mid-late maturing (120-125 
+days): NDR 2065, VL Dhan 61, Pusa 169, Pusa 205, Pusa 44, Sarju 52, Pand Dhan 10, 
+Pant Dhan 12. Long duration (more than 130 days): Malviya 36, Narendra 359. Use 
+certified, disease-free seed; seed rate: 30-40 kg/ha; seed treatment with 
+Carbendazim or Trichoderma @ 2 g/kg seed to prevent fungal diseases; for insect 
+protection, treat seed with Imidacloprid @ 5 ml/kg seed. Nursery area: about 800-1000 m² per hectare of main field, nursery sowing time: 
+mid-May to mid-June. Apply FYM or compost to nursery @ 5-10 t/ha and apply 1 kg 
+urea, 2.5 kg SSP and 0.5 kg MOP as basal for 100 m² nursery.",1,,"possible conflicting growth-stage context: maturity, seedling",high
+RICE-10,How can lodging and water stress be reduced in rice?,rice,grain filling,"Application of butachlor 1.5 kg/ha, or pretilachlor 1.0 kg/ha as pre-
+emergence (0-3 DAP) and if required 2,4-D 500 g/ha or metsulfuron methyl 10% + 
+chlorimuron ethyl 10% WP 20g/ha as post-emergence to control sedges and broad 
+leaf weeds or one manual weeding is effective for weed control in transplanted 
+rice. HYV of Rice Pant Dhan-28
+Basmati rice cultivation in Valley of Dehardun
+265",2,1,label 2 but weak query-term and intent support,high
+RICE-10,How can lodging and water stress be reduced in rice?,rice,grain filling,"In rainfed kharif rice, height of bunds should be 30 cm to retain rainwater. Plant protection measures: To control the rice stem borer, whorl maggot, gall 
+midge and leaf folder, spray fipronil 5SC @1.5-2 ml/l of water. To control thrips and 
+plant hopper, spray imidacloprid 70 WG @0.3 g/l of water or thiamethoxam 25 
+WG@0.03 g/l of water. Against Rice Hispa, spray lamda-cyhalothrin 5 EC @ 12.5g 
+/per ha. To control rice pests, erect 50 'T'-perches per ha 2 ft (60 cm) above crop 
+canopy as roosting site for insectivorous birds, which are to be removed before 
+flowering in order to prevent activity of granivorous birds. To prevent rice blast, 
+spray hexaconazole 5EC @ 2g/l of water at tillering stage (40-55 days after sowing) 
+and subsequently give two more sprays of ediphenphos @ 1ml/l of water, one at 
+panicle initiation stage and the other when the tip of the panicle just comes out.",2,,"possible conflicting growth-stage context: flowering, vegetative",high
+COTTON-01,What is the economic threshold and management for pink bollworm in cotton?,cotton,boll development,"Spray Thiamethoxam 25 WG @ 100g/ha and Profenophos 50 EC @1250 
+ml/ha for sucking pest. Proclaim (emamectin benzoate) 5 SG @250g/ha for pink, 
+spotted and American bollworm
+Pomegranate
+Planting Material: Tissue culture saplings are the best to guarantee disease-free 
+planting material and for planting in new areas where there are no pomegranate 
+orchards. Water Management: Light irrigation within 3-4 days of sowing if no rainfall. First 
+full irrigation can be given around 20-30 days after sowing. In water-scarce areas, 
+use drip irrigation and mulching to retain moisture. Fertilizer Application: Incorporate 8-10 tonnes/ha well-decomposed FYM in soil 
+thoroughly before sowing. Apply chemical fertilizers based on soil test 
+recommendations. If no soil test is available, apply 90-100 kg nitrogen/ha for desi 
+cotton and 100-150 kg nitrogen/ha for American cotton, divided into 2-3 split doses. Also apply 20-40 kg P O /ha at sowing.",1,2,label 1 may directly answer the material query,medium
+COTTON-01,What is the economic threshold and management for pink bollworm in cotton?,cotton,boll development,"Crop Protection Technologies 
+No. Technology 
+Category 
+Lead Developer 
+Centre 
+1 
+AI-based Smart pheromone trap for the 
+real-time monitoring of pink bollworm in 
+cotton 
+Technology Dr. K. Rameash 
+NGP 
+2 
+Development and validation of a “Degree 
+Day based model for predicting pink 
+bollworm phenology 
+Model 
+Dr. B.B. Fand 
+NGP 
+3 
+IPM 
+strategy 
+for 
+Pink 
+bollworm 
+management in cotton 
+Technology Dr. V.S. Nagrare 
+NGP 
+4 
+CICR Cotton App 
+Product 
+Dr V. S. Nagrare 
+NGP 
+5 
+CICR IRM App 
+Product 
+Dr V. S. Nagrare 
+NGP 
+6 
+Phenology model for cotton aphid: 
+Potential risk of establishment and 
+survival of cotton aphid Aphis gossypii in 
+India 
+based 
+on 
+simulation 
+of 
+temperature-dependent 
+phenology 
+model 
+Model 
+Dr V. S. Nagrare 
+NGP 
+7 
+Improved 
+bioassay 
+method 
+for 
+evaluation of oviposition deterrents 
+against Old World Bollworms 
+Method 
+Dr. Rishi Kumar 
+SIR 
+8 
+Bacterial-based volatile attractant for 
+whiteflies 
+Product 
+Dr. K.",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+COTTON-01,What is the economic threshold and management for pink bollworm in cotton?,cotton,boll development,"11 
+Oil-based 
+entomopathogenic 
+fungal 
+bio-insecticide 
+formulation (Beauveria bassiana 
+CICR RS-Bb-4511 @10
+8cfu/ml): 
+CICR Cotpest Guard-2 (NAIMCC-
+F-04402) 
+ICAR-CS-CICR-
+Technology-2023-
+025 
+Dr. Sathish Kumar 
+Sain 
+2023 
+12 
+Development and validation of a 
+“Degree Day-based model for 
+predicting 
+pink 
+bollworm 
+phenology across geographical 
+locations of subtropics and 
+semi-arid tropics of India 
+ICAR-CS-CICR-
+Method-2023-021 
+Dr. Babasaheb B. Fand 
+2023 
+13 
+Innovative on-plant bioassay 
+method for selection of superior 
+genotype/cultivar 
+/event 
+against 
+pink 
+bollworm, 
+Pectinophora 
+gossypiella 
+(Saunders) 
+in 
+cotton 
+under 
+protected 
+screen 
+house 
+condition 
+ICAR-CS-CICR-
+Technology-2023-
+028 
+Dr. Vivek Shah 
+2023 
+14 
+Wireless 
+Smart 
+Trap 
+for 
+Automated Pest Monitoring in 
+Cotton 
+ICAR-AE-CICR-
+Technology-2023-
+061 
+Dr. K.",1,2,label 1 may directly answer the material query,medium
+COTTON-01,What is the economic threshold and management for pink bollworm in cotton?,cotton,boll development,"ICAR Kharif Agro-Advisory 2025
+season. Weed management should start with a pre-emergence spray of Pendimethalin 
+at 1 kg a.i./ha immediately after sowing, followed by manual weeding at 20 and 40 days 
+after sowing (DAS). Intercropping with green gram, black gram, or cowpea during the early growth 
+stages can provide additional income and improve soil health. For plant protection, 
+monitor for sucking pests like aphids, jassids, and whiteflies, and spray 
+Thiamethoxam at 0.3 g/l or Imidacloprid at 0.3 ml/l if necessary. Bollworm control 
+can be managed using pheromone traps, and sprays of Spinosad, Emamectin 
+benzoate, or Flubendiamide should be applied when pests reach threshold levels. Biocontrol agents like Trichogramma can be used where feasible. To prevent fungal 
+diseases such as Alternaria and anthracnose, spray a combination of Carbendazim 
+and Mancozeb. Ensure clean cultivation practices and remove infected plants to 
+prevent the spread of disease.",0,2,label 0 despite potentially useful query and intent overlap,high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"Smart 
+Trap 
+for 
+Automated Pest Monitoring in 
+Cotton 
+ICAR-AE-CICR-
+Technology-2023-
+061 
+Dr. K. Rameash 
+2023 
+15 
+Development of loop mediated 
+isothermal 
+amplification 
+(LAMP): A new tool for rapid 
+diagnosis of cotton leaf curl viral 
+disease 
+ICAR-CS-CICR-
+Method-2023-022 
+Dr. Shailesh 
+Gawande 
+2023",2,1,label 2 but weak query-term and intent support,high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"Apply a 
+fertilizer dose of 12.5:25:0 NPK kg/ha, along with 8-10 t/ha of FYM. Supplement with 
+secondary nutrient sulfur at 20 kg/ha. For collar rot management, apply 
+Chilli
+For chili cultivation, recommended varieties include GVC-101, Anand Jwala, and 
+hybrid varieties. The seed rate is 750 g/ha, with spacing of 60x60 cm. Apply a basal 
+fertilizer of 50:50:50 (NPK) kg/ha. For plant protection, control Thrips with Neem 
+powder/oil spray and use Spinosad for severe infestations. Manage Leaf Curl virus 
+with Pyriproxyfen or Fenprofethin spray. For plant protection, control Heliothis with marigold planting, manage Sterility 
+Mosaic with Propargite spray, and control Powdery Mildew with Sulfur or 
+Carbendazim spray. Tomato
+For tomato cultivation, recommended varieties include Gujarat Tomato-2, Gujarat 
+Tomato-5, and Anand Tomato-8. The seed rate is 200-250 g/ha, and the ideal 
+spacing is 90x75 cm or 70x60 cm.",0,1,label 0 despite potentially useful query and intent overlap,high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"Sowing should be done at a depth of 4-5 cm. In horticultural crops at fruiting stage such as mango, while carrying out field operations 
+related to nutrient sprays and crop protection adequate precautions in handling of inputs, 
+Varieties and hybrids: Improved American cotton varieties: HS-6, H-1117, H-1126, H-
+1098 Improved, H-1236, H-1300. Recommended improved hybrids- HHH-223, HHH-
+287. Desi Cotton varieties- HD-123, HD-324, HD-432. Desi Cotton hybrid - AAH-1 
+results in yield reduction. For all desi cotton varieties/hybrids, best sowing time is 
+mid-April to 1ƗƘ week of May. The mortality of seedling is very high during May & 
+June. Plant protection: Leaf sucking pest & Leaf Curl Virus disease: seed should be treated 
+with 4 g Thiamethaxom 70 WS/kg seed before sowing. Close monitoring on white fly 
+host plants like vegetables, flower plants, weeds & unwanted plants.",2,,"generic, short, or table-of-contents-like passage",high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"For leaf spot in Brinjal and Tomato use Mancozeb 75 % WP @2.5 g/litre water. For fruit 
+and shoot borer in brinjal & tomato use Emamectin benzoate 5% SG @ 0.4 g/litre water 
+(Foliar spray at 10-15-day intervals after flowering) or Spinosad 45% SC @ 0.3 ml per 
+litre water as foliar spray or coragen 20 SC @ 60 ml in 200 litre water/acre. Leaf curl 
+virus (Vector: Whitefly) in Chilli and Capsicum and TVMV in Okra use Imidacloprid 
+17.8% SL @ 0.3 ml per litre. For Anthracnose / Fruit Rot use Carbendazim 50% WP @ 
+1gm/litre as foliar spray and repeat after 10 days. To prevent Onion tip burn, apply 
+400ml Hexaconazole by mixing in 200lt water and spray over 1 acre. OTHER CROPS
+Azotobacter). Ensure staking with metal wire or nylon rope and bamboo while selection of 
+indeterminate varieties like Arka Samrat & Arka Rakshak in tomato cultivation in kharif 
+season and planting on raised bed.",0,2,label 0 despite potentially useful query and intent overlap,high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"The 
+ideal sowing time is May-June for kharif and October or January-February for 
+irrigated crops, with transplanting carried out from July to August. Fertilizer 
+recommendations for irrigated chilli are 150:75:75 kg NPK/ha, while for rainfed 
+conditions, it is 100:50:50 kg NPK/ha. Irrigation is scheduled once in 5-7 days based on moisture and weather. Weed 
+control is achieved using pre-emergent herbicides like Alachlor or Butachlor @ 1.5 
+litre/ha. Major diseases include damping off (managed by seed treatment or 
+drenching with Metalaxyl or Mancozeb), Tomato Leaf Curl Virus and Spotted Wilt 
+Virus (managed by vector control and removal of infected plants), early and late 
+blight (controlled by sprays of Azoxystrobin, Copper Oxychloride, or Metiram), 
+bacterial wilt (managed by soil drenching with Streptocycline and crop rotation), 
+116",0,2,label 0 despite potentially useful query and intent overlap,high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,"Harvest the crop at ripening of 
+70-80 percent pods to allow timely sowing of the kharif crop. Fertilizer use: Application of 15 kg N, 50 kg P₂O₅, 25 kg K₂O and 25 kg Zinc sulphate 
+per hectare is required for obtaining good crop yield. It will be desirable to apply 
+doses of all the nutrients before sowing. Use of gypsum as sulphur source has been 
+found beneficial in groundnut crop. Cotton
+Disease management: Sterility mosaic virus can be controlled by using 
+resistant varieties and removing infected plants early to limit virus spread. For 
+vector control, spray Neem oil (5 ml/litre) or NSKE 5% every 15 days. Seed 
+treatment with Imidacloprid 70 WS (5 g/kg seed) helps protect seedlings. Alternaria blight can be managed by spraying Mancozeb (2.5 g/litre) or 
+Carbendazim (1 g/litre), planting on raised beds for better drainage, and using 
+resistant cultivars.",1,2,"possible conflicting growth-stage context: maturity, seedling; label 1 may directly answer the material query",high
+COTTON-02,How does cotton leaf curl virus spread and how is its vector controlled?,cotton,vegetative,", RG 542, CICR-1, CICR-3, KR 64. Narma (American): RS 875, RS 810, RS 2814, RS 2013, Bikaneri Narma. Bt Hybrids: 
+RAJ H-HH-16, CSH 198, CSH 238. Buy certified seeds only and follow refuge planting 
+for Bt cotton. Plant Protection: To control leaf sucking pest & Leaf Curl Virus disease, seed should 
+be treated with 4 g Thiamethoxam 70 WS/kg seed before sowing. Keep close 
+monitoring on White fly host plants like vegetables, flower plants, weeds & 
+unwanted plants and from time to time these affected host plants must be uprooted 
+& burn. Some vegetables like Ladies Finger, Brinjal, Tomato & Chilly also act as host 
+plants for white fly, accordingly, as per need these must be sprayed with 
+Thiamethoxam 25 WG @ 0.5g/litre water. To control bacterial blight seed should be 
+treated with soaking in 1 g Streptomycin or 10 g Plantomycin/10 litre water before 
+sowing. Spray Thiamethoxam 25 WG @ 100g/ha and Profenophos 50 EC @1250 
+ml/ha for sucking pest.",1,2,label 1 may directly answer the material query,medium
+COTTON-03,What are critical irrigation stages for cotton under limited water?,cotton,flowering / reproductive,"Don't sow cotton crop after July 20th as yields will be reduced drastically 
+under rainfed conditions. Sowing of Cotton on ridge and furrow in medium soil and 
+broad Bed furrow in black soil under rainfed conditions facilitates the crop to 
+moisture conservation and excess water drain out. In a village or area all the cotton 
+cultivating farmers should take up the sowings on community basis and complete 
+within a period of 7 - 10 days. Depending on soil type and rainfal pattern cotton 
+should be sown at a spacing of 120 x 60 cm/ 120 x 45 cm/ 90 x 60 cm/ 90 x 45 cm / 90 
+x 30 cm. Deep summer plough to destroy the eggs of insect pests and to remove weed 
+stock. Intercrop with greengram/ blackgram/ soybean/ cluster bean in 1:2 or 1:3 
+ratio, and red gram 4:1 / 6:1 / 8:1 ratio which also helps to manage sucking pests. 244",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-03,What are critical irrigation stages for cotton under limited water?,cotton,flowering / reproductive,"Gap filling and thinning are done within 3-5 days after emergence. Irrigated Bt requires 
+40:60:60 NPK, while Hybrids need 35:50:50 NPK, both applied in two splits. Rainfed 
+varieties receive 20-30:20-30:20-30 NPK as a basal dose using the ring method. Delayed 
+application reduces yield by 10-40%. Foliar sprays of 2% urea (flowering) and 2% DAP 
+(boll stage) are advised. Drip fertigation involves staged application: 10% at sowing, 20% 
+at 20 DAS, 25% each at 40 and 60 DAS, and 20% at 80 DAS, with phosphorus applied as 
+basal. Weed control is crucial for the first 60 days, requiring 3-4 hoeings and 2-3 
+weedings. Moisture conservation is done by opening furrows at 40-60 DAS. Rainfed 
+cotton benefits from 2-3 protective irrigations during flowering and bolling.",2,1,label 2 but weak query-term and intent support,high
+COTTON-03,What are critical irrigation stages for cotton under limited water?,cotton,flowering / reproductive,"Andhra Pradesh
+COMMERCIAL CROPS
+must. Avoid water stagnation at all stages. Apply KNO or 19:19:19 @ 1.0 per cent as 
+3
+foliar spray to mitigate moisture stress. To correct iron deficiency, spray FeSO @ 0.5 
+4
+per cent twice at 7-10 days interval. Cotton
+Sowing during June to mid-July in red soils and July to mid-August in black soils. Avoid light red soils without irrigation facilities. Sowing Non-Bt cotton/redgram 
+around the Bt cotton as refugee crop to avoid build-up of resistance against 
+bollworms. Use of pre-emergence herbicide Pendimethaline @ l L/acre 
+immediately after sowing and post emergence herbicides Quizalofop-p ethyl 
+400ml+ Pyrthioback sodium 200 ml/acre at 25-30 DAS. Use mechanical weeders 
+at early stages of crop. Adopt drip irrigation for higher yield and water saving. Spraying 10 g MgSO /l to manage Mg deficiency at 45 and 70 DAS. Spray 2 g of 
+4
+ZnSO /l 2-3 times at 5-6 days interval to manage Zn deficiency.",1,2,label 1 may directly answer the material query,medium
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"Don't sow cotton crop after July 20th as yields will be reduced drastically 
+under rainfed conditions. Sowing of Cotton on ridge and furrow in medium soil and 
+broad Bed furrow in black soil under rainfed conditions facilitates the crop to 
+moisture conservation and excess water drain out. In a village or area all the cotton 
+cultivating farmers should take up the sowings on community basis and complete 
+within a period of 7 - 10 days. Depending on soil type and rainfal pattern cotton 
+should be sown at a spacing of 120 x 60 cm/ 120 x 45 cm/ 90 x 60 cm/ 90 x 45 cm / 90 
+x 30 cm. Deep summer plough to destroy the eggs of insect pests and to remove weed 
+stock. Intercrop with greengram/ blackgram/ soybean/ cluster bean in 1:2 or 1:3 
+ratio, and red gram 4:1 / 6:1 / 8:1 ratio which also helps to manage sucking pests. 244",2,1,label 2 but weak query-term and intent support,high
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"Remaining 
+30 % N should be applied after 30 DAS and 30 
+% after 60 DAS. Use of high yielding, short 
+duration cotton variety like CICR-14, CICR-19, PKV-081, Suraj BT, Rajat BT, NH-
+1901,1902,1903,1904 etc. For irrigated cotton apply 150:75:75 kg NPK/ha out of which 20% 
+N & complete P & K should be applied as a basal dose at the time of sowing. Remaining 40 % N 
+should be after 40 DAS and 30 % after 60 DAS. Closer spacing and High-Density Cotton Planting 
+(HDPS) should be adopted on medium and light soils respectively for higher yields by keeping 
+plating distance of 90 x 30 cm for medium soils and 90 x 15 cm for light soils which will 
+accommodate approximately 14000 and 29000 plants per acre respectively. Canopy 
+management should be done by cutting monopodia at 45-50 DAS and nipping the tip at 90 DAS 
+supported with one or two sprays of growth retardants if required under expert guidance.",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"CBE 
+8 
+Remunerative, 
+Conservation 
+Agriculture based- Cotton Cropping 
+System 
+Technology Dr. R. Raja 
+CBE 
+9 
+Closer 
+planting 
+and 
+canopy 
+management for ELS cotton yield 
+enhancement 
+Technology Dr. R. Raja 
+CBE 
+10 
+Drone based chemical topping agent 
+application 
+for 
+cotton 
+canopy 
+management 
+Technology Dr. R. Raja 
+CBE 
+11 
+Water logging Management in cotton 
+Technology Dr. K. Sankaranarayanan 
+CBE 
+12 
+Paper tube Nursery technique –
+Cotton transplanting 
+Technology Dr. K. Sankaranarayanan 
+CBE 
+13 
+Nutrient Expert®, a Decision Support 
+System for Hybrid Cotton 
+Technology Dr. A. Manikandan 
+NGP 
+14 
+Cotton + grain legume intercropping 
+systems 
+Technology Dr. A. Manikandan 
+NGP 
+15 
+Chemical defoliants for cotton 
+Technology Dr. JH. Meshram 
+NGP 
+16 
+Epigenetic 
+regulating 
+chemicals 
+mediated drought tolerance in cotton 
+Technology Dr. J. Annie Sheeba 
+CBE 
+17 
+A new metabolic pathway “Alarm 
+photosynthesis” in cotton 
+Pathway 
+Dr.",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"Cotton
+For Bt cotton cultivation, select recommended hybrids suited to the region, such as 
+GCHH 245, GCHH 177, RCH 2 BG-II, and JKCH 1947. The ideal sowing period is from 
+mid-June to early July, coinciding with the onset of the monsoon. Land preparation 
+should involve deep ploughing followed by harrowing to achieve good tilth. Before 
+sowing, treat the seeds with Carbendazim or Thiram at 2 g/kg to prevent seed-borne 
+diseases. The recommended spacing for Bt 
+cotton hybrids is 120 cm × 60 cm, ensuring 
+a proper plant population of approximately 
+13,000-15,000 plants per hectare. Fertilizer application should include 240 
+kg of nitrogen, 60 kg of phosphorus, and 60 
+kg of potassium per hectare.",2,1,label 2 but weak query-term and intent support,high
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"Crop Production Technologies 
+No. Technology 
+Category 
+Lead Developer 
+Centre 
+1 
+High Density Planting System in 
+cotton to enhance cotton productivity 
+Technology Dr. M.V. Venugopalan 
+NGP 
+2 
+Allelopathic 
+intercrops 
+as 
+an 
+integrated 
+weed 
+management 
+strategy in rainfed cotton 
+Technology Dr. D. Blaise 
+NGP 
+3 
+Alleviation of soil compaction in 
+cotton cultivation 
+Technology Dr. D. Blaise 
+ 
+4 
+Drip + Polymulch technology for 
+enhancing yield of ELS cotton 
+Technology Dr. P. Nalayini 
+CBE 
+5 
+Integrated 
+nitrogen 
+and 
+weed 
+management under elevated CO2 
+Technology Dr. P. Nalayini 
+CBE 
+6 
+IOT and sensor-based irrigation to 
+reduce the water footprint of cotton 
+Technology Dr. P. Nalayini 
+CBE 
+7 
+Stale seed bed technique to exhaust 
+weed seed bank 
+Technology Dr. P. Nalayini 
+CBE 
+8 
+Remunerative, 
+Conservation 
+Agriculture based- Cotton Cropping 
+System 
+Technology Dr. R.",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-05,How can square shedding be reduced in cotton?,cotton,squaring,"barbadense against TSV 
+Method 
+Dr. P. Valarmathi 
+CBE 
+19 
+New polyhouse bioassay method for 
+large 
+scale 
+evaluation 
+of 
+entomopathogenic fungi against whitefly 
+Method 
+Dr. S.K. Sain 
+SIR 
+20 
+Combined 
+application 
+of 
+effective 
+Trichoderma, 
+Pseudomonas 
+and 
+arbuscular mycorrhiza spp. reduced soil-
+borne diseases and boosted growth in 
+cotton 
+Technology Dr. S.K. Sain 
+SIR 
+21 
+Cotton 
+leaf 
+curl 
+disease 
+(CLCuD) 
+prediction modeling in upland cotton 
+under different ecological conditions 
+using machine learning tools. 
+Model 
+Dr. S.K. Sain 
+SIR 
+22 
+Antagonistic and growth promoting 
+potential 
+of 
+endophytic 
+Diaporthe 
+melonis isolate CFS-5 in cotton and non-
+host crops 
+Technology Dr. Neelkanth S. 
+Hiremani 
+NGP",0,1,label 0 may contain supporting keyword evidence,medium
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"Don't sow cotton crop after July 20th as yields will be reduced drastically 
+under rainfed conditions. Sowing of Cotton on ridge and furrow in medium soil and 
+broad Bed furrow in black soil under rainfed conditions facilitates the crop to 
+moisture conservation and excess water drain out. In a village or area all the cotton 
+cultivating farmers should take up the sowings on community basis and complete 
+within a period of 7 - 10 days. Depending on soil type and rainfal pattern cotton 
+should be sown at a spacing of 120 x 60 cm/ 120 x 45 cm/ 90 x 60 cm/ 90 x 45 cm / 90 
+x 30 cm. Deep summer plough to destroy the eggs of insect pests and to remove weed 
+stock. Intercrop with greengram/ blackgram/ soybean/ cluster bean in 1:2 or 1:3 
+ratio, and red gram 4:1 / 6:1 / 8:1 ratio which also helps to manage sucking pests. 244",2,1,label 2 but weak query-term and intent support,high
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"Remaining 
+30 % N should be applied after 30 DAS and 30 
+% after 60 DAS. Use of high yielding, short 
+duration cotton variety like CICR-14, CICR-19, PKV-081, Suraj BT, Rajat BT, NH-
+1901,1902,1903,1904 etc. For irrigated cotton apply 150:75:75 kg NPK/ha out of which 20% 
+N & complete P & K should be applied as a basal dose at the time of sowing. Remaining 40 % N 
+should be after 40 DAS and 30 % after 60 DAS. Closer spacing and High-Density Cotton Planting 
+(HDPS) should be adopted on medium and light soils respectively for higher yields by keeping 
+plating distance of 90 x 30 cm for medium soils and 90 x 15 cm for light soils which will 
+accommodate approximately 14000 and 29000 plants per acre respectively. Canopy 
+management should be done by cutting monopodia at 45-50 DAS and nipping the tip at 90 DAS 
+supported with one or two sprays of growth retardants if required under expert guidance.",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"Cotton
+For Bt cotton cultivation, select recommended hybrids suited to the region, such as 
+GCHH 245, GCHH 177, RCH 2 BG-II, and JKCH 1947. The ideal sowing period is from 
+mid-June to early July, coinciding with the onset of the monsoon. Land preparation 
+should involve deep ploughing followed by harrowing to achieve good tilth. Before 
+sowing, treat the seeds with Carbendazim or Thiram at 2 g/kg to prevent seed-borne 
+diseases. The recommended spacing for Bt 
+cotton hybrids is 120 cm × 60 cm, ensuring 
+a proper plant population of approximately 
+13,000-15,000 plants per hectare. Fertilizer application should include 240 
+kg of nitrogen, 60 kg of phosphorus, and 60 
+kg of potassium per hectare.",2,1,label 2 but weak query-term and intent support,high
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"ICAR Kharif Agro-Advisory 2025
+Selection of varieties: To obtain higher yield, grow Bt cotton variety PAU Bt 2 and 
+PAU Bt 3 and other Bt hybrids recommended by PAU, Ludhiana. Among the non Bt 
+hybrids/varieties, grow F 2228, LH 2108 and desi cotton varieties LD 1019, LD 949 
+and FDK 124. Pre-sowing irrigation: Apply heavy pre-sowing irrigation preferably with canal 
+water for good germination and early crop establishment. COMMERCIAL CROPS
+Sub Soiling: Cross sub soiling at 1.0 m spacing should be done before preparing the 
+field with tractor drawn sub-soiler (chiseler) to the depth of 45-50 cm. This will help 
+in breaking the hard pan, increasing water infiltration rate and better root 
+development of cotton plants.",2,1,label 2 but weak query-term and intent support,high
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"CBE 
+8 
+Remunerative, 
+Conservation 
+Agriculture based- Cotton Cropping 
+System 
+Technology Dr. R. Raja 
+CBE 
+9 
+Closer 
+planting 
+and 
+canopy 
+management for ELS cotton yield 
+enhancement 
+Technology Dr. R. Raja 
+CBE 
+10 
+Drone based chemical topping agent 
+application 
+for 
+cotton 
+canopy 
+management 
+Technology Dr. R. Raja 
+CBE 
+11 
+Water logging Management in cotton 
+Technology Dr. K. Sankaranarayanan 
+CBE 
+12 
+Paper tube Nursery technique –
+Cotton transplanting 
+Technology Dr. K. Sankaranarayanan 
+CBE 
+13 
+Nutrient Expert®, a Decision Support 
+System for Hybrid Cotton 
+Technology Dr. A. Manikandan 
+NGP 
+14 
+Cotton + grain legume intercropping 
+systems 
+Technology Dr. A. Manikandan 
+NGP 
+15 
+Chemical defoliants for cotton 
+Technology Dr. JH. Meshram 
+NGP 
+16 
+Epigenetic 
+regulating 
+chemicals 
+mediated drought tolerance in cotton 
+Technology Dr. J. Annie Sheeba 
+CBE 
+17 
+A new metabolic pathway “Alarm 
+photosynthesis” in cotton 
+Pathway 
+Dr.",2,1,label 2 may lack direct coverage of every material part,medium
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"Follow the weather advisories available for the region. Do not burn crop residue. Take 
+up rotavator operation in harvested fields of Cotton, Wheat and Safflower for 
+incorporation of stubbles and crop residue in the soil. Border crops 
+(Jowar/Bajra/Maize) should be practiced in vegetable growing fields which will 
+prevent the vector entry in the main field. Attend ploughing operation immediately 
+after the harvest of rabi crops which reduces the pest & weed incidence in next season. CEREAL CROPS
+Paddy is commonly cultivated using a seed rate of 62.5 to 75 kg per hectare, 
+depending on the variety. Popular varieties include MO-4, Abhilasha, Intan, RNR 
+15048, Tunga, KHP-10, and BPT 5204. Sowing is generally done in June to August, 
+with some varieties like RNR 15048 and BPT 5204 sown in the first fortnight of July 
+and transplanted in August.",1,,"generic, short, or table-of-contents-like passage",high
+COTTON-09,When is cotton ready for picking and harvest?,cotton,maturity / harvesting,"Harvesting and Yield: For local markets, harvest when fruits are fully ripe. For long-
+distance market fruit should be harvested when mature but still firm, when fruits 
+change from green to reddish in 24 hours or more, harvest them promptly. A single 
+plant can produce around 40-50 kg of fruits, and mature trees (8-10 years) can yield 
+up to 100 kg per tree. Good practice of grading and sorting, packing, transport and 
+marketing helps to fetch better prices. VEGETABLE CROPS 
+Brinjal
+Improved Varieties: Pusa Purple Long, Punjab Sadabahar, ARU-2, H-4, H-7, PB-91-2, 
+K-202-9, DBR-8, AB-1, Hybrid varieties- Arka Navneet, Pusa Hybrid-6, Pusa Hybrid-2
+Field Preparation: The field should be ploughed 3-4 times deep. First ploughing 
+should be done by mixing 120-150 quintals of decomposed cow dung 
+manure/hectare in the soil. During the last ploughing, 40 kg nitrogen, 80 kg 
+phosphorus and 60 kg potash/hectare should be mixed in the soil.",0,1,"generic, short, or table-of-contents-like passage; label 0 may contain supporting keyword evidence",high
+MAIZE-01,How can fall armyworm damage be identified in maize whorls?,maize,vegetative,"CEREAL CROPS
+Drainage Management: Farmers are advised to create drainage channels around 
+fields, especially in low-lying areas, to prevent waterlogging. Land Preparation and Sowing: Prepare the field with at least 3 deep 
+ploughings before sowing. Sow maize seeds at the rate of 20-22 kg/ha, 
+maintaining a spacing of 60 cm × 20 cm. Management of Fall Armyworm – FAW in Maize
+Mizoram
+172",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+MAIZE-01,How can fall armyworm damage be identified in maize whorls?,maize,vegetative,"Maize
+Pest Management (Fall Armyworm): 
+Install pheromone traps at the rate of 12 
+traps/ha during the 3rd to 4th week of 
+May. For control, spray Emamectin 
+Benzoate @ 0.4 ml/l, Spinosad @ 3 ml/l, 
+or use other chemical options such as 
+Spinetoram @ 0.5 ml/l, Lambda-
+Cyhalothrin + Thiamethoxam @ 0.25 
+ml/l, or Chlorantraniliprole 18.5% SC @ 
+0.4 ml/. Alternatively, apply ash or spray 
+soap water into the whorls of affected 
+plants. Avoid chemical sprays once 
+tasselling begins. Varietal Selection: Suitable composite varieties include RCM-75, RCM-1-1, RCM 1-
+76, RCM 1-3, and Vivek Sankul. Recommended hybrid varieties are Vivek QPM-9 and 
+HQPM-1. Local varieties such as Mimban and Mimpui are also good choices. However, tall varieties like MZM 11, Ganga Hybrid, and local Popcorn should be 
+avoided in areas prone to heavy rainfall and strong winds, as they are more 
+susceptible to lodging and crop damage.",1,2,label 1 may directly answer the material query,medium
+MAIZE-01,How can fall armyworm damage be identified in maize whorls?,maize,vegetative,"ICAR Kharif Agro-Advisory 2025
+for optimum crop performance. Harvest mature cobs promptly to prevent 
+spoilage. For enhanced yield and soil health, adopt intercropping with soybean, 
+kholar, or other legumes. Management of Fall Armyworm: Sowing maize after the onset of rains reduces insect 
+infestation. Regularly hand-pick and destroy egg masses and larvae by crushing or 
+immersing in kerosene water. Apply sand or ash into the whorls of affected plants. Use 
+pheromone traps @ 15/acre to trap male moths, and spray neem-based formulations 
+(NSKE 5% or neem @ 4 ml/L) at early infestation stages. Apply a whorl spray of 
+Metarhizium anisopliae @ 5 g/L at 15-25 DAS, followed by 1-2 sprays at 10-day intervals. For effective control of late instar larvae, use Bacillus thuringiensis var. kurstaki @ 2 g/L, 
+Spinosad @ 0.3 ml/L, or prepare poison bait using rice bran, jaggery, and Thiodicarb. MILLET
+Prepare the field with 2-3 harrowings followed by leveling.",1,2,label 1 may directly answer the material query,medium
+MAIZE-01,How can fall armyworm damage be identified in maize whorls?,maize,vegetative,"In areas where cutworm and white grubs 
+are serious pests, chlorpyriphos @ 2.0 litre 
+per ha mixed in 60-70 kg sandy soil may be 
+used for soil amendment before sowing or 
+cypermethrin 10EC @ 1ml per litre may be 
+used for foliar application. Monitor the 
+crop regularly for fall armyworm 
+incidence. If the leaves are damaged or 
+insect faeces are seen, then apply 
+flubendamide (Fame) or emamectin 
+benzoate or chlorantraniliprol @ 0.5 
+ml/L and repeat application at 15 days 
+interval if needed. Proper earthing up should be done to prevent lodging of kharif 
+maize due to high wind, cyclone etc. If there is heavy rainfall, care must be taken for 
+drainage of excessive water from the maize field. Paddy
+Apply 10-15 t of FYM per hectare 2-3 
+weeks before sowing. In hybrid varieties, 
+apply NPK @ 120:60:40 kg and 90:45:30 
+kg per hectare in high and low rainfall 
+areas, respectively.",1,2,label 1 may directly answer the material query,medium
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"Land should be prepared to a fine tilth by 3-4 ploughings followed by 
+laddering. Sow the seeds from July to first fortnight of August@ 4 kg/ha for both 
+Maize
+Maize Variety Bio 9544
+26",2,1,label 2 but weak query-term and intent support,high
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"90-120 × 30-45 cm, while under high-density planting 
+(HDP) systems, 60 × 30 cm spacing is advised. Suitable varieties include Bt hybrids like 
+G. Cot. Hy. 24 and 26, and desi types such as GADC-3 and GADC-4. The seed rate varies by 
+type, with 1.5-2 kg/ha for Bt varieties and 10-12 kg/ha for desi types. Soybean 
+Cotton (Bt & Desi)
+Groundnut Demo Plot
+50",0,2,possible wrong crop/passage mentions cotton; label 0 despite potentially useful query and intent overlap,high
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"A population of 60-75 thousand plants per 
+hectare at harvest is required for obtaining the optimum yield. after transplanting. For Pusa Basmati 1509, apply 135 kg urea/ha in three splits at 
+3Ɩƈ, 6Ƙƌ, and 9Ƙƌ weeks after sowing (DSR) or in two equal splits after transplanting. Apply urea when fields are non-flooded; irrigate on the third day after application. Maize
+Select suitable hybrids and composites like Shaktiman-1, K-41, Azad Uttam, Sharad 
+Mani, Azad Kamal, Chandra Mani, Azad Shankar Makka-1 and Azad Shankar Makka-2 
+or other recommended varieties based on agro-climatic zones. Use certified, disease-
+free seeds treated with Carbendazim or Captan @ 2 g/kg for fungal protection and 
+Imidacloprid @ 5 ml/kg for insect protection at a seed rate of 20-25 kg/ha. In irrigated area, it is most desirable to complete the sowings 10-15 days before the 
+onset of the rain.",1,2,label 1 may directly answer the material query,medium
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"2.5 g/kg of seed or Captan @2g/kg seed will help against seed-borne and soil-
+borne fungal diseases. Seed treatment with Imidacloprid 600 FS @5ml/kg seed 
+controls the early shoot fly or termites. Seeds are treated with Azospirillum (600 g) 
+and Phosphobacterium @200 g/10 kg seed to enhance the availability of nitrogen and 
+phosphorus. Improved Varieties: Pratap QPM Hybrid Maize- 1, HQPM Hybrid -1, HQPM Hybrid -
+5, Bio-9682, Bio-9544, Pratap Raj Hybrid Maize-1095, Mahi Dhawal, DHM 117, 
+Pratap Hybrid Maize-3, Pratap Maize-9, PEHM-2, Pratap Hybrid-1, DHM-121, IQMH -
+203, IMHB-1532, DMRHP-1402, LPCH-2, LPCH-3, GM-6, Mahi Kanchan, Madhuri, 
+Pratap Kanchan, Pratap Maize Hybrid -6
+Seed Rate and Spacing: Sowing of 20-25 kg seed per ha is advised with 60 cm row to 
+row spacing and 25 cm plant to plant spacing. In high rainfall area sowing in ridge -
+furrow is recommended. Nutrient Management: Apply 10-15 t/ha organic manure/compost to improve soil 
+structure and nutrient availability.",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"171, Pusa 322, Pusa 23, 86M45 and 
+ICMH-451 based on the length of the 
+growing period and purpose. Sowing 
+should be done from mid-July to mid-
+August. Sow seeds 4 cm deep using the 
+behind-the-plough method, maintaining 
+a row spacing of 50 cm. Use 4 kg/ha seed 
+rate for all recommended varieties/ 
+Pearlmillet variety 86M45 (Mathura)
+256",0,2,label 0 despite potentially useful query and intent overlap,high
+MAIZE-04,What row spacing and seed rate are recommended for hybrid maize?,maize,seedling / nursery,"Zinc sulphate may also be sprayed at 10 g per litre. Recommended variety is MR-6, with a seed rate of 12.5 kg/ha, sown during June-July. Fertilizer application is 100:50:50 kg NPK/ha. Azospirillum biofertilizer is applied. Line sowing is done at a spacing of 30 × 10 cm. The crop is grown under rainfed 
+conditions with no intercrop. Hand weeding is the primary weed control method. Blast disease is managed by spraying Saaf at 2 g per litre of water. Stem borer is 
+controlled using Coragen at 0.5 g per litre of water. Maize
+Maize is cultivated during both Kharif and Rabi seasons using a variety of hybrids 
+such as CP-818, Arjun, Dharma (G.H. 150125), Shrusti (G.H. 0727), and private 
+hybrids. The seed rate varies between 15 to 25 kg per hectare depending on the 
+hybrid and season. Sowing is done from May to July for Kharif and from September to 
+Pest management involves several strategies.",1,2,label 1 may directly answer the material query,medium
+MAIZE-05,When should maize be irrigated around tasseling and silking?,maize,flowering / reproductive,"Land should be prepared to a fine tilth by 3-4 ploughings followed by 
+laddering. Sow the seeds from July to first fortnight of August@ 4 kg/ha for both 
+Maize
+Maize Variety Bio 9544
+26",2,1,label 2 but weak query-term and intent support,high
+MAIZE-05,When should maize be irrigated around tasseling and silking?,maize,flowering / reproductive,"Use recommended insecticides for control of maize borer within 2-3 
+weeks of sowing. Control maize borer using Trichogramma cards on 10 and 17 days 
+old crop. MANAGEMENT OF FODDER CROPS
+Non legume kharif fodders, such as maize, sorghum, bajra, which are rich in soluble 
+sugars and low in protein possess excellent qualities for conserving as silage. Harvest the crop for silage making when nutrient contents are at their peak stage and 
+it has enough dry matter. A crop with 30-35 per cent dry matter conserves into a 
+high-quality silage. Chop the harvested crop to the length of 2 to 3 cm and press the 
+chopped crop in the trench thoroughly with a tractor and raise it to 1 metre above the 
+ground level, to create proper anaerobic conditions to make quality silage. About 6-7 
+quintals of green fodder should be pressed in 1 m³ area. Cover the fodder with 
+polythen sheet and put the mud on it and finally mud-plaster. See that the silo-trench 
+is completely air-tight.",2,1,"generic, short, or table-of-contents-like passage; label 2 but weak query-term and intent support",high
+MAIZE-05,When should maize be irrigated around tasseling and silking?,maize,flowering / reproductive,"ICAR Kharif Agro-Advisory 2025
+Apply FYM or compost @ 8-10 t/ha during land preparation; also apply 120-135 kg 
+nitrogen, 60 kg phosphorus (P₂O₅₎ and 40 kg potash ₍K₂O₎ per hectare, with full 
+phosphorus, potash, and one-third nitrogen as basal at sowing, followed by top-
+dressing of one-third nitrogen at knee-high stage and the remaining at tasseling, along 
+with 25 kg/ha zinc sulphate if deficiency is suspected. Monitor for insect-pest (stem borer, shoot fly, fall armyworm, and aphids) and 
+diseases, and follow recommended practices as per need. Maintain soil moisture 
+during critical stages-tasseling, silking, and grain filling; avoid water stress and drain 
+excess water during heavy rainfall. Adjust sowing time to ensure proper crop establishment before the regular onset of 
+monsoon. Time of sowing from mid-June to early July with spacing of 60 cm×20 cm 
+(approximately 83,000 plants/ha).",0,1,label 0 despite potentially useful query and intent overlap,high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"CEREAL CROPS
+Drainage Management: Farmers are advised to create drainage channels around 
+fields, especially in low-lying areas, to prevent waterlogging. Land Preparation and Sowing: Prepare the field with at least 3 deep 
+ploughings before sowing. Sow maize seeds at the rate of 20-22 kg/ha, 
+maintaining a spacing of 60 cm × 20 cm. Management of Fall Armyworm – FAW in Maize
+Mizoram
+172",2,1,"generic, short, or table-of-contents-like passage; label 2 but weak query-term and intent support",high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"COMMERCIAL CROPS 
+From June onwards, sugarcane enters its early vegetative and grand growth phase, 
+especially for spring-planted (February-March) crops, while late planting (autumn 
+planting) can still be done until early July where irrigation or pre-monsoon rains are 
+available. Ensure earthing-up of spring-planted crops by mid-June to promote root 
+growth, prevent lodging and enhance moisture conservation. This is also the right 
+time for trash mulching to suppress weeds, conserve soil moisture, and support 
+beneficial microbial activity. Any gap filling should be completed early in June using 
+healthy setts to maintain a uniform crop stand. Nutrient management during this 
+period is crucial. For previously applied basal dose followed by the second split of 
+nitrogen (around 60-75 kg N/ha) using urea before rains or irrigation. Intercropping 
+36",0,1,label 0 despite potentially useful query and intent overlap,high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"Use recommended insecticides for control of maize borer within 2-3 
+weeks of sowing. Control maize borer using Trichogramma cards on 10 and 17 days 
+old crop. MANAGEMENT OF FODDER CROPS
+Non legume kharif fodders, such as maize, sorghum, bajra, which are rich in soluble 
+sugars and low in protein possess excellent qualities for conserving as silage. Harvest the crop for silage making when nutrient contents are at their peak stage and 
+it has enough dry matter. A crop with 30-35 per cent dry matter conserves into a 
+high-quality silage. Chop the harvested crop to the length of 2 to 3 cm and press the 
+chopped crop in the trench thoroughly with a tractor and raise it to 1 metre above the 
+ground level, to create proper anaerobic conditions to make quality silage. About 6-7 
+quintals of green fodder should be pressed in 1 m³ area. Cover the fodder with 
+polythen sheet and put the mud on it and finally mud-plaster. See that the silo-trench 
+is completely air-tight.",2,1,"generic, short, or table-of-contents-like passage; label 2 but weak query-term and intent support",high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"Land should be prepared to a fine tilth by 3-4 ploughings followed by 
+laddering. Sow the seeds from July to first fortnight of August@ 4 kg/ha for both 
+Maize
+Maize Variety Bio 9544
+26",2,1,label 2 but weak query-term and intent support,high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"Use 20 kg of seed per hectare of recommended maize varieties such 
+as PMH-3, Orange Flint, HQPM-1, or HQPM-5. At the time of sowing, apply 86 kg of 
+urea, 130 kg of DAP, and 68 kg of MOP per hectare. If the field remains dry, provide 
+irrigation after 30 days. After proper weeding, apply an additional 65 kg of urea. Ensure the field has proper drainage to prevent water stagnation. Two weeks after 
+germination, apply 10-15 granules of Fipronil 0.3G or Carbofuran 3G in each plant 
+to manage early-stage pests. To control the incidence of Fall Armyworm in the 
+maize crop, spray Emamectin Benzoate 5% SG at the rate of 1 gram per 3 litres of 
+water. Farmers are advised to grow pulses (especially pea, chickpea, and lentil) during 
+Kharif season.",2,1,label 2 but weak query-term and intent support,high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"CEREAL CROPS
+Farmers are advised to cultivate high yielding varieties include RCM 1-1, RCM 1-2, 
+RCM 1-3, Vijay Composite, DA 61-A, HQPM-1, and HQPM-2. Perform three deep 
+ploughings to ensure proper soil aeration and seedbed preparation. Apply atrazine 
+herbicide 2-3 days after sowing to effectively manage weeds for up to 30 days. Proper 
+earthing up is essential to prevent lodging due to high winds or cyclonic conditions, 
+ensuring stable maize growth. Ensure a well-maintained drainage system during the 
+kharif season to avoid waterlogging, as excessive moisture can negatively impact 
+maize yield. To control maize stem borer, apply Dimethoate 30 EC (660 ml/ha) or 
+Carbaryl 50 WP (1.0 kg/ha) for effective management. For Fall Armyworm (FAW) 
+control in kharif maize, use Emamectin Benzoate 5% SG (600-700 g/ha) as a 
+systemic insecticide to protect the crop.",1,,"generic, short, or table-of-contents-like passage",high
+MAIZE-09,How can maize lodging be prevented before grain filling?,maize,grain filling,"Udubatta disease can be prevented by treating seeds with Carbendazim 
+50 WP at 4 g/kg. To avoid grain discoloration during the harvesting stage, spraying 
+Nativo (Trifloxystrobin + Tebuconazole) at 0.4 g / litre is recommended. Other cultural practices include salt water treatment to eliminate chaffy seeds and 
+incorporating green manure like sunhemp, particularly with the Intan variety. Ratoon cropping is practiced for varieties like Intan and IET 7191, but only if the 
+main crop performs well. Finger Millet 
+111",0,1,label 0 may contain supporting keyword evidence,medium
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Land should be prepared to a fine tilth by 3-4 ploughings followed by 
+laddering. Sow the seeds from July to first fortnight of August@ 4 kg/ha for both 
+Maize
+Maize Variety Bio 9544
+26",2,1,label 2 but weak query-term and intent support,high
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Himachal Pradesh
+African Tall maize should be sown during May-June in irrigated areas at a rate of 
+50 kg/ha. Silage should be prepared in July-August using chopped green fodder 
+mixed with jaggery and salt, stored in drums or pits. Dry fodder should always be 
+stored on raised platforms to prevent fungal spoilage. Alternate feed sources 
+such as Azolla, hybrid Napier, and tree-based forages like Grewia optiva, 
+Bauhinia variegata, and Morus spp. should be promoted. Pasture improvement 
+through sowing Cenchrus ciliaris and Stylosanthes spp., along with rotational 
+grazing and fencing, can prevent overgrazing and improve long-term forage 
+productivity. 25%, using lime beneath the bedding, and ensuring 14-16 hours of light daily in 
+layers to sustain egg production. Vitamin C and electrolytes in water during heat 
+peaks are essential.",2,1,label 2 may lack direct coverage of every material part,medium
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Short duration hybrid maize varieties are suitable for cultivation during kharif 
+season. Some preferred varieties are: Early duration (78-85 days) varieties like 
+Dekan 109 and Prakash; medium duration (85-95 days) varieties like Dekan 107, 
+Ranjit and Ganga Safed; and late varieties (95-125 days) like PS-740, D course- 9081, 
+900 M Gold, P-3522, P-3396. Crop should be planted preferably in upland/medium upland and coarse textured 
+soil having good drainage facility as maize is very sensitive to moisture stress and 
+excess moisture condition. 281",2,1,label 2 but weak query-term and intent support,high
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Complete sowing 12-15 days before the 
+monsoon (last week of June). In high hills, the best time for sowing of maize is from 15Ƙƌ April to 15Ƙƌ May using 
+Girija variety for timely sowing and Bajaura Makka, Bajaura Popcorn, Bajaura sweet 
+corn for late sowing condition. In mid and low hills, sowing operation should be done 
+from 20Ƙƌ May to 15Ƙƌ June and 15Ƙƌ June to 30Ƙƌ June, respectively. University tested 
+hybrids such as PSC-3322 Gold, PSC-4455, SMS-137, K-25 Super, Star-35, Vyas Gold, 
+AHC-2337. HP-333 Gold, Sambha Gold can also be procured from the agriculture 
+department sale centres at subsidized rates. Maize
+CEREAL CROPS
+69",1,,"generic, short, or table-of-contents-like passage",high
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Use recommended insecticides for control of maize borer within 2-3 
+weeks of sowing. Control maize borer using Trichogramma cards on 10 and 17 days 
+old crop. MANAGEMENT OF FODDER CROPS
+Non legume kharif fodders, such as maize, sorghum, bajra, which are rich in soluble 
+sugars and low in protein possess excellent qualities for conserving as silage. Harvest the crop for silage making when nutrient contents are at their peak stage and 
+it has enough dry matter. A crop with 30-35 per cent dry matter conserves into a 
+high-quality silage. Chop the harvested crop to the length of 2 to 3 cm and press the 
+chopped crop in the trench thoroughly with a tractor and raise it to 1 metre above the 
+ground level, to create proper anaerobic conditions to make quality silage. About 6-7 
+quintals of green fodder should be pressed in 1 m³ area. Cover the fodder with 
+polythen sheet and put the mud on it and finally mud-plaster. See that the silo-trench 
+is completely air-tight.",2,,"generic, short, or table-of-contents-like passage",high
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Punjab
+The fodder crops such as berseem, lucerne and cowpea having soft stems are 
+suitable for hay-making. Harvest the fodder crops at pre-flowering stage. Chop the 
+fodder to a length of 5 to 8 cm and spread it in a 10-15 cm thick layer on a hard-
+surface to dry it in the sun. The usual threshing floor can also be used for this 
+purpose. To speed up the drying process, stir the fodder with a rake after every 2 to 3 
+hours during the day. When thoroughly dried (usually 2-3 days depending on the 
+frequency of stirring), collect the dried material for storage. A kilogram of dried hay 
+containing 90 per cent dry matter is equivalent to about 6 kilograms of green fodder 
+containing 15 per cent dry matter. Silage making
+third of nitrogen at the knee-high stage and the remaining one-third at the pre-
+tasseling stage. Insect pest management: Regularly monitor the crop for the attack of fall 
+armyworm. Use recommended insecticides for control of maize borer within 2-3 
+weeks of sowing.",1,2,label 1 may directly answer the material query,medium
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"A population of 60-75 thousand plants per 
+hectare at harvest is required for obtaining the optimum yield. after transplanting. For Pusa Basmati 1509, apply 135 kg urea/ha in three splits at 
+3Ɩƈ, 6Ƙƌ, and 9Ƙƌ weeks after sowing (DSR) or in two equal splits after transplanting. Apply urea when fields are non-flooded; irrigate on the third day after application. Maize
+Select suitable hybrids and composites like Shaktiman-1, K-41, Azad Uttam, Sharad 
+Mani, Azad Kamal, Chandra Mani, Azad Shankar Makka-1 and Azad Shankar Makka-2 
+or other recommended varieties based on agro-climatic zones. Use certified, disease-
+free seeds treated with Carbendazim or Captan @ 2 g/kg for fungal protection and 
+Imidacloprid @ 5 ml/kg for insect protection at a seed rate of 20-25 kg/ha. In irrigated area, it is most desirable to complete the sowings 10-15 days before the 
+onset of the rain.",2,1,label 2 may lack direct coverage of every material part,medium
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"For rain-fed areas, which entirely lack irrigation facilities, it will be 
+desirable to sow the crop as soon as adequate amount of soil moisture has been built up 
+to ensure germination and establishment of proper plant stand. Ensure proper field 
+drainage to prevent water stagnation, especially during germination. Perform inter-culture and weeding at 20 and 40 days after sowing to maintain a clean 
+field, and apply pre-emergence herbicide Atrazine @ 1.0-1.5 kg/ha within 2 days of 
+sowing to control broadleaf and grassy weeds effectively. Harvest when husk turns brown and grains become hard and glossy, dry cobs properly 
+before shelling; reduce grain moisture to 13-14% for safe storage. Bajra
+Grow improved long-duration hybrids 
+such as ICMB-155, WCC-75, Narendra-3, 
+Raj 171, Pusa 322, Pusa 23, 86M45 and 
+ICMH-451 based on the length of the 
+growing period and purpose.",0,1,label 0 may contain supporting keyword evidence,medium
+MAIZE-10,When should maize cobs be harvested and dried?,maize,maturity / harvesting,"Follow the weather advisories available for the region. Do not burn crop residue. Take 
+up rotavator operation in harvested fields of Cotton, Wheat and Safflower for 
+incorporation of stubbles and crop residue in the soil. Border crops 
+(Jowar/Bajra/Maize) should be practiced in vegetable growing fields which will 
+prevent the vector entry in the main field. Attend ploughing operation immediately 
+after the harvest of rabi crops which reduces the pest & weed incidence in next season. CEREAL CROPS
+Paddy is commonly cultivated using a seed rate of 62.5 to 75 kg per hectare, 
+depending on the variety. Popular varieties include MO-4, Abhilasha, Intan, RNR 
+15048, Tunga, KHP-10, and BPT 5204. Sowing is generally done in June to August, 
+with some varieties like RNR 15048 and BPT 5204 sown in the first fortnight of July 
+and transplanted in August.",1,,"generic, short, or table-of-contents-like passage",high
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"Some insect-pests have regional 
+signicance like, aphids in Telangana, Maharashtra and Odisha; red-headed 
+hairy caterpillar in Andhra Pradesh and Karnataka; and termites in 
+Rajasthan, Uttar Pradesh, Punjab and Odisha. Likewise, diseases of 
+groundnut with national signicance are leaf spots, rust, Alternaria leaf 
+blight, stem rot, collar rot, dry root rot, aa-root and menace of aatoxin. Some diseases have regional signicance which includes peanut stem 
+necrosis (Andhra Pradesh), peanut bud necrosis (Andhra Pradesh and 
+Karnataka) and peanut clump (Rajasthan).",2,1,label 2 may lack direct coverage of every material part,medium
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"LH Malligawad, Dr. NK Jain, Dr. RS Yadav, Dr. AL Rathnakumar 
+and Dr. JB Misra. Published By: 
+Director
+ICAR-Directorate of Groundnut Research 
+Post Box 05, Ivnagar Road, Junagadh-362 001
+Gujarat, India
+Email: director.dgr@icar.gov.in
+Telephone: 0285-2673041 
+Printed At: 
+Art India Offset
+Lohana Vidhyarthi Bhavan
+College Road, Junagadh-362 001
+Phone: +98795 41275
+May-2020",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"Bruchid, is of greater importance in storage. More than 55 pathogens including viruses have been reported to affect 
+groundnut. Among fungal diseases, only a few are economically important 
+in India such as collar rot, stem rot, dry root rot, leaf spots (early and late), 
+rust and Alternaria leaf blight which are widely distributed and can cause 
+losses. Leaf spot and rust cause crop losses to 
+ extent of 70-80 per cent 
+an
+when both occur together. Recently, Alternaria leaf 
+ is becoming 
+blight
+increasingly important on Kharif and Rabi-summer groundnut crop. Management of pests and diseases are important to save crop from losses 
+and thereby increase farmer’s income. Crop protection technologies 
+generated through AICRP-Groundnut for the management insect-pests and 
+diseases are compiled in this bulletin.",2,,"generic, short, or table-of-contents-like passage",high
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"49
+Technology 3: Effective weed control in rabi groundnut
+Duration : rabi 2009-10 to 2011-12
+●
+Scientists involved: Shri. VV Sagvekar, Dr. BD Waghmode, Dr. UB Apate, Shri
+●
+VN Shetye, Dr. SA Chavan and Dr. UV Mahadkar
+Recommendation domain: South Konkan and North Konkan coastal zone of
+●
+Maharashtra (AER 19)
+Existing practice: Groundnut crop is highly susceptible to weed infestation
+●
+because of its slow growth in the initial stages up to 40 days, short plant height and
+underground pod bearing habit. In groundnut weeds comprise diverse plant species
+ranging from grasses to broad-leaf weeds and sedges, and cause substantial yield
+losses which are more in rainfed spanish bunch type than in irrigated virginia type
+groundnut. In India, yield losses of groundnut due to weeds ranges from 24-70 per
+cent. Besides this, weeds are preferred host of several insect-pests, and the vectors
+of many important organisms causing diseases in groundnut.",2,1,label 2 may lack direct coverage of every material part,medium
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"(Andhra Pradesh), peanut bud necrosis (Andhra Pradesh and 
+Karnataka) and peanut clump (Rajasthan). In general, Kharif groundnut faces threats from insects like, tobacco 
+caterpillar, leaf miner, thrips, white grubs and termites; and diseases like, 
+stem rot, leaf spots, rust and PSND/PBND while, Rabi-summer groundnut 
+cultivation is affected by insects like, leafhoppers, aphids and thrips; and 
+Alternaria leaf blight disease. Looking into their severity, seasonality, 
+spread and signicance, several crop protection technologies were 
+formulated in the form of trials and validated at respective AICRP-G 
+centres to identify their rationale and best performance for states. In this 
+bulletin, sincere effort has been made to aggregate such crop protection 
+technologies recommended in the Annual Groundnut Meetings during the 
+last decade (2010-2020). These technologies include management 
+strategies and IPM modules for the effective management of insect-pests 
+and diseases.",2,1,"generic, short, or table-of-contents-like passage; label 2 may lack direct coverage of every material part",high
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"11. INTEGRATED PEST AND DISEASE MANAGEMENT MODULE
+ 
+FOR GROUNDNUT (Karnataka)
+Name of the 
+: IPDM module for insect-pests and diseases of
+technology 
+ groundnut 
+Details of the 
+: Seed treatment with Tebuconazole 2DS @ 1.5
+technology 
+ g/kg seed + Border crop with bajra (3 or 4 rows)
+ 
+ 
+ + Need based foliar spray of Thiodicarb 75WP
+ 
+ 
+ @ 1 g/L between 50-70 days after sowing for
+ 
+ 
+ defoliator pests + Need based foliar spray of
+ 
+ 
+ Hexaconazole 5EC @ 1 mL/L between 50-70
+ 
+ 
+ days after sowing for foliar diseases 
+Target pest/disease 
+ : Insect-pests (Thrips, Leafhoppers, Tobacco
+ 
+ 
+ caterpillar and Leaf miner) and Diseases (Early 
+ 
+ 
+ leaf spot and Late leaf spot, Rust, Stem rot,
+ 
+ 
+ Collar rot and Dry root rot) 
+When and how 
+ : ● Seed treatment to be done prior to sowing 
+to apply 
+ ● Sow bajra in border rows at sowing of
+ 
+ 
+ 
+groundnut 
+ 
+ 
+ ● Foliar sprays between 50-70 days after sowing
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"4. FOLIAR DISEASE MANAGEMENT IN GROUNDNUT WITH
+ 
+FUNGICIDE SPRAY APPLICATION (Maharashtra and Tamil Nadu)
+Name of the 
+: Fungicide spray application for foliar disease
+technology 
+ management in groundnut 
+Details of the 
+: Two foliar spray applications of Tebuconazole
+technology 
+ 25.9EC @ 1 mL/L at 40 and 65 days after
+ 
+ 
+ sowing
+Target pest/disease 
+ : Foliar diseases viz. Late leaf spot and Rust 
+When and how 
+ : Foliar sprays at 40 and 65 days after sowing
+to apply
+ 
+ 
+Note : Spray volume of water required is 500 L/ha
+Technology 
+: Maharashtra and Tamil Nadu 
+recommended for 
+Technology 
+: MPKV (ORS-Jalgaon) and TNAU (CRS-
+validated at 
+ Aliyarnagar) centres of AICRP-G
+Technology 
+: Rabi-summer 2017 to Rabi-summer 2019
+validation period 
+Technology release 
+: 
+ 
+2020, Annual Group Meeting of AICRP-G
+year and place 
+ held via video conferencing at ICAR-DGR,
+ 
+ 
+ Junagadh
+20
+Orange color pustules of Rust 
+Late leaf spot",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"Kerala
+SPICE CROPS 
+Weed control is achieved by mulching with banana leaves or straw, which also helps 
+in moisture conservation. Intercropping with legumes like cowpea or groundnut is 
+sometimes practiced. Drainage channels are constructed to avoid water stagnation 
+during heavy rains. Pest and disease management is critical during the rainy season. Pseudo-stem and 
+rhizome weevils are managed using chlorpyrifos or neem-based insecticides, while 
+Sigatoka leaf spot is controlled by removing affected leaves and spraying fungicides 
+such as carbendazim or mancozeb. Proper drainage and field sanitation help reduce 
+the incidence of Panama wilt. To prevent lodging due to strong winds and heavy 
+rains, tall varieties are supported using bamboo props or coir ropes. De-suckering is 
+done regularly to maintain one mother plant and one follower per pit, while 
+deleafing involves the removal of dried or diseased leaves to reduce humidity and 
+disease pressure.",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-01,What causes Tikka leaf spot in groundnut and how is it controlled?,groundnut,vegetative,"For stem borer control, clipping the 
+terminal leaf during transplanting is recommended, along with spraying 
+Chlorpyriphos 20 EC at 2 ml per litre or applying Fipronil 0.3G at 10 kg per acre and 
+using pheromone traps at the rate of 7 per acre. Leaf folder can be managed with 
+Flubendiamide 48 SC at 0.08 ml per litre, while gall midge is controlled with 
+Chlorpyriphos sprays. For brown plant hopper and case worm, soil application of 
+Carbofuran granules (10% at 5 kg or 3G at 8 kg per acre) is effective. In terms of disease 
+management, blast is addressed through seed treatment with Carbendazim and 
+spraying Tricyclazole 75 WP at 0.6 to 1 g per litre or Propiconazole 25 EC at 1 ml per 
+litre. Brown leaf spot is managed by spraying Carbendazim at 1 g per litre. Bacterial 
+blight is controlled using a combination of copper oxychloride (50 g) and Streptocycline 
+(25 g) per acre.",0,2,label 0 despite potentially useful query and intent overlap,high
+GROUNDNUT-02,Why and when is gypsum applied to groundnut?,groundnut,pegging,"1 
+Skip row planting of groundnut under rainfed condition 
+9
+2 
+Groundnut under rainfed condition with PGPR seed treatment 
+10
+3 
+Typical iron deciency (L) and crop with soil application of ferrous 
+ 
+sulphate @ 25.0 kg/ha at farmers' eld (R) 
+11
+4 
+Application of recommended dose of nutrients (L) and application of recommended
+ 
+dose of nutrients along with water soluble foliar grade fertilizer (R) 
+12
+-1
+5 
+Application of 50% recommended dose of phosphorus (37.5 kg ha )+DGRC
+ 
+culture (L) and recommended dose of phosphorous (R) 
+13
+6 
+Groundnut (L) and wheat (R) with zinc application 
+14
+7 
+Groundnut under weed free condition (L) and groundnut under weedy check plot (R) 
+17
+8 
+Experts discussing importance of gypsum application in groundnut at farmers' eld 
+19
+9 
+Groundnut under weed free condition (L) and groundnut under weedy check plot (R) 
+23
+10 
+Groundnut + Pigeonpea intercropping in 2:1 ratio (L) and sole groundnut at 
+ 
+60 x10 cm spacing (R) 
+31
+11 
+Groundnut crop treated with pendimethalin 30 EC (L), Pendimethalin 30 EC +
+ 
+quizalofopethyl 5 EC (C) and Control (R) 
+32
+12 
+Crop with 100% RDF as basal dose + 50% RDF as top dressing at 30 DAS (L)
+ 
+and 100% RDF as basal dose control (R) 
+33
+13 
+Crop with application of gypsum @ 400 kg/ha (L) and control (R) 
+34
+14 
+Application of 100% N +125 % P (12.5-31.25-0 NPK kg/ha) to groundnut (L) and
+ 
+application of 100% RDF (120-60-40 NPK kg/ha) to wheat crop (R) 
+39
+15 
+Groundnut cultivars for late sown conditions at Kadiri 
+41
+16 
+Technologies for resource constraint conditions in groundnut at Kadiri 
+43
+17 
+Effect of paclobutrazol spray in groundnut 
+44
+18 
+Pre- emergence application of Pendimethalin @ 1.5 kg a.i/ha (PE) followed by tank 
+ 
+mix application of 50 % of each of Imazethapyr @ 37.5 g a.i/ha+Quizalopfop ethyl 
+ 
+@ 25g a.i/ha at20-30 DAS (L) and Weedy check (Control) (R) 
+45
+19 
+Effect of pre-emergence weedicide and one hand weeding on weed control 
+49
+20 
+Effect of pre-emergence weedicide and post-emergence weedicide on weed control 
+49
+21 
+Groundnut with application of 100% RDF at sowing and 50% RDF as top dressing 
+50
+22 
+Production technologies for higher yield of groundnut under resource constraint 
+ 
+conditions of Shirgaon 
+51
+23 
+Effect of foliar application of water-soluble fertilizers in groundnut 
+52
+24 
+Effect of different treatments on germination in groundnut 
+53
+25 
+Field performance of rice-groundnut cropping system 
+54
+26 
+Different land conguration and mulching techniques used in groundnut 
+55
+27 
+Impact of seed treatment with DAPG 4 in groundnut 
+59
+28 
+Herbicide spray and its impact on groundnut 
+60
+29 
+Application of 5 t FYM/ha + 50 kg P O /ha + seed treatment with DGRC 2 
+2
+5
+ 
+and its effect in groundnut 
+60
+xi",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-02,Why and when is gypsum applied to groundnut?,groundnut,pegging,"Gives higher yield and net returns
+● 
+ 
+ 
+ 
+ 
+2. Help overcome scarcity of labour and high labour cost
+Technology 3: Nutrient management practices for yield maximization in kharif
+ 
+ 
+ 
+groundnut 
+ 
+Duration : kharif 2011 to 2013
+● 
+ 
+ Scientists involved: Dr. Sreedhar Chauhan, Dr. M Venkataiah and Dr. T Thirumal 
+●
+Rao
+ 
+Recommendation domain: Northern Telangana zone of Telangana State
+● 
+ 
+Existing practice: Groundnut crop is mostly cultivated in low input management 
+● 
+conditions during kharif under rainfed conditions. Farmers generally apply low 
+quantity of fertilizers (complex fertilizers like DAP) for rainfed groundnut, and do 
+not apply gypsum (non-availability) due to which yield is drastically reducing year 
+by year.",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-03,At which stages is water stress most damaging to groundnut yield?,groundnut,pod formation,"Impact: 
+● 
+Higher groundnut yields over normal planting during low rainfall years 
+(21 to 37 %). Safe disposal of excess water during high rainfall years without 
+causing soil erosion",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-03,At which stages is water stress most damaging to groundnut yield?,groundnut,pod formation,"Since groundnut has the unique growth habit of having cultivars which fall into 
+different groups viz., bunch, semi-spreading, and spreading types; therefore, it is important for 
+farmers to have the proper knowledge of right seed rate and planting geometry of the variety selected 
+to avoid yield penalties. As groundnut responds well to residual soil fertility following proper nutrient 
+management practices not only in groundnut crop but also in crops in rotation is vital to realize full 
+yield potential of groundnut. Judicious use of chemical fertilizers is essential for higher input use 
+efciency and higher yield; for example, many farmers (e.g. in Saurashtra, Gujarat) are in the practice of 
+top dressing of urea or ammonium sulphate about 30-45 days after sowing which leads to excessive 
+vegetative growth thereby affecting peg entry and pod setting.",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-03,At which stages is water stress most damaging to groundnut yield?,groundnut,pod formation,"In order to maximize the yield of rainfed groundnut nutrient management 
+is must
+ 
+Technology description: The optimization of the mineral nutrition have a key role 
+● 
+in production maximization of groundnut. Application of recommended dose of 
+nitrogen, phosphorus and potassium along with FYM @ 7.5 t/ha along with soil 
+application of critical micro nutrients i.e. Fe, Zn and B was found to give 
+signicantly higher pod yield of groundnut compared to application of 
+recommended dose of NPK alone
+ 
+Impact: 1. Gives higher yield and net returns
+● 
+ 
+ 
+ 
+ 2. Improves quality of kernels
+ 
+ 
+ 
+ 3. Maintains soil fertility
+Technology 4: Nutrient management practices for production maximization in 
+ 
+ 
+ 
+ rabi/summer groundnut
+ 
+Duration : rabi/summer 2009- 2012
+● 
+ 
+ Scientists involved: Dr. P Revathi, Dr. Sreedhar Chauhan, Dr. M Venkataiah and 
+●
+Dr. V Thirumala Rao",2,1,label 2 may lack direct coverage of every material part,medium
+GROUNDNUT-03,At which stages is water stress most damaging to groundnut yield?,groundnut,pod formation,"Rajasthan
+Manure & Fertilizer: Apply FYM or compost @ 10-15 t/ha about 15-20 days before 
+sowing. N:P: K @ 20:60:30 kg/ha. Basal application of fertilizers i.e., placing the 
+fertilizers about 4-5 centimeter in the side of the seed and 4-5 centimeter below the 
+seed at the time of sowing. Apply gypsum @ 375 kg/ha for proper development of 
+pods and kernels. Water Management: Pod development stage of groundnut is the most critical for 
+water stress. Farmers should avoid moisture stress at this stage. In case drought or 
+no rainfall, one irrigation should be given at pod development stage. Bio-fortified Varieties: Girnar-4 & Girnar-5 (Rich in Oleic acid). Seed rate & Spacing: Spreading Type Varieties-80-100 kg/ha (45x10 cm); Bunch 
+Type varieties-100-110kg/ha (30x10 cm)
+Plant Protection: White gurb: Seed should be treated with Fipronil 5 SC @6 ml per 
+kg of seed kernel and Clothianidin 50 WDG @1 g a.i. per kg of seed before sowing. Imidacloprid 17.8 SL @300 ml per hectare at 22 DAS.",1,2,label 1 may directly answer the material query,medium
+GROUNDNUT-05,What seed rate and spacing are suitable for groundnut?,groundnut,seedling / nursery,"Improved Varieties: RGC 1038, RGC 1017, RGC 936, RGC 1002, RGC 1003, RGC 1033, 
+RGC 1055, RGC 1066, Karan Guar 1 (RGr 12-1), Karan Guar 14 (RGr 18-1), and Karan 
+Guar 15 (RGr 20-15). These varieties are suitable for semi-arid conditions and have 
+high gum content. Seed Rate & Spacing: Seed rate of 15 kg/ha is recommended, prior to sowing treat 
+seeds with Trichoderma @ 4 g/kg or fungicides such as mancozeb or carbendazim @ 
+2 g/kg of seed, followed by chlorpyrifos @ 2 ml/kg of seed to deter termite attacks. OILSEED CROPS 
+Groundnut
+Water Management: Lifesaving irrigation during flowering and seed formation 
+should be given if rainfall is deficient. Spraying with 0.1% thiourea at 25 and 45 DAS 
+can boosts yield under moisture stress. Cluster bean
+or 2 grams of Carbendazim per kilogram of seed.",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+GROUNDNUT-05,What seed rate and spacing are suitable for groundnut?,groundnut,seedling / nursery,"ICAR Kharif Agro-Advisory 2025
+Summer moong
+Seed rate: The seed rate depends on the size of kernels of the varieties. However, for 
+medium size kernels varieties, seed rate of 80 kg per hectare is required. Improved Varieties: MH-4, HNG-69, GJG-19. Method of sowing: Sowing should be done preferably in rows at a spacing of 30 cm 
+and maintaining plant to plant spacing of 15 cm. Time of sowing: Optimum time of sowing of groundnut is month of June. Under 
+irrigated conditions, sowing should be completed by second fortnight of June, 
+whereas under rainfed conditions sowing at the onset of monsoon should be done. Sowing of crop after 15 July should be avoided. COMMERCIAL CROP
+If infestation of Jassid and white fly is observed, apply 1.0 litre malathion 50 EC or 625 
+dimethioate 30 EC per hectare in 625 litres of water. Harvest the crop at ripening of 
+70-80 percent pods to allow timely sowing of the kharif crop.",1,2,"generic, short, or table-of-contents-like passage; label 1 may directly answer the material query",high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"In order to maximize the yield of rainfed groundnut nutrient management 
+is must
+ 
+Technology description: The optimization of the mineral nutrition have a key role 
+● 
+in production maximization of groundnut. Application of recommended dose of 
+nitrogen, phosphorus and potassium along with FYM @ 7.5 t/ha along with soil 
+application of critical micro nutrients i.e. Fe, Zn and B was found to give 
+signicantly higher pod yield of groundnut compared to application of 
+recommended dose of NPK alone
+ 
+Impact: 1. Gives higher yield and net returns
+● 
+ 
+ 
+ 
+ 2. Improves quality of kernels
+ 
+ 
+ 
+ 3. Maintains soil fertility
+Technology 4: Nutrient management practices for production maximization in 
+ 
+ 
+ 
+ rabi/summer groundnut
+ 
+Duration : rabi/summer 2009- 2012
+● 
+ 
+ Scientists involved: Dr. P Revathi, Dr. Sreedhar Chauhan, Dr. M Venkataiah and 
+●
+Dr. V Thirumala Rao",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"Since groundnut has the unique growth habit of having cultivars which fall into 
+different groups viz., bunch, semi-spreading, and spreading types; therefore, it is important for 
+farmers to have the proper knowledge of right seed rate and planting geometry of the variety selected 
+to avoid yield penalties. As groundnut responds well to residual soil fertility following proper nutrient 
+management practices not only in groundnut crop but also in crops in rotation is vital to realize full 
+yield potential of groundnut. Judicious use of chemical fertilizers is essential for higher input use 
+efciency and higher yield; for example, many farmers (e.g. in Saurashtra, Gujarat) are in the practice of 
+top dressing of urea or ammonium sulphate about 30-45 days after sowing which leads to excessive 
+vegetative growth thereby affecting peg entry and pod setting.",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"For konkan
+th
+region, groundnut crop sown on 25 MW (18-24 June) with normal (un-sprouted)
+seeds, while under delayed condition groundnut crop sown with sprouted seed and
+th
+sown on 27 MW (2-7 July) is recommended (Fig. 24). With this practice under
+delayed sowing condition in heavy rainfall condition one can achieve the par yield of
+groundnut
+Fig. 24: Effect of different treatments on germination in groundnut 
+Impact: 1. Higher germination percentage and plant stand
+●
+2. Higher yield and net returns
+Technology 8: Nutrient management in groundnut-rice cropping system 
+Duration: rabi 2012-13 to kharif 2015
+●
+Scientists involved: Shri. VV Sagvekar, Dr. BD Waghmode, Dr. AS Kamble, Dr. ●
+VC Navhale, Dr. BR Salvi, Dr. UV Mahadkar and Dr.",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"Impact: 
+● 
+Higher groundnut yields over normal planting during low rainfall years 
+(21 to 37 %). Safe disposal of excess water during high rainfall years without 
+causing soil erosion",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"Duration: kharif 2008 to 2010
+● 
+ 
+ Scientists involved: 
+●
+Dr. Yogendra Kumar Sinsinwar and Shri. JS Maheria
+ 
+Recommendation domain: Semi-arid eastern plain zone-IIIa of Rajasthan 
+● 
+(Jaipur, Ajmer Dausa and Tonk districts of Rajasthan)
+ 
+Existing practice: The farmers are not much aware about the use of growth 
+● 
+hormones in groundnut crop
+ 
+Technology description: Two foliar applications of 100 ppm NAA at 30 and 45 
+● 
+DAS is recommended for higher pod yield of groundnut
+ 
+Impact: Higher yield and net returns
+● 
+Technology 9: Management of sulphur and calcium through application of gypsum in
+ 
+ 
+ 
+irrigated confectionery groundnut
+ 
+Duration: kharif 2009 to 2011
+● 
+ 
+ Scientists involved: Dr. ●
+Yogendra Kumar Sinsinwarand Shri.",2,1,label 2 but weak query-term and intent support,high
+GROUNDNUT-09,What indicates groundnut maturity and harvest time?,groundnut,maturity / harvesting,"ICAR Kharif Agro-Advisory 2025
+Summer moong
+Seed rate: The seed rate depends on the size of kernels of the varieties. However, for 
+medium size kernels varieties, seed rate of 80 kg per hectare is required. Improved Varieties: MH-4, HNG-69, GJG-19. Method of sowing: Sowing should be done preferably in rows at a spacing of 30 cm 
+and maintaining plant to plant spacing of 15 cm. Time of sowing: Optimum time of sowing of groundnut is month of June. Under 
+irrigated conditions, sowing should be completed by second fortnight of June, 
+whereas under rainfed conditions sowing at the onset of monsoon should be done. Sowing of crop after 15 July should be avoided. COMMERCIAL CROP
+If infestation of Jassid and white fly is observed, apply 1.0 litre malathion 50 EC or 625 
+dimethioate 30 EC per hectare in 625 litres of water. Harvest the crop at ripening of 
+70-80 percent pods to allow timely sowing of the kharif crop.",1,,"generic, short, or table-of-contents-like passage",high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"@ 0.4 g/litre or Spinosad 45 SC @ 0.3 ml/litre at flowering 
+to pod formation stage is recommended. Fertilizer Management: Fertilizers and micronutrients should be applied based 
+on the soil test. In case of soil tests are not available, apply 15-20 kg N, 40-50 kg 
+PΜOΟ, 20 kg KΜO, 20 kg S per ha at the time of sowing as basal application. Zinc 
+sulphate @25 kg/ha should be applied at every 2-3 years, and 0.5 g/kg sodium 
+molybdate. Disease Management: For yellow mosaic virus, control the whitefly vector by 
+spraying Thiamethoxam 25 WG (100 g/ha) or Imidacloprid 17.8 SL (0.3 ml/litre) at 
+early infestation. To reduce the Cercospora leaf spot & Anthracnose incidence, spray 
+of Mancozeb (0.25%) or Carbendazim (0.1%) at first symptom appearance, or 
+treatment of seeds with Thiram/Captan @ 2.5 g/kg is beneficial. To control Root rot 
+and Wilt, crop rotation with non-host crops should be taken and seed treat with 
+Trichoderma viride (4 g/kg seed) or carbendazim is recommended.",0,2,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"Soybean
+Improved Varieties: Improved varieties are- NRC 138, RVSM 2011-35, JS 20-116, JS 20-
+98, JS 20-94, JS 335, NRC 127, JS 93-05, Pratap Soya 1, Pratap Soya 2 (RKS 18), Pratap Raj 
+24 (RKS 24), JS 97-52, JS 95-60, Pratap Soya 45 (RKS 45), JS 20-34, JS 20-29 and RKS 113
+Sesame (Til) 
+Time of Sowing: Sowing with onset of monsoon and to be completed before mid-
+July. Crop is highly sensitive to water logging conditions; therefore, proper drainage 
+facilities are must for higher productivity. Yellow Mosaic Transmitted by white fly (Bemisia tabaci). The disease is dangerous 
+and widely spreads. Spray Metasystox 0.2 per cent at 10-15 days interval controls the 
+vector effectively. 220",2,,"generic, short, or table-of-contents-like passage",high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"To control it, spray 
+Copper oxychloride@ 3 g/litre of water or apply 10 kg CuSO₄/ha in soil. Install 
+pheromone traps with scirpolure (5 no./ha) to monitor incidence of yellow 
+stemborer. Tricho cards (50000 eggs/ha releas for 4 times) are recommended to 
+manage the pests like yellow stemborer and leaf folder. Use suitable varieties of green gram- Virat, Sikha, IPM 2-14; black gram- PU 9, Sashi 
+and IPU 2-43; and arhar- LRG 52 and BRG 2. For management of yellow mosaic vein 
+virus in green gram/black gram, seed treatment with Thiamethoxam 30 FS or 
+Imidachloprid 600 FS @5 ml/kg seed, installation of yellow sticky traps 50 no./ha 30 
+DAS along with need-based spray of neem oil 1500 ppm @1500 ml/ha alternately 
+with Flonicamide@120 g/ha may be undertaken. Treat the seeds with rhizobium and 
+PSB biofertilizers @25g each/kg seeds along with ammonium molybdate@ 3 g/10 
+kg seed mixing with jaggery and water before planting.",0,2,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"Harvest the crop at ripening of 
+70-80 percent pods to allow timely sowing of the kharif crop. Fertilizer use: Application of 15 kg N, 50 kg P₂O₅, 25 kg K₂O and 25 kg Zinc sulphate 
+per hectare is required for obtaining good crop yield. It will be desirable to apply 
+doses of all the nutrients before sowing. Use of gypsum as sulphur source has been 
+found beneficial in groundnut crop. Cotton
+Disease management: Sterility mosaic virus can be controlled by using 
+resistant varieties and removing infected plants early to limit virus spread. For 
+vector control, spray Neem oil (5 ml/litre) or NSKE 5% every 15 days. Seed 
+treatment with Imidacloprid 70 WS (5 g/kg seed) helps protect seedlings. Alternaria blight can be managed by spraying Mancozeb (2.5 g/litre) or 
+Carbendazim (1 g/litre), planting on raised beds for better drainage, and using 
+resistant cultivars.",0,2,"possible wrong crop/passage mentions cotton; possible conflicting growth-stage context: maturity, seedling; label 0 despite potentially useful query and intent overlap",high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"Treat seeds with Bavistin or Captan @ 2-3 g/kg to control seed-borne diseases. Rogue 
+out off-type and diseased plants at flowering and maturity stages to maintain genetic 
+purity and reduce disease spread. For neck and finger blast, spray Pseudomonas 
+fluorescens twice-once at flowering and again 10 days later. Foxtail millet generally 
+does not face major insect issues; however, field sanitation and timely removal of 
+diseased plants will help maintain crop health. Soybean
+Select high-yielding soybean varieties such as JS-95-60, JS-97-52, JS-2093, RVSM-1135, 
+and MACS-1460 for better yield potential. Sowing should be completed between mid-
+June and the first fortnight of July in well-drained loamy or sandy loam soils, free from 
+water stagnation. Treat seeds with Rhizobium and Phosphotika @ 20 g each per kg of seed 
+to improve nodulation and nutrient 
+uptake.",2,1,"possible conflicting growth-stage context: flowering, maturity; label 2 but weak query-term and intent support",high
+SOYBEAN-01,What transmits yellow mosaic virus in soybean and how is it controlled?,soybean,vegetative,"PULSE CROPS
+Use of high-yielding varieties such as IPM 410-3 (Shikha), IPM 205-7 (Virat). Before sowing, 
+mix 2.5 kg Trichoderma with 1 quintal of FYM and incorporate it into the soil, to control soil 
+borne diseases. Use of 20-25 kg/ha of improved green gram seed for sowing. To control 
+yellow mosaic virus, treat the seeds with Imidacloprid 48% FS at 2 ml/kg of seed. Integrated Weed Management
+134",0,2,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,"ICAR Kharif Agro-Advisory 2025
+Soybean
+Use improved high yielding soybean varieties such as JS 20-69, RVS 2002-4, JS 20-98, JS 
+20-116, Indore Soya 142, NRC 150, NRC 152, JS 2172, RVSM 2011-35 and Indore Soya 
+130. To eradicate the pest propagules, including the pupae of major pests and the spore 
+structures of major pathogens that remain on farms, such as on threshing floors and in 
+the soil, it is essential to minimize the initial pest/pathogen load. Sanitation of 
+threshing floors, deep ploughing of fields, and cleaning of bunds are necessary. Farmers 
+should also collect all crop debris and bury it in a compost pit. Seed materials should be 
+carefully processed to remove physically damaged, discolored, or undersized seeds. Only clean, healthy, pest- and disease-free material should be stored as seed.",2,1,label 2 may lack direct coverage of every material part,medium
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,"Treat seeds with Bavistin or Captan @ 2-3 g/kg to control seed-borne diseases. Rogue 
+out off-type and diseased plants at flowering and maturity stages to maintain genetic 
+purity and reduce disease spread. For neck and finger blast, spray Pseudomonas 
+fluorescens twice-once at flowering and again 10 days later. Foxtail millet generally 
+does not face major insect issues; however, field sanitation and timely removal of 
+diseased plants will help maintain crop health. Soybean
+Select high-yielding soybean varieties such as JS-95-60, JS-97-52, JS-2093, RVSM-1135, 
+and MACS-1460 for better yield potential. Sowing should be completed between mid-
+June and the first fortnight of July in well-drained loamy or sandy loam soils, free from 
+water stagnation. Treat seeds with Rhizobium and Phosphotika @ 20 g each per kg of seed 
+to improve nodulation and nutrient 
+uptake.",2,1,"possible conflicting growth-stage context: flowering, maturity; label 2 may lack direct coverage of every material part",high
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,"The seed rate is 
+45,000-50,000 three-budded setts per hectare, approximately 6-8 tonnes. Before 
+planting, setts are treated with 0.25% Bavistin or Carbendazim mixed with a 2.5% 
+urea solution for 10-15 minutes. Sowing of soybean is recommended between 20th June and 5th July, with a seed rate 
+of 65 kg/ha and a spacing of 45 cm. Preferred varieties include MAUS-162, MAUS-
+612, PKV Amba, and PKV Yellow Gold. Seeds should be treated with a fungicide-
+insecticide combination like Azoxystrobin (10 ml/kg) and inoculated with 
+Rhizobium and PSM (5 g/kg). For weed control, apply Pendimethalin 30% EC (3.25 
+L/ha) or Flumioxazin 50SC (250 ml/ha) as a pre-emergence herbicide, followed by 
+For pest control, early shoot borer is managed by removing affected shoots, releasing 
+Trichogramma (@ 50,000/ha/week), or applying Chlorpyrifos 20 EC (5 ml/L).",2,1,label 2 may lack direct coverage of every material part,medium
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,". Ensure that soybean is sown on raised bed and Broad Bed 
+and Furrow methods, to conserve moisture. For early maturing and short-statured 
+varieties, maintain 30 cm row spacing. For long-duration and tall varieties, maintain 
+45 cm spacing between rows and 10 cm between plants. Apply fertilizers based on 
+soil test recommendations. Generally, N: P²O⁵: K₂O at 25:60:40 kg/ha along with 20 
+kg/ha bentonite sulphur is recommended. The current weather is favorable for onion cultivation. Before sowing, treat the seeds 
+with Captan 75 WS @ 2.5 g/kg seed. In transplanted onion, dip the onion roots in a 
+solution of Carbendazim 12% + Mancozeb 63% @ 2.5 g/L of water prior to 
+transplanting. Raise the onion nursery with high-yielding varieties such as Agrifound 
+Dark Red, Pusa Ridhi, N-53, Bhima Super, Bhima Raj, and Bhima Dark Red @ 12-15 kg 
+seeds/ha. Considering the current temperature, farmers can begin garlic sowing. Ensure that the soil has adequate moisture before sowing.",1,2,label 1 may directly answer the material query,medium
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,"Maharashtra
+PULSE CROPS
+Soybean should be treated with Thiram @ 3g/kg or Tricoderma @ 4 g/kg of seed 
+inoculum like Rhizobium and PSB @ 100ml/10kg of seed before sowing. For higher 
+production use new released high yielding varieties like Phule Sangam (KDS 726), 
+Phule Kimaya (KDS 753), Phule Durva (KDS 992. Apply NPK @ 50:75:40 Kg/ha at the 
+time of sowing. Use Broad bed furrow planter (BBF) for sowing. It will be beneficial 
+during less rainfall situation and excessive rainfall. For chemical weed control, 
+Pendimethalin at 1.0 kg active ingredient per hectare can be applied as a pre-
+emergence herbicide immediately after sowing. Imazethapyr at 75 grams active 
+ingredient per hectare can be applied as a post-emergence herbicide at 15-20 days 
+after sowing to control broadleaf and grassy weeds. Select proper sowing windows based on maturity groups. Early varieties can be 
+sown in First fortnight of June and Medium/Late varieties in Second fortnight of 
+June.",1,2,label 1 may directly answer the material query,medium
+SOYBEAN-03,Why is broad bed furrow recommended for soybean?,soybean,seedling / nursery,"Don't sow cotton crop after July 20th as yields will be reduced drastically 
+under rainfed conditions. Sowing of Cotton on ridge and furrow in medium soil and 
+broad Bed furrow in black soil under rainfed conditions facilitates the crop to 
+moisture conservation and excess water drain out. In a village or area all the cotton 
+cultivating farmers should take up the sowings on community basis and complete 
+within a period of 7 - 10 days. Depending on soil type and rainfal pattern cotton 
+should be sown at a spacing of 120 x 60 cm/ 120 x 45 cm/ 90 x 60 cm/ 90 x 45 cm / 90 
+x 30 cm. Deep summer plough to destroy the eggs of insect pests and to remove weed 
+stock. Intercrop with greengram/ blackgram/ soybean/ cluster bean in 1:2 or 1:3 
+ratio, and red gram 4:1 / 6:1 / 8:1 ratio which also helps to manage sucking pests. 244",1,2,label 1 may directly answer the material query,medium
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"Treat seeds with Bavistin or Captan @ 2-3 g/kg to control seed-borne diseases. Rogue 
+out off-type and diseased plants at flowering and maturity stages to maintain genetic 
+purity and reduce disease spread. For neck and finger blast, spray Pseudomonas 
+fluorescens twice-once at flowering and again 10 days later. Foxtail millet generally 
+does not face major insect issues; however, field sanitation and timely removal of 
+diseased plants will help maintain crop health. Soybean
+Select high-yielding soybean varieties such as JS-95-60, JS-97-52, JS-2093, RVSM-1135, 
+and MACS-1460 for better yield potential. Sowing should be completed between mid-
+June and the first fortnight of July in well-drained loamy or sandy loam soils, free from 
+water stagnation. Treat seeds with Rhizobium and Phosphotika @ 20 g each per kg of seed 
+to improve nodulation and nutrient 
+uptake.",2,1,"possible conflicting growth-stage context: flowering, maturity; label 2 may lack direct coverage of every material part",high
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"For additional control, especially 
+under high weed pressure, apply pre-emergence herbicide imazethapyr @ 100 g/ha 
+in 500-600 liters of water within 3 days of sowing. Soybean
+Cultivate improved soybean varieties such as PK-472, JS-715, PS-564, PK-262, JS-2, JS-
+935, JS-7244, JS 20-29, Pusa-20, Pusa-16, and PK-416 based on growing season and 
+production goals. The crop matures in about 120-125 days; sow between mid-June and 
+the first fortnight of July. Maintain a row spacing of 45 cm and plant-to-plant spacing of 
+3-5 cm; sow seeds 3-4 cm deep. Use 70-75 kg seed/ha under normal conditions and 75-
+80 kg/ha under late sowing. Ensure a minimum germination of 75-80%. Groundnut (TG 37A) at Mainpuri
+Sesame (GJT 5) at Amethi
+259",2,1,label 2 but weak query-term and intent support,high
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"The seed rate is 
+45,000-50,000 three-budded setts per hectare, approximately 6-8 tonnes. Before 
+planting, setts are treated with 0.25% Bavistin or Carbendazim mixed with a 2.5% 
+urea solution for 10-15 minutes. Sowing of soybean is recommended between 20th June and 5th July, with a seed rate 
+of 65 kg/ha and a spacing of 45 cm. Preferred varieties include MAUS-162, MAUS-
+612, PKV Amba, and PKV Yellow Gold. Seeds should be treated with a fungicide-
+insecticide combination like Azoxystrobin (10 ml/kg) and inoculated with 
+Rhizobium and PSM (5 g/kg). For weed control, apply Pendimethalin 30% EC (3.25 
+L/ha) or Flumioxazin 50SC (250 ml/ha) as a pre-emergence herbicide, followed by 
+For pest control, early shoot borer is managed by removing affected shoots, releasing 
+Trichogramma (@ 50,000/ha/week), or applying Chlorpyrifos 20 EC (5 ml/L).",2,1,label 2 but weak query-term and intent support,high
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"For additional control, especially 
+under high weed pressure, apply pre-emergence herbicide imazethapyr @ 100 g/ha 
+in 500-600 liters of water within 3 days of sowing. Soybean
+Cultivate improved soybean varieties such as PK-472, JS-715, PS-564, PK-262, JS-2, JS-
+935, JS-7244, JS 20-29, Pusa-20, Pusa-16, and PK-416 based on growing season and 
+production goals. The crop matures in about 120-125 days; sow between mid-June and 
+the first fortnight of July. Maintain a row spacing of 45 cm and plant-to-plant spacing of 
+3-5 cm; sow seeds 3-4 cm deep. Use 70-75 kg seed/ha under normal conditions and 75-
+80 kg/ha under late sowing. Ensure a minimum germination of 75-80%. Groundnut (TG 37A) at Mainpuri
+Sesame (GJT 5) at Amethi
+259",2,1,label 2 but weak query-term and intent support,high
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"Though 
+drought-tolerant, apply 3 key irrigations during branching, flowering, and 
+podding stages. Use ridge planting in poorly drained soils to avoid waterlogging. For weed Management: Pendimethalin (0.75-1 kg a.i./ha) as pre-emergence to 
+suppress early weeds. Conduct two mechanical weedings before flowering (20-25 
+DAS & 45-50 DAS). Cropping and Intercropping Systems: Utilize inter-row space 
+with short-duration crops: mung, urd, cowpea, , and recommended intercropping 
+arwe Pigeon pea-Urd-Wheat, Pigeon pea-Sugarcane, Pigeon pea (early)-Potato-
+Urd bean. Pigeon pea
+Pest & Disease Management: Use resistant varieties (e.g., Asha, BSMR-853, JKM-
+189). Follow integrated pest management (IPM): pheromone traps, Neem products, 
+timely chemical sprays (Emamectin, Indoxacarb). Soybean
+Pokkah boing Disease spray the crop with Mancozeb 75 WP @ 30 g or 
+Carbendazim 50 WP @ 10 g in 10 litre of water.",1,2,label 1 may directly answer the material query,medium
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"ICAR Kharif Agro-Advisory 2025
+Water Management: Flowering and pod formation stage in soybean are the most 
+crtical for water stress, 1-2 irrigations should be applied as per the need. Seed Rate: 80-100 kg/ha. Spacing: Row-to-Row spacing 30-45 cm and plant to plant 10 cm. Plant Protection: Stem Fly: to manage apply Quinolphos 25 EC @ 1.5 litre per ha or 
+Thiamethoxam 12.6% + Lamdacyhalothrin 9.5% ZC@ 125 ml per ha. Gridle Beetle: 
+can be manged by application of Dimethoate 30 EC @ 1.0 litre per ha or Thiacloprid 
+21.7 SC @ 750 ml per ha. Defoliators (Green semilooper, Tobacco caterpillar & gram 
+pod borer): can be manged by application of Spinetoram 12 SC @ 450 ml or 
+Quinolphos 25 EC @ 1.5 litre or Emamactin benzoate 5 SG @ 180 gm or Indoxacarb 
+15.8 EC @ 300 ml per ha. Seedling Rot: The disease results in poor seedling 
+emergence because of seed rotting. The seed treatment with Thiram at 3.0 g/kg of 
+seeds is beneficial.",1,2,"possible conflicting growth-stage context: flowering, seedling; label 1 may directly answer the material query",high
+SOYBEAN-06,When is soybean most sensitive to waterlogging?,soybean,vegetative,"However, the 
+-1
+average productivity of groundnut in India is only 1367 kg ha which is far below as compared to that 
+in other countries like USA, China, Indonesia, Myanmar etc. as well as world average. Groundnut is 
+most important oilseed crop in India after soybean and rapeseed and mustard. The main factors for low 
+yield of groundnut in India are: cultivation under rainfed conditions (~80 percent), non-availability of 
+short duration varieties resistant to biotic and abiotic stresses; low seed replacement rate due to factors 
+like low seed multiplication ratio (1:8), use of poor quality seed, rapid loss of seed viability 
+particularly in rabi-summer produce; cultivation of groundnut on low fertility soils; lack of balanced 
+nutrition; incidence of diseases (like stem rot, collar rot, leaf spot, leaf blight & wilt) and insect-pests 
+(like white grub, termite, foliage eaters) etc.",0,1,label 0 may contain supporting keyword evidence,medium
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"Treat seeds with Bavistin or Captan @ 2-3 g/kg to control seed-borne diseases. Rogue 
+out off-type and diseased plants at flowering and maturity stages to maintain genetic 
+purity and reduce disease spread. For neck and finger blast, spray Pseudomonas 
+fluorescens twice-once at flowering and again 10 days later. Foxtail millet generally 
+does not face major insect issues; however, field sanitation and timely removal of 
+diseased plants will help maintain crop health. Soybean
+Select high-yielding soybean varieties such as JS-95-60, JS-97-52, JS-2093, RVSM-1135, 
+and MACS-1460 for better yield potential. Sowing should be completed between mid-
+June and the first fortnight of July in well-drained loamy or sandy loam soils, free from 
+water stagnation. Treat seeds with Rhizobium and Phosphotika @ 20 g each per kg of seed 
+to improve nodulation and nutrient 
+uptake.",2,1,label 2 but weak query-term and intent support,high
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"Bush type: Seed rate: 60-70 kg/ha & 
+Spacing: 30 × 10 cm. Pole type: Seed rate: 30-35 kg/ha & Spacing: 60 × 20 cm. Recommended Varieties: Bush Type: Shalimar Rajmash-1, Shalimar Rajmash-2 and 
+Pole Type: Shalimar Rajmash-3, Shalimar Rajmash-4. All other practices are the 
+same as those for moong. Rust: The rust pustules appear on all the green parts. On the leaves there are numerous 
+small, orange brown pustules each surrounded by a light-yellow halo. Infected leaves 
+wither and may fall. similar rust pustules as on leaves develop on stem. Diseases of Rajmash, moong, cowpea: Symptoms: The infected plants show 
+gradual wilting and drying. Yellowing and premature drying of leaves and stems are 
+noticed. The basal portion of stem and root region becomes black. When the bark of 
+infected root is peeled, black streaks are seen and vascular tissues show 
+discolouration. Leaf spot: Symptoms: Leaves show light brown small spots.",0,1,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"Bush type: Seed rate: 60-70 kg/ha & 
+Spacing: 30 × 10 cm. Pole type: Seed rate: 30-35 kg/ha & Spacing: 60 × 20 cm. Recommended Varieties: Bush Type: Shalimar Rajmash-1, Shalimar Rajmash-2 and 
+Pole Type: Shalimar Rajmash-3, Shalimar Rajmash-4. All other practices are the 
+same as those for moong. Rust: The rust pustules appear on all the green parts. On the leaves there are numerous 
+small, orange brown pustules each surrounded by a light-yellow halo. Infected leaves 
+wither and may fall. similar rust pustules as on leaves develop on stem. Diseases of Rajmash, moong, cowpea: Symptoms: The infected plants show 
+gradual wilting and drying. Yellowing and premature drying of leaves and stems are 
+noticed. The basal portion of stem and root region becomes black. When the bark of 
+infected root is peeled, black streaks are seen and vascular tissues show 
+discolouration. Leaf spot: Symptoms: Leaves show light brown small spots.",0,1,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"ICAR Kharif Agro-Advisory 2025
+60 kg N, 30 kg P₂O₅, and 30 kg K₂O per hectare for optimal crop nutrition. Millets can 
+be intercropped with soybean. Conduct three hoeings with a hand hoe during early 
+growth stages for effective weed suppression. Spray Mancozeb (0.2%) at early crop 
+stages if Blast, Brown Spot, or Rust symptoms appear. Rogue out diseased plants to 
+manage spread and for armyworms, cutworms, and leaf-scraping beetles, apply 
+Thiamethoxam @ 5 g/15 litres of water for effective protection. PULSE CROPS
+Blackgram
+Conduct deep summer ploughing to 
+expose and destroy the eggs, larvae, and 
+pupae of major pests like pod borer, 
+c a t e r p i l l a r s , a n d w e e v i l s . M i x 
+FYM/compost into the soil 10-15 days 
+before sowing. Ensure the field is free 
+from weeds for optimal crop growth. Use 
+high-yielding varieties like PU 31 and 
+LBG-20 (Teja).",0,2,label 0 despite potentially useful query and intent overlap,high
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"7. FOLIAR DISEASE MANAGEMENT MODULE FOR GROUNDNUT
+ 
+(Andhra Pradesh, Karnataka, Maharashtra, Odisha and Tamil Nadu)
+Name of the 
+: Management module for foliar diseases in
+technology 
+ groundnut
+Details of the 
+: ● Seed treatment with Tebuconazole 2DS @
+technology 
+ 
+1.5 g/kg followed by two foliar spray of
+ 
+ 
+ 
+Tebuconazole 25.9EC @ 1 mL/L at 45 and
+ 
+ 
+ 
+60 days after sowing
+ 
+ OR 
+ 
+ 
+ ● Seed treatment with Mancozeb 80WP @ 3
+ 
+ 
+ 
+g/kg followed by two foliar spray of
+ 
+ 
+ 
+Hexaconazole 5EC @ 1 mL/L at 45 and 60
+ 
+ 
+ 
+days after sowing
+Target pest/disease 
+: Foliar diseases viz. Late leaf spot and Rust
+When and how 
+: ● Seed treatment must be done prior to sowing 
+to apply 
+ ● Foliar sprays at 45 and 60 days after sowing
+ 
+ 
+Note : Spray volume of water required is 500 L/ha.",0,,possible wrong crop/passage mentions groundnut,high
+SOYBEAN-08,What symptoms indicate soybean rust and how is it managed?,soybean,flowering / reproductive,"4. FOLIAR DISEASE MANAGEMENT IN GROUNDNUT WITH
+ 
+FUNGICIDE SPRAY APPLICATION (Maharashtra and Tamil Nadu)
+Name of the 
+: Fungicide spray application for foliar disease
+technology 
+ management in groundnut 
+Details of the 
+: Two foliar spray applications of Tebuconazole
+technology 
+ 25.9EC @ 1 mL/L at 40 and 65 days after
+ 
+ 
+ sowing
+Target pest/disease 
+ : Foliar diseases viz. Late leaf spot and Rust 
+When and how 
+ : Foliar sprays at 40 and 65 days after sowing
+to apply
+ 
+ 
+Note : Spray volume of water required is 500 L/ha
+Technology 
+: Maharashtra and Tamil Nadu 
+recommended for 
+Technology 
+: MPKV (ORS-Jalgaon) and TNAU (CRS-
+validated at 
+ Aliyarnagar) centres of AICRP-G
+Technology 
+: Rabi-summer 2017 to Rabi-summer 2019
+validation period 
+Technology release 
+: 
+ 
+2020, Annual Group Meeting of AICRP-G
+year and place 
+ held via video conferencing at ICAR-DGR,
+ 
+ 
+ Junagadh
+20
+Orange color pustules of Rust 
+Late leaf spot",0,,possible wrong crop/passage mentions groundnut,high
+SOYBEAN-10,When should soybean be harvested to reduce seed loss?,soybean,maturity / harvesting,"Maharashtra
+PULSE CROPS
+The own seed of Soybean should be used for next Kharif season after testing its 
+germination to save money as well as it will help to face the situation of seed shortage 
+in the market. Seed germination should be tested before sowing and good quality 
+seed with more than 70 % germination should be used for sowing only. Improved 
+varieties like MAUS-162, MAUS-612, MAUS-725, Phule Durva, Phule Kimaya, PDKV 
+Yellow Gold, PDKV Amba should be used for sowing. Soybean seed should be treated 
+with Thiram @ 3 g/kg or Trichoderma @ 4 g/kg of seed and inoculated with 
+Rhizobium and PSB @ 100 ml/10 kg of seed before sowing. Sowing of soybean should 
+be avoided in the fields where soybean seed production was taken in the last summer 
+season. Follow IPM package for the control of pests and diseases in soybean as give 
+below: 
+a. Sowing should be completed before 15Ƙƌ July to avoid pest infestation. b. Seed treatment of Thiram @2-3 g per kg or Trichoderma @5 g per kg of seed.",2,1,label 2 but weak query-term and intent support,high
+SOYBEAN-10,When should soybean be harvested to reduce seed loss?,soybean,maturity / harvesting,"The seed rate is 
+45,000-50,000 three-budded setts per hectare, approximately 6-8 tonnes. Before 
+planting, setts are treated with 0.25% Bavistin or Carbendazim mixed with a 2.5% 
+urea solution for 10-15 minutes. Sowing of soybean is recommended between 20th June and 5th July, with a seed rate 
+of 65 kg/ha and a spacing of 45 cm. Preferred varieties include MAUS-162, MAUS-
+612, PKV Amba, and PKV Yellow Gold. Seeds should be treated with a fungicide-
+insecticide combination like Azoxystrobin (10 ml/kg) and inoculated with 
+Rhizobium and PSM (5 g/kg). For weed control, apply Pendimethalin 30% EC (3.25 
+L/ha) or Flumioxazin 50SC (250 ml/ha) as a pre-emergence herbicide, followed by 
+For pest control, early shoot borer is managed by removing affected shoots, releasing 
+Trichogramma (@ 50,000/ha/week), or applying Chlorpyrifos 20 EC (5 ml/L).",2,1,label 2 but weak query-term and intent support,high

@@ -13,6 +13,26 @@ export default function AdvisoryCard({ data }) {
   if (!data) return null
 
   const parsed = parseStructuredAdvisory(data.advisory)
+  const evidenceStatus = data.evidence_status || (
+    data.evidence_grounded === true
+      ? 'supported'
+      : data.sources?.length
+        ? 'partial'
+        : 'insufficient'
+  )
+  const advisoryState = data.advisory_state || (
+    evidenceStatus === 'supported'
+      ? 'evidence_supported'
+      : evidenceStatus === 'partial'
+        ? 'limited_evidence_precaution'
+        : 'no_safe_recommendation'
+  )
+  const stateLabels = {
+    evidence_supported: 'Evidence-supported advisory',
+    limited_evidence_precaution: 'Limited evidence · general precautions',
+    no_safe_recommendation: 'No safe recommendation · next steps',
+  }
+  const intentLabel = (intent) => intent.replaceAll('_', ' ')
 
   return (
     <div className="card advisory-card">
@@ -23,19 +43,39 @@ export default function AdvisoryCard({ data }) {
         </div>
 
         <div className="grounding-status-container">
-          {data.evidence_grounded === true ? (
+          {advisoryState === 'evidence_supported' ? (
             <div className="badge badge-grounded">
               <ShieldCheckIcon size={14} className="badge-icon" />
-              <span>Grounded in ICAR Evidence</span>
+              <span>{stateLabels[advisoryState]}</span>
             </div>
-          ) : data.evidence_grounded === false ? (
+          ) : advisoryState === 'limited_evidence_precaution' ? (
+            <div className="badge badge-partial">
+              <AlertTriangleIcon size={14} className="badge-icon" />
+              <span>{stateLabels[advisoryState]}</span>
+            </div>
+          ) : advisoryState === 'no_safe_recommendation' ? (
             <div className="badge badge-ungrounded">
               <AlertTriangleIcon size={14} className="badge-icon" />
-              <span>Insufficient Domain Evidence</span>
+              <span>{stateLabels[advisoryState]}</span>
             </div>
           ) : null}
         </div>
       </div>
+
+      {(data.supported_intents?.length > 0 || data.unsupported_intents?.length > 0) && (
+        <div className="intent-coverage">
+          {data.supported_intents?.length > 0 && (
+            <span>
+              Supported: {data.supported_intents.map(intentLabel).join(', ')}
+            </span>
+          )}
+          {data.unsupported_intents?.length > 0 && (
+            <span>
+              Evidence gap: {data.unsupported_intents.map(intentLabel).join(', ')}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Main Content Area */}
       <div className="advisory-content-area">
@@ -45,11 +85,11 @@ export default function AdvisoryCard({ data }) {
               <AlertTriangleIcon size={18} className="alert-icon text-amber" />
               <h4 className="alert-title">Strict Hallucination Prevention Triggered</h4>
             </div>
-            <p className="alert-message">{parsed.message}</p>
+            <MarkdownRenderer content={parsed.message} />
             <div className="alert-footnote">
               <InfoIcon size={14} className="footnote-icon" />
               <span>
-                Under AgriIntel RAG safety guidelines, the system refuses to fabricate unverified pesticide dosages or chemical formulations when authentic source documents lack coverage.
+                No crop-specific diagnosis or treatment is provided without validated evidence. Use the safe next steps below and consult a local KVK or ICAR extension officer.
               </span>
             </div>
           </div>
@@ -99,6 +139,15 @@ export default function AdvisoryCard({ data }) {
               <div className="advisory-disclaimer-box">
                 <InfoIcon size={14} className="disclaimer-icon text-muted" />
                 <span className="disclaimer-text">{parsed.disclaimer}</span>
+              </div>
+            )}
+            {parsed.fallbackNotice && (
+              <div className="ungrounded-alert-card">
+                <div className="alert-header">
+                  <AlertTriangleIcon size={18} className="alert-icon text-amber" />
+                  <h4 className="alert-title">Limited evidence and safe next steps</h4>
+                </div>
+                <MarkdownRenderer content={parsed.fallbackNotice} />
               </div>
             )}
           </div>

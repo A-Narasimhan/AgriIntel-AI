@@ -2,7 +2,7 @@
 Pydantic schemas defining data contracts for AgriIntel AI API.
 """
 
-from typing import List, Optional, Any, Dict
+from typing import List, Optional, Any, Dict, Literal
 from pydantic import BaseModel, Field
 
 
@@ -107,11 +107,44 @@ class AdvisoryResponse(BaseModel):
     crop: str
     location: Optional[str] = None
     intent: str
+    intents: List[str] = Field(
+        default_factory=list,
+        description="All detected advisory intents; intent remains the primary intent for compatibility.",
+    )
+    supported_intents: List[str] = Field(
+        default_factory=list,
+        description="Detected intents with locally applicable validated evidence.",
+    )
+    unsupported_intents: List[str] = Field(
+        default_factory=list,
+        description="Detected intents without locally applicable validated evidence.",
+    )
+    evidence_status: Literal["supported", "partial", "insufficient"] = Field(
+        default="insufficient",
+        description="Evidence coverage status: supported, partial, or insufficient.",
+    )
+    advisory_state: Literal[
+        "evidence_supported",
+        "limited_evidence_precaution",
+        "no_safe_recommendation",
+    ] = Field(
+        default="no_safe_recommendation",
+        description=(
+            "User-facing advisory state distinguishing supported evidence, "
+            "limited evidence with general precautions, and no safe recommendation."
+        ),
+    )
     crop_stage: Optional[str] = None
     weather: Optional[WeatherContext] = None
     advisory: str
     sources: List[SourceReference]
-    evidence_grounded: bool = Field(..., description="True if answer is backed by retrieved knowledge base.")
+    evidence_grounded: bool = Field(
+        ...,
+        description=(
+            "True only when every requested intent has locally applicable evidence; "
+            "False when the advisory has partial or no intent coverage."
+        ),
+    )
 
 
 # ---------------------------------------------------------

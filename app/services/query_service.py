@@ -18,11 +18,28 @@ CROP_KEYWORD_PATTERNS = {
     "soybean": [r"\bsoybeans?\b", r"\bsoya\b"],
 }
 
+UNSUPPORTED_CROP_KEYWORD_PATTERNS = {
+    "barley": [r"\bbarley\b"],
+    "chickpea": [r"\bchickpeas?\b", r"\bbengal\s+gram\b"],
+    "chilli": [r"\bchill(?:i|ies)\b", r"\bchilis?\b"],
+    "lentil": [r"\blentils?\b"],
+    "mustard": [r"\bmustard\b"],
+    "onion": [r"\bonions?\b"],
+    "potato": [r"\bpotato(?:es)?\b"],
+    "sorghum": [r"\bsorghum\b", r"\bjowar\b"],
+    "sugarcane": [r"\bsugarcane\b"],
+    "tomato": [r"\btomato(?:es)?\b"],
+    "wheat": [r"\bwheat\b"],
+}
+
 INTENT_KEYWORD_PATTERNS = {
     "pest": [
         r"\bpests?\b", r"\binsects?\b", r"\bbollworms?\b", r"\barmyworms?\b",
         r"\bborers?\b", r"\bwhitefl(y|ies)\b", r"\baphids?\b", r"\bcaterpillars?\b",
         r"\bthrips?\b", r"\bjassids?\b", r"\bplanthoppers?\b", r"\binfestation\b"
+        ,
+        r"\bsemiloopers?\b", r"\bdefoliators?\b", r"\btobacco\s+caterpillars?\b",
+        r"\bspodoptera\b", r"\bgram\s+pod\s+borers?\b"
     ],
     "disease": [
         r"\bdiseases?\b", r"\bfung(us|al)\b", r"\bblights?\b", r"\bblasts?\b",
@@ -69,6 +86,15 @@ class QueryUnderstandingService:
         """Return the crop explicitly named in the query, if any."""
         q_lower = query.lower()
         for crop, patterns in CROP_KEYWORD_PATTERNS.items():
+            if any(re.search(pattern, q_lower) for pattern in patterns):
+                return crop
+        return None
+
+    @staticmethod
+    def extract_unsupported_crop(query: str) -> Optional[str]:
+        """Return a recognized crop that is outside the configured crop scope."""
+        q_lower = query.lower()
+        for crop, patterns in UNSUPPORTED_CROP_KEYWORD_PATTERNS.items():
             if any(re.search(pattern, q_lower) for pattern in patterns):
                 return crop
         return None

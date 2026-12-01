@@ -1,0 +1,432 @@
+{
+    "description":  "Manually reviewable retrieval benchmark for five crops.",
+    "version":  "1.0",
+    "annotation_status":  "awaiting_human_annotation",
+    "queries":  [
+                    {
+                        "query_id":  "RICE-01",
+                        "query":  "What are the symptoms and management of blast disease in rice?",
+                        "crop":  "rice",
+                        "intent":  "disease",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "RICE-02",
+                        "query":  "How should alternate wetting and drying be implemented for paddy irrigation?",
+                        "crop":  "rice",
+                        "intent":  "irrigation",
+                        "growth_stage":  "tillering",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "RICE-03",
+                        "query":  "What nursery area and seed rate are recommended for transplanting rice?",
+                        "crop":  "rice",
+                        "intent":  "cultivation",
+                        "growth_stage":  "seedling / nursery",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "RICE-09",
+                        "query":  "What indicates maturity and harvest readiness in rice?",
+                        "crop":  "rice",
+                        "intent":  "harvesting",
+                        "growth_stage":  "maturity / harvesting",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "RICE-10",
+                        "query":  "How can lodging and water stress be reduced in rice?",
+                        "crop":  "rice",
+                        "intent":  "crop_growth",
+                        "growth_stage":  "grain filling",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "COTTON-01",
+                        "query":  "What is the economic threshold and management for pink bollworm in cotton?",
+                        "crop":  "cotton",
+                        "intent":  "pest",
+                        "growth_stage":  "boll development",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "COTTON-02",
+                        "query":  "How does cotton leaf curl virus spread and how is its vector controlled?",
+                        "crop":  "cotton",
+                        "intent":  "disease",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "COTTON-03",
+                        "query":  "What are critical irrigation stages for cotton under limited water?",
+                        "crop":  "cotton",
+                        "intent":  "irrigation",
+                        "growth_stage":  "flowering / reproductive",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "COTTON-05",
+                        "query":  "How can square shedding be reduced in cotton?",
+                        "crop":  "cotton",
+                        "intent":  "crop_growth",
+                        "growth_stage":  "squaring",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "COTTON-09",
+                        "query":  "When is cotton ready for picking and harvest?",
+                        "crop":  "cotton",
+                        "intent":  "harvesting",
+                        "growth_stage":  "maturity / harvesting",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "MAIZE-01",
+                        "query":  "How can fall armyworm damage be identified in maize whorls?",
+                        "crop":  "maize",
+                        "intent":  "pest",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "MAIZE-04",
+                        "query":  "What row spacing and seed rate are recommended for hybrid maize?",
+                        "crop":  "maize",
+                        "intent":  "cultivation",
+                        "growth_stage":  "seedling / nursery",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "MAIZE-05",
+                        "query":  "When should maize be irrigated around tasseling and silking?",
+                        "crop":  "maize",
+                        "intent":  "irrigation",
+                        "growth_stage":  "flowering / reproductive",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "MAIZE-09",
+                        "query":  "How can maize lodging be prevented before grain filling?",
+                        "crop":  "maize",
+                        "intent":  "crop_growth",
+                        "growth_stage":  "grain filling",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "MAIZE-10",
+                        "query":  "When should maize cobs be harvested and dried?",
+                        "crop":  "maize",
+                        "intent":  "harvesting",
+                        "growth_stage":  "maturity / harvesting",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "GROUNDNUT-01",
+                        "query":  "What causes Tikka leaf spot in groundnut and how is it controlled?",
+                        "crop":  "groundnut",
+                        "intent":  "disease",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "GROUNDNUT-02",
+                        "query":  "Why and when is gypsum applied to groundnut?",
+                        "crop":  "groundnut",
+                        "intent":  "nutrient_management",
+                        "growth_stage":  "pegging",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "GROUNDNUT-03",
+                        "query":  "At which stages is water stress most damaging to groundnut yield?",
+                        "crop":  "groundnut",
+                        "intent":  "irrigation",
+                        "growth_stage":  "pod formation",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "GROUNDNUT-05",
+                        "query":  "What seed rate and spacing are suitable for groundnut?",
+                        "crop":  "groundnut",
+                        "intent":  "cultivation",
+                        "growth_stage":  "seedling / nursery",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "GROUNDNUT-09",
+                        "query":  "What indicates groundnut maturity and harvest time?",
+                        "crop":  "groundnut",
+                        "intent":  "harvesting",
+                        "growth_stage":  "maturity / harvesting",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "SOYBEAN-01",
+                        "query":  "What transmits yellow mosaic virus in soybean and how is it controlled?",
+                        "crop":  "soybean",
+                        "intent":  "disease",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "SOYBEAN-03",
+                        "query":  "Why is broad bed furrow recommended for soybean?",
+                        "crop":  "soybean",
+                        "intent":  "cultivation",
+                        "growth_stage":  "seedling / nursery",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "SOYBEAN-06",
+                        "query":  "When is soybean most sensitive to waterlogging?",
+                        "crop":  "soybean",
+                        "intent":  "irrigation",
+                        "growth_stage":  "vegetative",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "SOYBEAN-08",
+                        "query":  "What symptoms indicate soybean rust and how is it managed?",
+                        "crop":  "soybean",
+                        "intent":  "disease",
+                        "growth_stage":  "flowering / reproductive",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    },
+                    {
+                        "query_id":  "SOYBEAN-10",
+                        "query":  "When should soybean be harvested to reduce seed loss?",
+                        "crop":  "soybean",
+                        "intent":  "harvesting",
+                        "growth_stage":  "maturity / harvesting",
+                        "relevant_chunk_ids":  [
+
+                                               ],
+                        "relevant_source_documents":  [
+
+                                                      ],
+                        "relevance_labels":  {
+
+                                             },
+                        "annotation_notes":  ""
+                    }
+                ]
+}

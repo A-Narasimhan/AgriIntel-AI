@@ -344,6 +344,22 @@ body {
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
+.badge-partial {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.intent-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
 /* Utility Colors */
 .text-emerald { color: var(--emerald-500); }
 .text-blue { color: var(--blue-400); }

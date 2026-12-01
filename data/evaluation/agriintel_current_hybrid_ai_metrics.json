@@ -1,0 +1,123 @@
+{
+  "title": "Provisional AI-evaluated current hybrid RRF relevance results",
+  "evaluation_date": "2026-12-01",
+  "status": "PROVISIONAL — AI-generated heuristic labels; not human-verified ground truth",
+  "method": {
+    "type": "Deterministic lexical/rule-based pair assessment using actual query and passage text",
+    "labels": {
+      "0": "not relevant",
+      "1": "partially relevant",
+      "2": "highly relevant"
+    },
+    "binary_relevance": "Labels 1 and 2 count as relevant for MRR@5 and Precision@5.",
+    "factors": [
+      "crop/source applicability and crop conflicts",
+      "query-term and named-topic overlap",
+      "intent-specific agricultural topic support",
+      "explicit query requirements such as threshold, symptoms, timing, spacing, or maturity",
+      "growth-stage and geography only when stated in the query/passage; benchmark items usually do not state a region"
+    ],
+    "limitations": [
+      "This is a transparent deterministic heuristic, not a human review or a validated LLM judge.",
+      "Lexical matching can miss paraphrases or over-credit keyword overlap; expert agronomic and regional applicability review is absent.",
+      "The candidate set is the current system's returned top-five results, not an independently judged corpus pool."
+    ]
+  },
+  "source_counts": {
+    "benchmark_queries": 50,
+    "pending_pairs_ai_labeled": 201,
+    "judged_pairs_written": 204,
+    "pending_label_distribution": {
+      "0": 31,
+      "1": 114,
+      "2": 56
+    },
+    "existing_human_labels_used_for_metrics": 3,
+    "existing_human_label_distribution": {
+      "0": 1,
+      "1": 0,
+      "2": 2
+    },
+    "queries_without_judged_returned_passages": 3
+  },
+  "overall": {
+    "query_count": 50,
+    "queries_with_at_least_one_relevant_result": 47,
+    "mrr_at_5": 0.8873,
+    "precision_at_5": 0.688,
+    "pool_relative_recall_at_5": 1.0,
+    "pool_relative_recall_queries_with_relevant_labels": 47,
+    "retrieved_relevant_pairs_in_judged_pool": 172,
+    "relevant_pairs_retrieved_at_5": 172
+  },
+  "per_crop": {
+    "rice": {
+      "query_count": 10,
+      "queries_with_at_least_one_relevant_result": 10,
+      "mrr_at_5": 1.0,
+      "precision_at_5": 0.84,
+      "pool_relative_recall_at_5": 1.0,
+      "pool_relative_recall_queries_with_relevant_labels": 10,
+      "retrieved_relevant_pairs_in_judged_pool": 42,
+      "relevant_pairs_retrieved_at_5": 42
+    },
+    "cotton": {
+      "query_count": 10,
+      "queries_with_at_least_one_relevant_result": 10,
+      "mrr_at_5": 1.0,
+      "precision_at_5": 0.56,
+      "pool_relative_recall_at_5": 1.0,
+      "pool_relative_recall_queries_with_relevant_labels": 10,
+      "retrieved_relevant_pairs_in_judged_pool": 28,
+      "relevant_pairs_retrieved_at_5": 28
+    },
+    "maize": {
+      "query_count": 10,
+      "queries_with_at_least_one_relevant_result": 9,
+      "mrr_at_5": 0.9,
+      "precision_at_5": 0.86,
+      "pool_relative_recall_at_5": 1.0,
+      "pool_relative_recall_queries_with_relevant_labels": 9,
+      "retrieved_relevant_pairs_in_judged_pool": 43,
+      "relevant_pairs_retrieved_at_5": 43
+    },
+    "groundnut": {
+      "query_count": 10,
+      "queries_with_at_least_one_relevant_result": 9,
+      "mrr_at_5": 0.8333,
+      "precision_at_5": 0.64,
+      "pool_relative_recall_at_5": 1.0,
+      "pool_relative_recall_queries_with_relevant_labels": 9,
+      "retrieved_relevant_pairs_in_judged_pool": 32,
+      "relevant_pairs_retrieved_at_5": 32
+    },
+    "soybean": {
+      "query_count": 10,
+      "queries_with_at_least_one_relevant_result": 9,
+      "mrr_at_5": 0.7033,
+      "precision_at_5": 0.54,
+      "pool_relative_recall_at_5": 1.0,
+      "pool_relative_recall_queries_with_relevant_labels": 9,
+      "retrieved_relevant_pairs_in_judged_pool": 27,
+      "relevant_pairs_retrieved_at_5": 27
+    }
+  },
+  "metric_interpretation": {
+    "mrr_at_5": "Macro-average over all 50 benchmark queries; empty/no-relevant results contribute zero.",
+    "precision_at_5": "Macro-average over all 50 queries with a fixed denominator of 5.",
+    "pool_relative_recall_at_5": "Conditional recall against relevant labels in the judged D top-five pool only; not corpus-wide Recall@5 and incomplete for queries without a labeled relevant item.",
+    "standard_recall_at_5": null,
+    "reason_standard_recall_unavailable": "The benchmark has no independent complete relevant-passage ground-truth pool; D-only retrieved candidates cannot establish corpus-wide relevant items."
+  },
+  "reproducibility": {
+    "script": "scripts/evaluation/score_hybrid_ai_annotations.py",
+    "source_csv": "data\\evaluation\\agriintel_current_hybrid_unjudged_annotation.csv",
+    "existing_annotation_pool": "data\\evaluation\\agriintel_annotation_sheet.csv",
+    "query_results_csv": "data\\evaluation\\agriintel_query_results.csv",
+    "ai_judgments_csv": "data\\evaluation\\agriintel_current_hybrid_ai_judgments.csv",
+    "ai_judgments_csv_sha256": "0eb515e5f438159986a3112ddbc33dc21355430d8ec12d9f1b93bd931a1ab617",
+    "runtime": "Python standard library; no network calls, model API, production database, or application writes",
+    "top_k": 5,
+    "query_count": 50
+  }
+}

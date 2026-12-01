@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -49,13 +50,67 @@ CONFIGURATIONS = {
         "hybrid": True,
         "rerank": True,
     },
+    "E_lexical_only": {
+        "mode": "lexical",
+        "crop": False,
+        "intent": False,
+        "stage": False,
+        "hybrid": False,
+        "rerank": False,
+    },
 }
 
 
 def _relevant_ids(item: Dict[str, Any]) -> Set[str]:
+    """Return binary relevance only for adjudicated human labels."""
+    if not _is_adjudicated(item):
+        return set()
     ids = set(item.get("relevant_chunk_ids") or [])
     labels = item.get("relevance_labels") or {}
-    return {chunk_id for chunk_id in ids if int(labels.get(chunk_id, 0)) > 0}
+    valid = set()
+    for chunk_id in ids:
+        label = labels.get(chunk_id)
+        if isinstance(label, int) and label in (0, 1, 2):
+            if label > 0:
+                valid.add(chunk_id)
+    return valid
+
+
+def _is_adjudicated(item: Dict[str, Any]) -> bool:
+    """Reject blank, heuristic and unresolved conflicting annotations."""
+    if item.get("adjudicated") is not True:
+        return False
+    if item.get("human_adjudicated") is not True:
+        return False
+    if item.get("label_conflict") is True or item.get("unresolved") is True:
+        return False
+    labels = item.get("relevance_labels") or {}
+    if not isinstance(labels, dict) or not labels:
+        return False
+    ids = item.get("relevant_chunk_ids")
+    if not isinstance(ids, list) or not ids:
+        return False
+    if any(label not in (0, 1, 2) for label in labels.values()):
+        return False
+    return all(chunk_id in labels for chunk_id in ids)
+
+
+def calculate_ndcg(retrieved_ids: List[str], relevance_labels: Dict[str, int], top_k: int = 5) -> Optional[float]:
+    """Calculate nDCG@K from an adjudicated graded relevance map."""
+    if not relevance_labels:
+        return None
+    if any(label not in (0, 1, 2) for label in relevance_labels.values()):
+        return None
+    dcg = sum(
+        (2 ** relevance_labels.get(chunk_id, 0) - 1) / math.log2(rank + 1)
+        for rank, chunk_id in enumerate(retrieved_ids[:top_k], start=1)
+    )
+    ideal_labels = sorted(relevance_labels.values(), reverse=True)[:top_k]
+    idcg = sum(
+        (2 ** label - 1) / math.log2(rank + 1)
+        for rank, label in enumerate(ideal_labels, start=1)
+    )
+    return dcg / idcg if idcg else 0.0
 
 
 def calculate_metrics(retrieved_ids: List[str], relevant_ids: Set[str], top_k: int = 5) -> Optional[Dict[str, float]]:
@@ -80,19 +135,34 @@ def _query_configuration(item: Dict[str, Any], name: str, rerank_enabled: bool) 
     config = CONFIGURATIONS[name]
     rerank_requested = config["rerank"] and rerank_enabled
     start = time.perf_counter()
-    chunks = retrieval_service.retrieve(
-        query=item["query"],
-        crop=item["crop"] if config["crop"] else None,
-        top_k=5,
-        intent=item["intent"] if config["intent"] else None,
-        growth_stage=item.get("growth_stage") if config["stage"] else None,
-        mode=config["mode"],
-        rerank=rerank_requested,
-        hybrid=config["hybrid"],
-    )
+    if config["mode"] == "lexical":
+        chunks = retrieval_service._lexical_search(
+            query=item["query"],
+            crop=None,
+            top_k=5,
+        )
+    else:
+        chunks = retrieval_service.retrieve(
+            query=item["query"],
+            crop=item["crop"] if config["crop"] else None,
+            top_k=5,
+            intent=item["intent"] if config["intent"] else None,
+            growth_stage=item.get("growth_stage") if config["stage"] else None,
+            mode=config["mode"],
+            rerank=rerank_requested,
+            hybrid=config["hybrid"],
+        )
     latency_ms = (time.perf_counter() - start) * 1000
     retrieved_ids = [chunk.chunk_id for chunk in chunks if chunk.chunk_id]
     metrics = calculate_metrics(retrieved_ids, _relevant_ids(item))
+    if metrics is not None:
+        ndcg = calculate_ndcg(
+            retrieved_ids,
+            item.get("relevance_labels") or {},
+            top_k=5,
+        )
+        if ndcg is not None:
+            metrics["ndcg_at_5"] = ndcg
     reranker_status = (
         retrieval_service.reranker_status
         if rerank_requested
@@ -177,7 +247,8 @@ def evaluate(benchmark_path: Path, rerank_enabled: bool) -> Dict[str, Any]:
             ),
             "metrics": {
                 metric: _mean(row["metrics"][metric] for row in rows)
-                for metric in ("precision_at_5", "recall_at_5", "mrr", "hit_rate_at_5")
+                for metric in ("precision_at_5", "recall_at_5", "mrr", "ndcg_at_5", "hit_rate_at_5")
+                if any(metric in row["metrics"] for row in rows)
             } if rows else None,
         }
     return summary

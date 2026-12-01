@@ -64,13 +64,19 @@ export function parseStructuredAdvisory(rawText) {
   let weatherAlert = null
   const recommendations = []
   let disclaimer = ''
+  const trailingNotes = []
 
   let inRecSection = false
   let currentRec = null
+  let afterDisclaimer = false
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim()
     if (!line) continue
+    if (afterDisclaimer) {
+      trailingNotes.push(line)
+      continue
+    }
 
     if (line.startsWith('### Agricultural Advisory')) {
       title = line.replace('###', '').trim()
@@ -100,6 +106,7 @@ export function parseStructuredAdvisory(rawText) {
     if (line.startsWith('Recommendations below are excerpts from retrieved documents')) {
       disclaimer = line
       inRecSection = false
+      afterDisclaimer = true
       if (currentRec) {
         recommendations.push(currentRec)
         currentRec = null
@@ -152,6 +159,7 @@ export function parseStructuredAdvisory(rawText) {
       weatherAlert,
       recommendations,
       disclaimer,
+      fallbackNotice: trailingNotes.join('\n'),
     }
   }
 
