@@ -7,7 +7,8 @@
     "ICAR-CICR": "ICAR - Central Institute for Cotton Research, Nagpur",
     "ICAR-IIMR": "ICAR - Indian Institute of Maize Research, Ludhiana",
     "ICAR-DGR": "ICAR - Directorate of Groundnut Research, Junagadh",
-    "ICAR-IISR": "ICAR - Indian Institute of Soybean Research, Indore"
+    "ICAR-IISR": "ICAR - Indian Institute of Soybean Research, Indore",
+    "PJTSAU": "Professor Jayashankar Telangana Agricultural University, Hyderabad"
   },
   "sources": [
     {
@@ -121,6 +122,51 @@
       "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
       "filename": "soybean_management_advisory.pdf",
       "authority_level": "national_research_council"
+    },
+    {
+      "source_id": "soybean-icar-iisr-extension-bulletin-18-2023",
+      "crop": "soybean",
+      "title": "Improved Technologies and Recommendations for Maximizing Soybean Productivity",
+      "institution": "ICAR-IISR",
+      "year": 2023,
+      "document_type": "extension_bulletin",
+      "topic": "yellow_mosaic_disease, whitefly_vector, disease_management, weed_identification, weed_management, water_management, drought_management",
+      "source_url": "http://icar-nsri.res.in/pdfdoc/ExtensionBulletin2023E_2.pdf",
+      "filename": "soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+      "authority_level": "national_research_institute",
+      "notes": "Extension Bulletin No. 18 (Revised Edition 2023), ICAR-Indian Institute of Soybean Research. Recommendations for pesticide use must be checked against current registrations and product labels."
+    },
+    {
+      "source_id": "groundnut-pjtau-state-agromet-2026-11-28",
+      "crop": "groundnut",
+      "title": "PJTSAU State Bulletin XXXVII/95/2026: Weather-Based Agro Advisories for Telangana State (28 November 2026)",
+      "institution": "Professor Jayashankar Telangana Agricultural University (PJTSAU)",
+      "year": 2026,
+      "document_type": "weather_based_agro_advisory",
+      "topic": "rabi_groundnut, tikka_leaf_spot, leaf_miner, pest_management, disease_management, weather_based_advisory",
+      "source_url": "https://pjtau.edu.in/wp-content/uploads/2026/11/State-Bulletin-Telugu-English.pdf",
+      "filename": "groundnut_pjtau_state_bulletin_2026_11_28.pdf",
+      "authority_level": "state_agricultural_university",
+      "include_pages": [9],
+      "section_start": "Rabi Groundnut",
+      "section_end": "Vegetables",
+      "notes": "Telangana-specific, date-bound advisory. Chemical recommendations require checking current local registrations and product labels."
+    },
+    {
+      "source_id": "soybean-pjtau-agromet-2026-08-26",
+      "crop": "soybean",
+      "title": "PJTSAU Weather-Based Agro Advisories for Telangana State, Bulletin XXXVII/68/2026 (26-30 August 2026)",
+      "institution": "Professor Jayashankar Telangana Agricultural University (PJTSAU)",
+      "year": 2026,
+      "document_type": "weather_based_agro_advisory",
+      "topic": "stem_girdler, stem_fly, spodoptera, pest_management, weather_based_advisory",
+      "source_url": "https://drive.google.com/file/d/1C-JDKQNZFvj0icT3ZzLnb0nBlOx8FMN_/view?usp=sharing",
+      "filename": "soybean_pjtau_agromet_bulletin_2026_08_26.pdf",
+      "authority_level": "state_agricultural_university",
+      "include_pages": [3],
+      "section_start": "Soybean",
+      "section_end": "Greengram and Blackgram",
+      "notes": "Five-day Telangana weather-based advisory. Pest guidance is time-bound; chemical recommendations require checking current local registrations and product labels."
     }
   ]
 }

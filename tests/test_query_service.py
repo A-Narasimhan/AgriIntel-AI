@@ -41,6 +41,8 @@ def test_intent_classification():
         ("How to control weeds in field?", "weed"),
         ("What is the seed rate and sowing spacing?", "cultivation"),
         ("When to harvest and what is expected yield?", "harvesting"),
+        ("When should cotton be harvested?", "harvesting"),
+        ("At what stage should soybean be picked?", "harvesting"),
     ]
     for q, expected_intent in test_cases:
         _, intent, _ = query_service.extract_context(q)
@@ -73,6 +75,34 @@ def test_multi_intent_disease_and_irrigation_is_preserved():
     )
 
     assert query_service.extract_intents(query) == ["disease", "irrigation"]
+
+
+def test_yellow_mosaic_aliases_are_kept_as_one_disease():
+    terms = query_service.extract_disease_terms(
+        "How to manage yellow mosaic virus in Glycine max?"
+    )
+
+    assert {"yellow mosaic", "ymv", "ymd", "mymiv", "mymv"}.issubset(terms)
+    assert "disease" in query_service.extract_intents(
+        "How to manage MYMIV and weeds in soybean?"
+    )
+    assert "weed" in query_service.extract_intents(
+        "How to manage MYMIV and weeds in soybean?"
+    )
+
+
+def test_priority_scenarios_resolve_all_requested_intents():
+    cases = [
+        ("rice", "How to identify rice blast and manage irrigation?", {"disease", "irrigation"}),
+        ("cotton", "How to manage cotton water stress during a dry spell?", {"irrigation"}),
+        ("groundnut", "How to manage Tikka disease and irrigation in groundnut?", {"disease", "irrigation"}),
+        ("maize", "How to manage fall armyworm and NPK nutrients in maize?", {"pest", "nutrient_management"}),
+        ("soybean", "How to manage yellow mosaic virus and weeds in soybean?", {"disease", "weed"}),
+    ]
+
+    for crop, query, expected_intents in cases:
+        assert query_service.extract_query_crop(query) == crop
+        assert expected_intents.issubset(set(query_service.extract_intents(query)))
 
 
 def test_growth_stage_extraction():

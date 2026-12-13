@@ -20,8 +20,45 @@ _OTHER_CROP_TERMS = (
     "arecanut", "coffee", "sugarcane", "okra", "tomato",
     "pigeonpea", "pigeon pea", "arhar", "redgram", "red gram",
     "chickpea", "green gram", "black gram", "cowpea", "mung bean",
-    "lentil",
+    "lentil", "jowar", "sorghum", "wheat", "barley", "moong",
+    "summer moong",
 )
+_CROP_SECTION_CATEGORIES = {
+    "oilseed crops": {"groundnut", "soybean"},
+    "pulse crops": {"groundnut", "soybean"},
+    "cereal crops": {"rice", "maize"},
+    "cereal-grain crops": {"rice", "maize"},
+    "fibre crops": {"cotton"},
+    "fiber crops": {"cotton"},
+    "fruit crops": set(),
+    "vegetable crops": set(),
+}
+_CROP_SPECIFIC_CONTEXT_PATTERNS = {
+    "rice": (
+        r"\bpaddy\b",
+        r"\bpanicle(?:\s+initiation)?\b",
+        r"\bpuddling\b",
+    ),
+    "cotton": (
+        r"\bboll(?:\s+(?:formation|development|filling))?\b",
+        r"\bsquaring\b",
+        r"\bkapas\b",
+    ),
+    "maize": (
+        r"\bwhorl(?:\s+formation)?\b",
+        r"\btassel(?:ing|ling)?\b",
+        r"\bsilking\b",
+        r"\bcob\b",
+    ),
+    "groundnut": (
+        r"\bpeg\s+penetration\b",
+        r"\bpegging\b",
+    ),
+    "soybean": (
+        r"\byellow\s+mosaic(?:\s+(?:virus|disease))?\b",
+        r"\b(?:ymv|ymd|mymiv|mymv)\b",
+    ),
+}
 
 
 def normalize_crop_name(crop: Optional[str]) -> Optional[str]:
@@ -61,6 +98,53 @@ def has_other_crop_mention(text: str, crop: str) -> bool:
     return any(
         re.search(rf"\b{re.escape(term)}\b", normalized_text)
         for term in terms
+    )
+
+
+def crop_heading_from_text(text: str) -> Optional[str]:
+    """Return a crop or crop-category heading that sets the passage context."""
+    lines = text.splitlines()
+    for line in lines:
+        normalized_line = line.strip().lower().strip(":")
+        for heading in _CROP_SECTION_CATEGORIES:
+            if re.search(
+                rf"(?:^{re.escape(heading)}\b|\b{re.escape(heading)}$)",
+                normalized_line,
+            ):
+                return heading
+    heading_to_crop = {
+        term: crop_name
+        for crop_name, aliases in _CROP_MENTION_TERMS.items()
+        for term in aliases
+    }
+    heading_to_crop.update({term: term for term in _OTHER_CROP_TERMS})
+    for line in (line.strip().lower().strip(":") for line in lines):
+        for term, crop_name in heading_to_crop.items():
+            if re.match(rf"^{re.escape(term)}\b", line):
+                return normalize_crop_name(crop_name)
+    return None
+
+
+def crop_heading_matches(heading: str, crop: str) -> bool:
+    """Return whether a crop or crop-category heading includes the target crop."""
+    normalized_crop = normalize_crop_name(crop)
+    if heading in _CROP_SECTION_CATEGORIES:
+        return normalized_crop in _CROP_SECTION_CATEGORIES[heading]
+    return normalize_crop_name(heading) == normalized_crop
+
+
+def has_conflicting_crop_context(text: str, crop: str) -> bool:
+    """Detect crop-specific stages or structures that contradict the target crop."""
+    normalized_crop = normalize_crop_name(crop)
+    if not normalized_crop or not text:
+        return False
+    return any(
+        other_crop != normalized_crop
+        and any(
+            re.search(pattern, text, re.IGNORECASE)
+            for pattern in patterns
+        )
+        for other_crop, patterns in _CROP_SPECIFIC_CONTEXT_PATTERNS.items()
     )
 
 

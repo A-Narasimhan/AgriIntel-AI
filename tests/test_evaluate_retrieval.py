@@ -43,7 +43,13 @@ def test_all_configurations_use_same_top_k_and_distinct_controls(monkeypatch):
     fake = _FakeRetrieval()
     monkeypatch.setattr(evaluate_retrieval, "retrieval_service", fake)
 
-    for name in evaluate_retrieval.CONFIGURATIONS:
+    baseline_names = [
+        "A_baseline",
+        "B_crop_aware",
+        "C_crop_intent_stage",
+        "D_full_proposed",
+    ]
+    for name in baseline_names:
         evaluate_retrieval._query_configuration(_item(), name, rerank_enabled=True)
 
     assert len(fake.calls) == 4
@@ -69,7 +75,7 @@ def test_all_configurations_use_same_top_k_and_distinct_controls(monkeypatch):
         evaluate_retrieval._query_configuration(
             _item(), name, rerank_enabled=True
         )
-        for name in evaluate_retrieval.CONFIGURATIONS
+        for name in baseline_names
     ]
     assert [result["retrieval_controls"] for result in results] == [
         {
@@ -114,6 +120,16 @@ def test_metrics_treat_labels_one_and_two_as_relevant():
     assert metrics["recall_at_5"] == 1.0
     assert metrics["mrr"] == 0.5
     assert metrics["hit_rate_at_5"] == 1.0
+
+
+def test_ndcg_treats_adjudicated_graded_labels():
+    ndcg = evaluate_retrieval.calculate_ndcg(
+        ["a", "b", "c", "d", "e"],
+        {"a": 2, "b": 1, "c": 0, "d": 1, "e": 0},
+        top_k=5,
+    )
+    assert ndcg is not None
+    assert 0.0 <= ndcg <= 1.0
 
 
 def test_reranker_fallback_is_explicit(monkeypatch):

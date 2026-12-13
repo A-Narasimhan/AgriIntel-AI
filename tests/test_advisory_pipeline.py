@@ -9,6 +9,10 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.core.schemas import RetrievedChunk, WeatherContext
+from app.services.evidence_validation import (
+    has_irrigation_action,
+    is_non_advisory_structure,
+)
 from app.services.dataset_service import dataset_service
 from app.services.llm_service import LLMService
 
@@ -22,12 +26,28 @@ def isolate_interaction_database(tmp_path, monkeypatch):
 
 
 def test_get_crops_returns_five_crops():
-    response = client.get("/crops")
+    counts = {
+        "rice": 1056,
+        "cotton": 560,
+        "maize": 889,
+        "groundnut": 1024,
+        "soybean": 774,
+    }
+    with patch("app.api.advisory.vector_store.count", return_value=4303), patch(
+        "app.api.advisory.vector_store.counts_by_crop",
+        return_value=counts,
+    ):
+        response = client.get("/crops")
+
     assert response.status_code == 200
     data = response.json()
     assert "supported_crops" in data
     assert len(data["supported_crops"]) == 5
     assert set(data["supported_crops"]) == {"rice", "cotton", "maize", "groundnut", "soybean"}
+    assert data["knowledge_base_counts"] == {
+        "total_vectors": 4303,
+        "vectors_by_crop": counts,
+    }
 
 
 def test_advisory_pipeline_with_explicit_crop():
@@ -46,6 +66,11 @@ def test_advisory_pipeline_with_explicit_crop():
     assert "interaction_id" in data
     assert "advisory" in data
     assert "weather" in data
+    assert data["advisory_state"] in {
+        "evidence_supported",
+        "limited_evidence_precaution",
+        "no_safe_recommendation",
+    }
     assert isinstance(data["sources"], list)
     assert dataset_service.count_interactions() == 1
 
@@ -85,6 +110,204 @@ def test_advisory_pipeline_rejects_selected_crop_conflict():
     assert "conflicts" in response.json()["detail"]
     weather.assert_not_awaited()
     retrieve.assert_not_called()
+
+
+def test_unsupported_crop_is_rejected_without_retrieval_or_weather():
+    with patch("app.api.advisory.weather_service.get_weather", AsyncMock()) as weather, \
+         patch("app.api.advisory.retrieval_service.retrieve") as retrieve:
+        response = client.post(
+            "/advisory",
+            json={"query": "How do I manage tomato blight?", "crop": "tomato"},
+        )
+
+    assert response.status_code == 400
+    assert "outside AgriIntel's supported crop scope" in response.json()["detail"]
+    weather.assert_not_awaited()
+    retrieve.assert_not_called()
+
+
+@pytest.mark.parametrize("crop", ["rice", "cotton", "maize", "groundnut", "soybean"])
+def test_no_safe_recommendation_returns_cautious_follow_up_for_each_crop(
+    crop, mock_weather
+):
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": f"What pesticide treatment should I use for disease in {crop}?",
+                "crop": crop,
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["advisory_state"] == "no_safe_recommendation"
+    assert "No safe recommendation available" in data["advisory"]
+    assert "Do not apply pesticides or fungicides" in data["advisory"]
+    assert "affected plant part, duration, growth stage, and location" in data["advisory"]
+    assert "KVK" in data["advisory"]
+    assert not any(term in data["advisory"] for term in ("ml/ha", "g/kg", "SC @"))
+    assert data["sources"] == []
+
+
+def test_partial_evidence_is_labelled_and_keeps_general_precautions(mock_weather):
+    evidence = RetrievedChunk(
+        text=(
+            "For rice, apply nitrogen fertilizer at the tillering stage. "
+            "This is general nutrient management guidance for rice."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice advisory",
+        crop="rice",
+        page=12,
+        chunk_id="rice-nutrient-evidence",
+    )
+    query = "What fertilizer guidance is available for rice, and how is blast treated?"
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[evidence]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": query, "crop": "rice"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["advisory_state"] == "limited_evidence_precaution"
+    assert "nutrient_management" in data["supported_intents"]
+    assert "disease" in data["unsupported_intents"]
+    assert "Limited evidence — general precautions only" in data["advisory"]
+    assert "No diagnosis or crop-specific treatment" in data["advisory"]
+    assert "KVK" in data["advisory"]
+
+
+@pytest.mark.parametrize(
+    ("crop_name", "query"),
+    [
+        ("tomato", "How do I control tomato blight?"),
+        ("tomato", "How do I control tomatoes blight?"),
+        ("potato", "How do I manage potato disease?"),
+        ("potato", "How do I manage potatoes disease?"),
+    ],
+)
+def test_query_naming_unsupported_crop_is_rejected(crop_name, query):
+    response = client.post(
+        "/advisory",
+        json={"query": query},
+    )
+
+    assert response.status_code == 400
+    assert f"{crop_name.capitalize()} is outside AgriIntel's supported crop scope" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "What causes Tikka leaf spot in groundnut and how is it controlled?",
+        "What caused Tikka leaf spot in groundnut and how is it controlled?",
+    ],
+)
+def test_groundnut_treatment_evidence_does_not_infer_missing_disease_cause(
+    mock_weather, query
+):
+    evidence = RetrievedChunk(
+        text=(
+            "Integrated disease management: Seed treatment with Thiram at the "
+            "rate of 4.5g per kg of seed will control fungal diseases like Leaf "
+            "Blight, Leaf Spot."
+        ),
+        source="groundnut_protection_technologies_iigr.pdf",
+        title="Crop protection technologies generated through AICRP on Groundnut",
+        crop="groundnut",
+        page=25,
+        chunk_id="groundnut-tikka-treatment",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[evidence]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": query, "crop": "groundnut"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["advisory_state"] == "limited_evidence_precaution"
+    assert data["evidence_status"] == "partial"
+    assert data["supported_intents"] == ["disease"]
+    assert "disease_cause" in data["unsupported_intents"]
+    assert data["evidence_grounded"] is False
+    assert "does not establish disease cause" in data["advisory"]
+    assert "Do not apply pesticides or fungicides" in data["advisory"]
+    assert "KVK" in data["advisory"]
+    assert data["sources"][0]["page"] == 25
+
+
+def test_gram_pod_borer_is_not_mistaken_for_unsupported_chickpea():
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=WeatherContext(
+            location="Not specified",
+            is_available=False,
+            note="No location provided.",
+        )),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "How should gram pod borer be managed in soybean?",
+                "crop": "soybean",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["crop"] == "soybean"
+
+
+@pytest.mark.parametrize("crop", ["rice", "cotton", "maize", "groundnut", "soybean"])
+def test_supported_evidence_state_is_cited_for_each_crop(crop, mock_weather):
+    evidence = RetrievedChunk(
+        text=(
+            f"Recommended sowing method for {crop}: sow in rows at 30 cm spacing."
+        ),
+        source=f"{crop}_guide.pdf",
+        title=f"{crop.title()} guide",
+        crop=crop,
+        page=2,
+        chunk_id=f"{crop}-sowing-evidence",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[evidence]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": f"What is the recommended sowing method for {crop}?",
+                "crop": crop,
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["advisory_state"] == "evidence_supported"
+    assert data["evidence_grounded"] is True
+    assert data["sources"][0]["page"] == 2
 
 
 def test_interactions_endpoint():
@@ -169,6 +392,371 @@ def test_complete_pesticide_evidence_can_retain_supported_dose():
 
     assert "150 ml/ha" in advisory
     assert "Page 1" in advisory
+
+
+def test_rice_blast_keeps_complete_treatment_from_multi_treatment_sentence():
+    query = "How should rice blast be controlled?"
+    chunk = RetrievedChunk(
+        text=(
+            "To control blast disease in paddy, treat the seeds with "
+            "Tricyclazole @ 2 g/kg and spray Propiconazole 25 EC @ 500 ml/ha."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=44,
+        chunk_id="rice_blast_page_44",
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="rice",
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is True
+    assert "Propiconazole 25 EC @ 500 ml/ha" in advisory
+    assert "Tricyclazole" not in advisory
+    assert len(sources) == 1
+    assert "Propiconazole 25 EC @ 500 ml/ha" in sources[0].excerpt
+    assert "Tricyclazole" not in sources[0].excerpt
+
+
+def test_provider_sanitizer_preserves_safe_claim_and_withholds_incomplete_claim():
+    query = "How should rice blast be controlled?"
+    chunk = RetrievedChunk(
+        text=(
+            "To control blast disease in paddy, treat the seeds with "
+            "Tricyclazole @ 2 g/kg and spray Propiconazole 25 EC @ 500 ml/ha."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=44,
+    )
+
+    sanitized = LLMService._sanitize_chemical_doses(
+        "Treat rice blast with Tricyclazole @ 2 g/kg and spray "
+        "Propiconazole 25 EC @ 500 ml/ha.",
+        query,
+        "rice",
+        [chunk],
+    )
+
+    assert "2 g/kg" not in sanitized
+    assert "Propiconazole 25 EC @ 500 ml/ha" in sanitized
+    assert "insufficient" in sanitized.lower()
+
+
+def test_complete_chemical_alternative_survives_incomplete_alternative():
+    query = "How should soybean rust disease be managed?"
+    chunk = RetrievedChunk(
+        text=(
+            "For the management of Rust and Leaf spot diseases spray the crop "
+            "with Mancozeb 75 WP @ 30 g or Tebuconazole 25 EC @ 10 ml in "
+            "10 litre water."
+        ),
+        source="soybean_management_advisory.pdf",
+        title="Soybean Management Advisory",
+        crop="soybean",
+        page=16,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="soybean",
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is True
+    assert "Tebuconazole 25 EC @ 10 ml in 10 litre water" in advisory
+    assert "Mancozeb" not in advisory
+    assert "30 g" not in advisory
+    assert len(sources) == 1
+    assert "Tebuconazole 25 EC @ 10 ml in 10 litre water" in sources[0].excerpt
+    assert "Mancozeb" not in sources[0].excerpt
+
+
+def test_mixed_crop_treatments_do_not_inherit_the_wrong_crop_context():
+    query = "How should rice blast be controlled?"
+    chunk = RetrievedChunk(
+        text=(
+            "For rice blast, spray Tricyclazole 25 EC @ 500 ml/ha and spray "
+            "maize rust crops with Propiconazole 25 EC @ 500 ml/ha."
+        ),
+        source="mixed_crop_guide.pdf",
+        title="Mixed Crop Guide",
+        crop="rice",
+        page=10,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="rice",
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is True
+    assert "Tricyclazole 25 EC @ 500 ml/ha" in advisory
+    assert "maize rust" not in advisory.lower()
+    assert len(sources) == 1
+    assert "maize rust" not in sources[0].excerpt.lower()
+
+
+def test_pest_name_does_not_override_conflicting_crop_metadata():
+    chunk = RetrievedChunk(
+        text=(
+            "Bollworm control can be managed using pheromone traps and "
+            "Spinosad when pests reach threshold levels."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=12,
+    )
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="How should pink bollworm be managed in cotton?",
+            crop="cotton",
+            location="Warangal",
+            weather=None,
+            chunks=[chunk],
+            intent="pest",
+            intents=["pest"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "spinosad" not in advisory.lower()
+    assert "insufficient evidence for the pest intent" in advisory.lower()
+
+
+def test_disease_advisory_does_not_reuse_neighboring_pest_recommendations():
+    query = "How should rice blast be controlled?"
+    chunk = RetrievedChunk(
+        text=(
+            "For effective pest control, monitor the nursery for stem borers and "
+            "use Quinolphos (150 ml/guntha) or Carbofuran (165 g/guntha) as needed. "
+            "Crab control can be managed using toxic bait prepared with Acephate "
+            "or Carbaryl mixed with cooked rice. Monitor for diseases like blast, "
+            "brown spot, and root rot, and apply fungicides as per local recommendations."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=49,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="rice",
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is True
+    assert "Quinolphos" not in advisory
+    assert "150 ml/guntha" not in advisory
+    assert "Carbofuran" not in advisory
+    assert any("Monitor for diseases like blast" in source.excerpt for source in sources)
+
+
+def test_stage_specific_disease_advice_is_withheld_at_an_incompatible_stage():
+    chunk = RetrievedChunk(
+        text=(
+            "For rice blast, spray appropriate fungicides in the early stages "
+            "if symptoms appear."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=86,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="How should rice blast be controlled?",
+            crop="rice",
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            crop_stage="flowering",
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "insufficient evidence" in advisory.lower()
+
+
+def test_regional_scope_typo_is_not_validated_for_guntur():
+    chunk = RetrievedChunk(
+        text=(
+            "For Northern Telanagana, recommended groundnut sowing spacing is "
+            "30 cm between rows to maintain suitable plant population in the "
+            "local production zone."
+        ),
+        source="groundnut_technologies.pdf",
+        title="Groundnut Technologies",
+        crop="groundnut",
+        page=38,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="What sowing spacing is recommended for groundnut?",
+            crop="groundnut",
+            location="Guntur",
+            weather=None,
+            chunks=[chunk],
+            intent="cultivation",
+            intents=["cultivation"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "specific to Telangana" in advisory
+    assert "not been validated for Guntur" in advisory
+
+
+def test_maharashtra_evidence_is_not_locally_validated_for_indore():
+    chunk = RetrievedChunk(
+        text=(
+            "For soybean rust disease management, spray Tebuconazole 25 EC "
+            "@ 10 ml in 10 litre water."
+        ),
+        source="soybean_advisory.pdf",
+        title="Soybean Advisory",
+        crop="soybean",
+        page=16,
+        regional_scope="Maharashtra",
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="How should soybean rust disease be managed?",
+            crop="soybean",
+            location="Indore",
+            weather=None,
+            chunks=[chunk],
+            intent="disease",
+            intents=["disease"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "specific to Maharashtra" in advisory
+    assert "not been validated for Indore" in advisory
+
+
+@pytest.mark.parametrize(
+    "crop,intent,query,evidence",
+    [
+        ("rice", "disease", "How to control blast disease in rice?",
+         "Rice blast disease management includes removing infected debris and growing resistant varieties."),
+        ("cotton", "disease", "How to manage wilt disease in cotton?",
+         "Cotton wilt management includes removing infected plants to reduce disease spread."),
+        ("maize", "disease", "How to control rust disease in maize?",
+         "Maize rust disease management includes removing infected residue and using resistant varieties."),
+        ("groundnut", "disease", "How to manage Tikka disease in groundnut?",
+         "Groundnut Tikka leaf spot management includes removing infected leaves to reduce disease spread."),
+        ("soybean", "disease", "How to control rust disease in soybean?",
+         "Soybean rust disease management includes removing infected residue and using resistant varieties."),
+        ("rice", "pest", "How to manage stem borer pest in rice?",
+         "For rice stem borer management, monitor the crop and remove affected tillers to reduce damage."),
+        ("cotton", "pest", "How to manage pink bollworm pest in cotton?",
+         "For cotton pink bollworm management, monitor the crop and remove infested bolls to reduce damage."),
+        ("maize", "pest", "How to manage armyworm pest in maize?",
+         "For maize armyworm management, monitor the crop and remove affected plants to reduce damage."),
+        ("groundnut", "pest", "How to manage aphid pest in groundnut?",
+         "For groundnut aphid management, monitor the crop and remove infested plants to reduce damage."),
+        ("soybean", "pest", "How to manage whitefly pest in soybean?",
+         "For soybean whitefly management, monitor the crop and remove infested plants to reduce damage."),
+        ("rice", "nutrient_management", "What fertilizer nutrient management is recommended for rice?",
+         "For rice, apply nitrogen fertilizer as a basal dose to support healthy crop growth."),
+        ("cotton", "nutrient_management", "What fertilizer nutrient management is recommended for cotton?",
+         "For cotton, apply nitrogen fertilizer as a basal dose to support healthy crop growth."),
+        ("maize", "nutrient_management", "What fertilizer nutrient management is recommended for maize?",
+         "For maize, apply nitrogen fertilizer as a basal dose to support healthy crop growth."),
+        ("groundnut", "nutrient_management", "What fertilizer nutrient management is recommended for groundnut?",
+         "For groundnut, apply nitrogen fertilizer as a basal dose to support healthy crop growth."),
+        ("soybean", "nutrient_management", "What fertilizer nutrient management is recommended for soybean?",
+         "For soybean, apply nitrogen fertilizer as a basal dose to support healthy crop growth."),
+        ("rice", "irrigation", "What irrigation schedule is recommended for rice at flowering?",
+         "For rice, schedule irrigation during flowering to maintain suitable soil moisture and avoid crop stress."),
+        ("cotton", "irrigation", "What irrigation schedule is recommended for cotton at flowering?",
+         "For cotton, schedule irrigation during flowering to maintain suitable soil moisture and avoid crop stress."),
+        ("maize", "irrigation", "What irrigation schedule is recommended for maize at flowering?",
+         "For maize, schedule irrigation during flowering to maintain suitable soil moisture and avoid crop stress."),
+        ("groundnut", "irrigation", "What irrigation schedule is recommended for groundnut at pegging?",
+         "For groundnut, schedule irrigation during pegging to maintain suitable soil moisture and avoid crop stress."),
+        ("soybean", "irrigation", "What irrigation schedule is recommended for soybean at flowering?",
+         "For soybean, schedule irrigation during flowering to maintain suitable soil moisture and avoid crop stress."),
+        ("rice", "cultivation", "What sowing spacing practices are recommended for rice?",
+         "For rice, sow seed at the recommended row spacing to establish an optimum plant population."),
+        ("cotton", "cultivation", "What sowing spacing practices are recommended for cotton?",
+         "For cotton, sow seed at the recommended row spacing to establish an optimum plant population."),
+        ("maize", "cultivation", "What sowing spacing practices are recommended for maize?",
+         "For maize, sow seed at the recommended row spacing to establish an optimum plant population."),
+        ("groundnut", "cultivation", "What sowing spacing practices are recommended for groundnut?",
+         "For groundnut, sow seed at the recommended row spacing to establish an optimum plant population."),
+        ("soybean", "cultivation", "What sowing spacing practices are recommended for soybean?",
+         "For soybean, sow seed at the recommended row spacing to establish an optimum plant population."),
+    ],
+)
+def test_representative_crop_category_matrix(crop, intent, query, evidence):
+    chunk = RetrievedChunk(
+        text=evidence,
+        source=f"{crop}_regression.pdf",
+        title=f"{crop.capitalize()} regression evidence",
+        crop=crop,
+        page=9,
+    )
+    stage = "pegging" if crop == "groundnut" and intent == "irrigation" else None
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop=crop,
+            location=None,
+            weather=None,
+            chunks=[chunk],
+            crop_stage=stage,
+            intent=intent,
+            intents=[intent],
+        )
+    )
+
+    assert grounded is True, f"{crop} {intent}: {advisory}"
+    assert sources and evidence in sources[0].excerpt
+    assert evidence.split(" ", 3)[-1].rstrip(".") in advisory
 
 
 def test_advisory_pipeline_soybean_cultivation_with_relevant_evidence(mock_weather):
@@ -630,6 +1218,144 @@ def test_advisory_pipeline_negative_yield_loss_rejected_for_harvesting_query(moc
     assert "Reliable supporting information was not found" in data["advisory"]
 
 
+def test_harvest_fallback_does_not_add_pesticide_precautions():
+    follow_up = LLMService._safe_follow_up(
+        "Which time is good for harvesting cotton?", "cotton", limited=False
+    )
+
+    assert "harvest-time or maturity indicator" in follow_up
+    assert "pesticide" not in follow_up.lower()
+    assert "fungicide" not in follow_up.lower()
+    assert "symptoms" not in follow_up.lower()
+
+
+def test_harvesting_evidence_requires_a_harvest_action_and_timing_indicator():
+    harvest_guidance = RetrievedChunk(
+        text=(
+            "Harvest rice when 85% of the grains have turned straw-coloured."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=84,
+    )
+    unrelated_maturity = RetrievedChunk(
+        text=(
+            "When the rice crop is approaching maturity, farmers can opt for "
+            "relay cropping."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=20,
+    )
+    traceability_only = RetrievedChunk(
+        text=(
+            "Maintain records for the time of harvesting and threshing, "
+            "drying for moisture reduction, and packaging."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=100,
+    )
+
+    assert LLMService._has_relevant_evidence(
+        "When should rice be harvested?",
+        [harvest_guidance],
+        intent="harvesting",
+        crop="rice",
+    )
+    assert LLMService._validated_evidence_sentences(
+        "When should rice be harvested?",
+        harvest_guidance,
+        "harvesting",
+        "rice",
+        "Maturity / harvesting",
+    )
+    assert not LLMService._has_relevant_evidence(
+        "When should rice be harvested?",
+        [unrelated_maturity],
+        intent="harvesting",
+        crop="rice",
+    )
+    assert not LLMService._has_relevant_evidence(
+        "When should rice be harvested?",
+        [traceability_only],
+        intent="harvesting",
+        crop="rice",
+    )
+
+
+def test_disease_validation_does_not_inherit_adjacent_pest_recommendations():
+    mixed_passage = RetrievedChunk(
+        text=(
+            "Spray Mancozeb (0.2%) at early crop stages if Blast, Brown Spot, "
+            "or Rust symptoms appear. Rogue out diseased plants to manage spread "
+            "and for armyworms, cutworms, and leaf-scraping beetles, apply "
+            "Thiamethoxam @ 5 g/15 litres of water for effective protection."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=51,
+    )
+
+    validated = LLMService._validated_evidence_sentences(
+        "How to manage blast disease in rice?",
+        mixed_passage,
+        "disease",
+        "rice",
+        None,
+    )
+
+    assert not any(
+        term in sentence.lower()
+        for sentence in validated
+        for term in ("armyworm", "cutworm", "thiamethoxam")
+    )
+
+
+def test_foliar_spray_volume_is_not_irrigation_evidence():
+    disease_passage = (
+        "Seed treatment must be done prior to sowing. Foliar sprays at 40 and "
+        "65 days after sowing. Spray volume of water required is 500 L/ha."
+    )
+    irrigation_passage = (
+        "Groundnut water management: lifesaving irrigation during flowering "
+        "should be given if rainfall is deficient."
+    )
+
+    assert not has_irrigation_action(disease_passage)
+    assert has_irrigation_action(irrigation_passage)
+
+
+def test_irrigation_validation_does_not_inherit_adjacent_foliar_spray():
+    chunk = RetrievedChunk(
+        text=(
+            "Groundnut Water Management: Lifesaving irrigation during flowering "
+            "and seed formation should be given if rainfall is deficient. "
+            "Spraying with 0.1% thiourea at 25 and 45 DAS can boost yield under "
+            "moisture stress."
+        ),
+        source="groundnut_guide.pdf",
+        title="Groundnut Guide",
+        crop="groundnut",
+        page=30,
+    )
+
+    validated = LLMService._validated_evidence_sentences(
+        "How to manage Tikka disease and irrigation in groundnut?",
+        chunk,
+        "irrigation",
+        "groundnut",
+        None,
+    )
+
+    assert any("Lifesaving irrigation" in sentence for sentence in validated)
+    assert not any("thiourea" in sentence.lower() for sentence in validated)
+
+
 def test_advisory_pipeline_weather_intent_with_relevant_evidence(mock_weather):
     weather_chunk = RetrievedChunk(
         text="In case of heavy rainfall forecast, postpone chemical spray and ensure proper field drainage to avoid waterlogging.",
@@ -716,7 +1442,7 @@ def test_unknown_disease_does_not_use_unrelated_crop_evidence():
     ) is False
 
 
-def test_advisory_stays_ungrounded_when_one_requested_intent_is_missing():
+def test_advisory_reports_missing_intent_without_suppressing_valid_evidence():
     irrigation_only = RetrievedChunk(
         text=(
             "Groundnut supplemental irrigation is recommended at flowering "
@@ -745,5 +1471,359 @@ def test_advisory_stays_ungrounded_when_one_requested_intent_is_missing():
     )
 
     assert grounded is False
+    assert len(sources) == 1
+    assert sources[0].page == 2
+    assert "supplemental irrigation" in advisory.lower()
+    assert "insufficient evidence for the disease intent" in advisory.lower()
+
+
+def test_unsupported_irrigation_topic_list_produces_no_recommendation():
+    topic_list = RetrievedChunk(
+        text=(
+            "Fertilizer doses and optimum plant population for groundnut under "
+            "drip irrigation 8. Irrigation management and hydrogel in kharif "
+            "groundnut 9. Integrated phosphorus management."
+        ),
+        source="groundnut_guide.pdf",
+        title="Groundnut Guide",
+        crop="groundnut",
+        page=7,
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="What are the recommended irrigation practices for groundnut?",
+            crop="groundnut",
+            location="Guntur",
+            weather=None,
+            chunks=[topic_list],
+            intent="irrigation",
+            intents=["irrigation"],
+        )
+    )
+
+    assert grounded is False
     assert sources == []
-    assert "Reliable supporting information was not found" in advisory
+    assert "insufficient evidence for the irrigation intent" in advisory.lower()
+    assert "drip irrigation" not in advisory.lower()
+
+
+def test_technology_index_table_is_not_advisory_evidence():
+    table_excerpt = (
+        "Technology Category Lead Developer Centre 1 AI-based Smart pheromone "
+        "trap for the real-time monitoring of pink bollworm in cotton Technology "
+        "Dr. Rameash NGP 2 Development and validation of a degree day model "
+        "3 IPM strategy for Pink bollworm management in cotton Technology Dr."
+    )
+    assert is_non_advisory_structure(table_excerpt)
+    split_table_excerpt = (
+        "Rameash NGP 2 Development and validation of a degree day model "
+        "3 IPM strategy for Pink bollworm management in cotton Technology Dr."
+    )
+    assert is_non_advisory_structure(split_table_excerpt)
+    split_table_row = (
+        "Rishi Kumar SIR 16 Management of Off-season survival of Pink "
+        "Bollworm in cotton Technology Dr."
+    )
+    assert is_non_advisory_structure(split_table_row)
+    split_catalog_rows = (
+        "Sathish Kumar Sain 2023 12 Development of a degree day model "
+        "ICAR-CS-CICR- Method-2023-021 Dr. Fand 2023 13 Innovative bioassay "
+        "Technology-2023-028 Dr."
+    )
+    assert is_non_advisory_structure(split_catalog_rows)
+
+    chunk = RetrievedChunk(
+        text=split_table_excerpt,
+        source="cotton_cicr_technologies.pdf",
+        title="ICAR Certified Technologies of CICR",
+        crop="cotton",
+        page=5,
+    )
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="How should pink bollworm be managed in cotton?",
+            crop="cotton",
+            location="Warangal",
+            weather=None,
+            chunks=[chunk],
+            intent="pest",
+            intents=["pest"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "insufficient evidence for the pest intent" in advisory.lower()
+    assert "degree day" not in advisory.lower()
+
+
+def test_ocr_corrupted_date_is_not_advisory_evidence():
+    assert is_non_advisory_structure(
+        "Cotton should be sown after onset of monsoons or after 1ƗƘ June "
+        "only for effective management of pink bollworm."
+    )
+    assert not is_non_advisory_structure(
+        "Cotton should be sown after onset of monsoons or after 1st June "
+        "only for effective management of pink bollworm."
+    )
+
+
+def test_multi_crop_variety_catalog_is_not_single_crop_evidence():
+    catalog = (
+        "Recommended varieties for oilseed crops are as follows: Groundnut: "
+        "K-1812, K-6; Niger: Birsa Niger-1; Sesame: RT-351; Soyabean: JS-2098."
+    )
+    assert is_non_advisory_structure(catalog)
+
+
+def test_general_intent_reports_insufficient_coverage_without_evidence(mock_weather):
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ), patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[],
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "How can I improve my groundnut crop?",
+                "crop": "groundnut",
+                "location": "Guntur",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["intents"] == ["general"]
+    assert data["supported_intents"] == []
+    assert data["unsupported_intents"] == ["general"]
+    assert data["evidence_status"] == "insufficient"
+    assert data["evidence_grounded"] is False
+
+
+def test_incomplete_tikka_rate_and_unrelated_chemical_doses_are_withheld():
+    mixed_page_chunk = RetrievedChunk(
+        text=(
+            "Tebuconazole per liter of water for control of Tikka leaf spot and "
+            "spray twice at an interval of 15 days. Spray Monocrotophos 1.6 ml or "
+            "Fipronil 2 ml or Dimethoate 2 ml/L of water for control of peanut "
+            "bud necrosis virus."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=3,
+        regional_scope="Andhra Pradesh",
+    )
+    query = (
+        "What are the recommended practices for Tikka disease and water "
+        "management in groundnut?"
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=query,
+            crop="groundnut",
+            location="Guntur",
+            weather=None,
+            chunks=[mixed_page_chunk],
+            crop_stage="pegging",
+            intent="disease",
+            intents=["disease", "irrigation"],
+        )
+    )
+
+    assert grounded is False
+    assert sources == []
+    assert "insufficient evidence for the disease intent" in advisory.lower()
+    assert "tebuconazole" not in advisory.lower()
+    assert "1.6 ml" not in advisory
+
+
+def test_combined_advisory_qualifies_gujarat_irrigation_for_guntur(mock_weather):
+    disease = RetrievedChunk(
+        text=(
+            "For management of Tikka leaf spot in groundnut, use the "
+            "recommended fungicide."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=3,
+        regional_scope="Andhra Pradesh",
+        chunk_id="groundnut-disease-page-3",
+    )
+    irrigation = RetrievedChunk(
+        text=(
+            "Timely irrigation is crucial, especially during flowering, pegging, "
+            "and pod development stages in case of dry spells."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=9,
+        regional_scope="Gujarat",
+        chunk_id="groundnut-irrigation-page-9",
+    )
+    payload = {
+        "query": (
+            "What are the recommended practices for Tikka disease and water "
+            "management in groundnut?"
+        ),
+        "crop": "groundnut",
+        "location": "Guntur",
+        "crop_stage": "pegging",
+    }
+
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ), patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[disease, irrigation],
+    ):
+        response = client.post("/advisory", json=payload)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["intent"] == "disease"
+    assert data["intents"] == ["disease", "irrigation"]
+    assert data["supported_intents"] == ["disease"]
+    assert data["unsupported_intents"] == ["irrigation"]
+    assert data["evidence_status"] == "partial"
+    assert data["evidence_grounded"] is False
+    assert {source["page"] for source in data["sources"]} == {3}
+    assert "specific to Gujarat" in data["advisory"]
+    assert "not been validated for Guntur" in data["advisory"]
+    assert "Timely irrigation is crucial" not in data["advisory"]
+
+
+def test_soybean_ymv_and_weed_advice_have_separate_cited_sections():
+    disease = RetrievedChunk(
+        text=(
+            "YMD caused by Mungbean Yellow Mosaic India Virus (MYMIV) is an "
+            "important constraint to soybean. Initially small yellow patches "
+            "appear on young leaves. Farmers are advised to carry out seed treatment."
+        ),
+        source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        title="ICAR-IISR Soybean Extension Bulletin",
+        crop="soybean",
+        page=52,
+        chunk_id="soybean-ymv-page-52",
+    )
+    weeds = RetrievedChunk(
+        text=(
+            "In soybean, grassy and broad-leaved weeds can be controlled by "
+            "hand weeding and intercultivation during the critical competition period."
+        ),
+        source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        title="ICAR-IISR Soybean Extension Bulletin",
+        crop="soybean",
+        page=35,
+        chunk_id="soybean-weeds-page-35",
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query="How to manage yellow mosaic virus and weed control in soybean?",
+            crop="soybean",
+            location=None,
+            weather=None,
+            chunks=[weeds, disease],
+            intent="disease",
+            intents=["disease", "weed"],
+        )
+    )
+
+    assert grounded is True
+    assert "### Soybean Yellow Mosaic Virus" in advisory
+    assert "### Soybean Weed Management" in advisory
+    disease_section, weed_section = advisory.split("### Soybean Weed Management")
+    assert "seed treatment" in disease_section.lower()
+    assert "broad-leaved weeds" not in disease_section.lower()
+    assert "broad-leaved weeds" in weed_section.lower()
+    assert "MYMIV" not in weed_section
+    assert {source.page for source in sources} == {35, 52}
+
+
+def test_groundnut_tikka_and_irrigation_have_separate_cited_sections():
+    disease = RetrievedChunk(
+        text=(
+            "For management of Tikka leaf spot in groundnut, use the "
+            "recommended fungicide."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=3,
+        chunk_id="groundnut-tikka-page-3",
+    )
+    irrigation = RetrievedChunk(
+        text=(
+            "Timely irrigation is crucial, especially during flowering, pegging, "
+            "and pod development stages in case of dry spells."
+        ),
+        source="groundnut_production_guide.pdf",
+        title="Groundnut Production Guide",
+        crop="groundnut",
+        page=9,
+        chunk_id="groundnut-water-page-9",
+    )
+
+    advisory, sources, grounded = asyncio.run(
+        LLMService().generate_advisory(
+            query=(
+                "How to manage Tikka disease and water management in groundnut?"
+            ),
+            crop="groundnut",
+            location=None,
+            weather=None,
+            chunks=[disease, irrigation],
+            intent="disease",
+            intents=["disease", "irrigation"],
+        )
+    )
+
+    assert grounded is True
+    assert "### Groundnut Tikka Disease" in advisory
+    assert "### Groundnut Water Management" in advisory
+    disease_section, water_section = advisory.split("### Groundnut Water Management")
+    assert "Tikka leaf spot" in disease_section
+    assert "Timely irrigation" not in disease_section
+    assert "Timely irrigation" in water_section
+    assert {source.page for source in sources} == {3, 9}
+
+
+def test_fall_armyworm_validation_keeps_identification_and_control_evidence():
+    query = "How to identify and manage Fall Armyworm in maize?"
+    chunk = RetrievedChunk(
+        text=(
+            "Fall Armyworm eggs and young larvae are found in the maize whorl. "
+            "Hand-pick and destroy the egg masses."
+        ),
+        source="maize_guide.pdf",
+        title="Maize Guide",
+        crop="maize",
+        page=8,
+    )
+
+    sentences = LLMService._validated_evidence_sentences(
+        query,
+        chunk,
+        intent="pest",
+        crop="maize",
+        crop_stage=None,
+    )
+
+    assert len(sentences) == 2
+    assert "eggs and young larvae" in sentences[0]
+    assert "Hand-pick and destroy" in sentences[1]
+
+
+def test_pest_terms_do_not_make_npk_rates_fail_chemical_validation():
+    assert not LLMService._requires_chemical_safety_check(
+        "Apply 110 kg urea per acre and 55 kg DAP per acre.",
+        "How to manage Fall Armyworm and NPK nutrients in maize?",
+    )

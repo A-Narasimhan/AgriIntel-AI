@@ -56,6 +56,70 @@ def test_normalize_pdf_text_preserves_ordinary_greek_characters():
     assert normalize_pdf_text(greek_text) == greek_text
 
 
+def test_ingest_pdf_indexes_registered_section_with_original_page_number(tmp_path):
+    sources = [{
+        "crop": "soybean",
+        "filename": "soybean_test.pdf",
+        "title": "Soybean Advisory",
+        "institution": "PJTSAU",
+        "year": 2026,
+        "topic": "pest_management",
+        "include_pages": [3],
+        "section_start": "Soybean",
+        "section_end": "Greengram and Blackgram",
+    }]
+    svc = _make_service(sources, tmp_path)
+    pdf_path = tmp_path / "soybean_test.pdf"
+    doc = fitz.open()
+    for text in (
+        "Rice crop advice should not be indexed.",
+        "Maize crop advice should not be indexed.",
+        (
+            "Redgram\nSoybean\n"
+            "Stem girdler and stem fly are reported in soybean. "
+            "Monitor the crop and use locally approved guidance.\n"
+            "Greengram and Blackgram\n"
+            "Blackgram crop advice should not be indexed."
+        ),
+    ):
+        page = doc.new_page()
+        page.insert_text((50, 50), text)
+    doc.save(str(pdf_path))
+    doc.close()
+
+    with patch("app.services.ingestion_service.vector_store") as mock_vs, \
+         patch("app.services.ingestion_service.embedding_service") as mock_emb:
+        mock_emb.embed_texts.side_effect = lambda texts: [
+            [0.1] * 384 for _ in texts
+        ]
+        mock_vs.sync_source_chunks.return_value = 1
+
+        result = svc.ingest_pdf(pdf_path, "soybean")
+
+    indexed_text = "\n".join(mock_vs.sync_source_chunks.call_args.kwargs["texts"])
+    indexed_metadata = mock_vs.sync_source_chunks.call_args.kwargs["metadatas"]
+    assert result["status"] == "success"
+    assert "Stem girdler and stem fly" in indexed_text
+    assert "Rice crop advice" not in indexed_text
+    assert "Blackgram crop advice" not in indexed_text
+    assert {metadata["page"] for metadata in indexed_metadata} == {3}
+
+
+def test_ingest_pdf_reports_missing_registered_section_marker(tmp_path):
+    sources = [{
+        "crop": "soybean",
+        "filename": "soybean_test.pdf",
+        "include_pages": [1],
+        "section_start": "Soybean",
+        "section_end": "Greengram and Blackgram",
+    }]
+    svc = _make_service(sources, tmp_path)
+    pdf_path = _make_pdf(tmp_path, "soybean_test.pdf", "No configured section here.")
+
+    with pytest.raises(ValueError, match="Section start marker not found"):
+        svc.ingest_pdf(pdf_path, "soybean")
+
+
 def test_ingest_pdf_normalizes_extracted_text_before_chunking(tmp_path):
     svc = _make_service([], tmp_path)
     pdf_path = tmp_path / "normalization_test.pdf"

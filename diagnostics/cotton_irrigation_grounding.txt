@@ -1,0 +1,175 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+================================================================================
+1. QUERY & CONTEXT EXTRACTION
+Query: What are the critical stages for irrigation in Bt cotton under water-limited conditions?
+Detected Crop:  cotton
+Detected Intent: irrigation
+Detected Stage:  None
+
+================================================================================
+2. RETRIEVAL VIA retrieval_service.retrieve()
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 1057.39it/s]
+Number of chunks retrieved with intent='irrigation': 4
+Number of chunks in top-6 vector search before intent filter: 6
+Raw vector search chunk topics & sources:
+  [1] source=cotton_production_and_protection.pdf p.11 score=0.6649 topic='cultivation, pest_management, bollworm, whitefly, irrigation' matches_intent=True
+  [2] source=cotton_production_and_protection.pdf p.32 score=0.6299 topic='cultivation, pest_management, bollworm, whitefly, irrigation' matches_intent=True
+  [3] source=cotton_production_and_protection.pdf p.22 score=0.5991 topic='cultivation, pest_management, bollworm, whitefly, irrigation' matches_intent=True
+  [4] source=cotton_cicr_technologies.pdf p.3 score=0.5698 topic='cotton_technologies, pest_management, disease_management' matches_intent=True
+  [5] source=cotton_cicr_technologies.pdf p.3 score=0.5698 topic='cotton_technologies, pest_management, disease_management' matches_intent=True
+  [6] source=cotton_production_and_protection.pdf p.33 score=0.5653 topic='cultivation, pest_management, bollworm, whitefly, irrigation' matches_intent=True
+
+================================================================================
+3. DETAILED CHUNK INSPECTION (RETRIEVED CHUNKS)
+
+--- Chunk 1 ---
+Source: cotton_production_and_protection.pdf
+Page:   11
+Score:  0.6649
+Topic:  cultivation, pest_management, bollworm, whitefly, irrigation
+First 500 chars:
+is a dry spell lasting more than 10 days, particularly during the ϐlowering or pod-
+ϐilling stages. Cotton
+For Bt cotton cultivation, select recommended hybrids suited to the region, such as 
+GCHH 245, GCHH 177, RCH 2 BG-II, and JKCH 1947. The ideal sowing period is from 
+mid-June to early July, coinciding with the onset of the monsoon. Land preparation 
+should involve deep ploughing followed by harrowing to achieve good tilth. Before 
+sowing, treat the seeds with Carbendazim or Thiram at 2 g/kg
+----------------------------------------
+Genuinely discusses irrigation: False
+Genuinely discusses stages:     False
+Genuinely discusses stress:     False
+
+--- Chunk 2 ---
+Source: cotton_production_and_protection.pdf
+Page:   32
+Score:  0.6299
+Topic:  cultivation, pest_management, bollworm, whitefly, irrigation
+First 500 chars:
+ICAR Kharif Agro-Advisory 2025
+Selection of varieties: To obtain higher yield, grow Bt cotton variety PAU Bt 2 and 
+PAU Bt 3 and other Bt hybrids recommended by PAU, Ludhiana. Among the non Bt 
+hybrids/varieties, grow F 2228, LH 2108 and desi cotton varieties LD 1019, LD 949 
+and FDK 124. Pre-sowing irrigation: Apply heavy pre-sowing irrigation preferably with canal 
+water for good germination and early crop establishment. COMMERCIAL CROPS
+Sub Soiling: Cross sub soiling at 1.0 m spacing should b
+----------------------------------------
+Genuinely discusses irrigation: True
+Genuinely discusses stages:     False
+Genuinely discusses stress:     False
+
+--- Chunk 3 ---
+Source: cotton_production_and_protection.pdf
+Page:   22
+Score:  0.5991
+Topic:  cultivation, pest_management, bollworm, whitefly, irrigation
+First 500 chars:
+dose at the time of sowing. Remaining 
+30 % N should be applied after 30 DAS and 30 
+% after 60 DAS. Use of high yielding, short 
+duration cotton variety like CICR-14, CICR-19, PKV-081, Suraj BT, Rajat BT, NH-
+1901,1902,1903,1904 etc. For irrigated cotton apply 150:75:75 kg NPK/ha out of which 20% 
+N & complete P & K should be applied as a basal dose at the time of sowing. Remaining 40 % N 
+should be after 40 DAS and 30 % after 60 DAS. Closer spacing and High-Density Cotton Planting 
+(HDPS) shou
+----------------------------------------
+Genuinely discusses irrigation: True
+Genuinely discusses stages:     False
+Genuinely discusses stress:     False
+
+--- Chunk 4 ---
+Source: cotton_cicr_technologies.pdf
+Page:   3
+Score:  0.5698
+Topic:  cotton_technologies, pest_management, disease_management
+First 500 chars:
+CBE 
+8 
+Remunerative, 
+Conservation 
+Agriculture based- Cotton Cropping 
+System 
+Technology Dr. R. Raja 
+CBE 
+9 
+Closer 
+planting 
+and 
+canopy 
+management for ELS cotton yield 
+enhancement 
+Technology Dr. R. Raja 
+CBE 
+10 
+Drone based chemical topping agent 
+application 
+for 
+cotton 
+canopy 
+management 
+Technology Dr. R. Raja 
+CBE 
+11 
+Water logging Management in cotton 
+Technology Dr. K. Sankaranarayanan 
+CBE 
+12 
+Paper tube Nursery technique –
+Cotton transplanting 
+Technology Dr. K. Sankaranar
+----------------------------------------
+Genuinely discusses irrigation: False
+Genuinely discusses stages:     False
+Genuinely discusses stress:     True
+
+================================================================================
+4. UNICODE NORMALIZATION & ARTIFACT ANALYSIS
+
+--- Chunk 1 Unicode Analysis ---
+Distinct unusual / non-ASCII characters found: 2
+  Char: 'ϐ' | Code: 976 (0x3d0) | Name: GREEK BETA SYMBOL | NFKC: 'β'
+  Char: '×' | Code: 215 (0xd7) | Name: MULTIPLICATION SIGN | NFKC: '×'
+  'flowering' in raw text: False
+  'flowering' in NFKC normalized text: False
+  FOUND GREEK CHARACTERS: [('ϐ', 976, '0x3d0', 'GREEK BETA SYMBOL', 'β')]
+
+--- Chunk 2 Unicode Analysis ---
+Distinct unusual / non-ASCII characters found: 1
+  Char: 'ϐ' | Code: 976 (0x3d0) | Name: GREEK BETA SYMBOL | NFKC: 'β'
+  'flowering' in raw text: False
+  'flowering' in NFKC normalized text: False
+  FOUND GREEK CHARACTERS: [('ϐ', 976, '0x3d0', 'GREEK BETA SYMBOL', 'β')]
+
+--- Chunk 3 Unicode Analysis ---
+Distinct unusual / non-ASCII characters found: 0
+  'flowering' in raw text: False
+  'flowering' in NFKC normalized text: False
+  No Greek characters found.
+
+--- Chunk 4 Unicode Analysis ---
+Distinct unusual / non-ASCII characters found: 4
+  Char: '–' | Code: 8211 (0x2013) | Name: EN DASH | NFKC: '–'
+  Char: '®' | Code: 174 (0xae) | Name: REGISTERED SIGN | NFKC: '®'
+  Char: '“' | Code: 8220 (0x201c) | Name: LEFT DOUBLE QUOTATION MARK | NFKC: '“'
+  Char: '”' | Code: 8221 (0x201d) | Name: RIGHT DOUBLE QUOTATION MARK | NFKC: '”'
+  'flowering' in raw text: False
+  'flowering' in NFKC normalized text: False
+  No Greek characters found.
+
+================================================================================
+5. ACTUAL _has_relevant_evidence() EVALUATION
+LLMService._has_relevant_evidence(query, chunks) [RAW]: False
+LLMService._has_relevant_evidence(query, normalized_chunks) [NFKC]: False
+
+================================================================================
+6. API TEST ON PORT 8001
+API Response Status: 200
+evidence_grounded:   False
+intent:              irrigation
+crop:                cotton
+Returned sources count: 0
+Returned Citations / Sources:
+
+Advisory excerpt (first 300 chars):
+Reliable supporting information was not found in the curated knowledge base for this Cotton query. No agricultural recommendation has been generated. Please consult your local Krishi Vigyan Kendra (KVK) or an ICAR agricultural extension officer.
+================================================================================

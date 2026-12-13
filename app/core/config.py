@@ -49,14 +49,15 @@ class Settings(BaseSettings):
 
     # LLM Settings
     # Supported: mock, gemini, openai, groq, ollama
-    llm_provider: str = "mock"
+    llm_provider: str = "groq"
     gemini_api_key: Optional[str] = None
     gemini_model: str = "gemini-1.5-flash"
     openai_api_key: Optional[str] = None
     openai_base_url: Optional[str] = None
     openai_model: str = "gpt-4o-mini"
     groq_api_key: Optional[str] = None
-    groq_model: str = "llama-3.1-8b-instant"
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_timeout_seconds: float = 30.0
 
     model_config = SettingsConfigDict(
         env_file=".env",

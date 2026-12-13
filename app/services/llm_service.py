@@ -15,12 +15,14 @@ import httpx
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext, SourceReference
 from app.rag.metadata import (
+    has_conflicting_crop_context,
     has_conflicting_crop_heading,
     has_other_crop_mention,
     normalize_crop_name,
 )
 from app.services.evidence_validation import (
     agronomic_stage_matches,
+    has_harvest_evidence,
     has_irrigation_action,
     irrigation_stage_matches,
     is_non_advisory_structure,
@@ -28,6 +30,10 @@ from app.services.evidence_validation import (
 from app.services.query_service import query_service
 
 logger = logging.getLogger(__name__)
+
+
+class GroqUnavailableError(RuntimeError):
+    """Raised when Groq cannot provide a usable advisory response."""
 
 
 class LLMService:
@@ -95,6 +101,26 @@ class LLMService:
     @staticmethod
     def _safe_follow_up(query: str, crop: str, limited: bool) -> str:
         """Return non-chemical next steps without implying an unverified diagnosis."""
+        intents = query_service.extract_intents(query)
+        if "harvesting" in intents:
+            return (
+                "**Insufficient supporting evidence**\nThe retrieved sources do "
+                f"not provide a verified {crop.capitalize()} harvest-time or "
+                "maturity indicator for this question."
+            )
+        if not any(intent in ("disease", "pest") for intent in intents):
+            heading = (
+                "**Limited evidence — some requested details are missing**"
+                if limited
+                else "**Insufficient supporting evidence**"
+            )
+            return (
+                f"{heading}\nThe retrieved sources do not support every part of "
+                f"this {crop.capitalize()} query. No unsupported crop-specific "
+                "recommendation is provided. Share the crop stage and field "
+                "conditions, or consult your local Krishi Vigyan Kendra (KVK) or "
+                "agricultural extension officer."
+            )
         heading = (
             "**Limited evidence — general precautions only**"
             if limited
@@ -425,6 +451,8 @@ class LLMService:
             "manage", "management", "control", "treat", "treatment",
             "prevent", "prevention", "symptom", "symptoms", "disease",
             "diseases", "pest", "pests", "insect", "insects",
+            "identify", "identification", "recognize", "recognise",
+            "integrated",
             normalize_crop_name(crop or ""),
         }
         unknown_subject_terms = [
@@ -462,6 +490,11 @@ class LLMService:
 
                 continue
 
+            if detected_intent == "harvesting":
+                if has_harvest_evidence(content, query_lower):
+                    return True
+                continue
+
             if detected_intent == "disease":
                 named_disease_terms = LLMService._named_disease_terms(query_lower)
                 if named_disease_terms and not any(
@@ -494,6 +527,60 @@ class LLMService:
                     )
                 ):
                     return True
+                if named_pest_terms:
+                    asks_identification = bool(re.search(
+                        r"\b(identify|identification|symptom|symptoms|"
+                        r"signs?|recognize|recognise)\b",
+                        query_lower,
+                    ))
+                    asks_management = bool(re.search(
+                        r"\b(control|manage|management|treat|treatment|"
+                        r"prevent|prevention|spray|integrated)\b",
+                        query_lower,
+                    ))
+                    identification_supported = False
+                    management_supported = False
+                    previous_sentence = ""
+                    for sentence in re.split(r"(?<=[.!?])\s+", content):
+                        sentence_context = sentence
+                        if (
+                            previous_sentence
+                            and any(
+                                re.search(
+                                    rf"\b{re.escape(term)}\b",
+                                    previous_sentence,
+                                )
+                                for term in named_pest_terms
+                            )
+                        ):
+                            sentence_context = previous_sentence[-180:] + " " + sentence
+                        named_in_context = any(
+                            re.search(
+                                rf"\b{re.escape(term)}\b",
+                                sentence_context,
+                            )
+                            for term in named_pest_terms
+                        )
+                        if named_in_context and re.search(
+                            r"\b(?:egg\s+mass(?:es)?|eggs?|larvae?|caterpillars?|"
+                            r"whorl(?:s)?|frass|feeding\s+damage|symptoms?|signs?)\b",
+                            sentence,
+                        ):
+                            identification_supported = True
+                        if named_in_context and re.search(
+                            r"\b(?:control|management|manage|monitor|spray|"
+                            r"insecticide|trap|threshold|remove|destroy|"
+                            r"hand[- ]pick|treat(?:ment)?)\b",
+                            sentence,
+                        ):
+                            management_supported = True
+                        previous_sentence = sentence
+                    if (
+                        (not asks_identification or identification_supported)
+                        and (not asks_management or management_supported)
+                        and (asks_identification or asks_management)
+                    ):
+                        return True
 
             if all(
                 any(term in content for term in group)
@@ -562,6 +649,14 @@ class LLMService:
             supported_intent = query_intents[0] if query_intents else None
 
         normalized_chunk_text = " ".join(chunk.text.split())
+        disease_bounds = query_service.disease_evidence_bounds(
+            normalized_chunk_text, query
+        ) if supported_intent == "disease" else None
+        disease_context = (
+            normalized_chunk_text[disease_bounds[0]:disease_bounds[1]]
+            if disease_bounds
+            else None
+        )
         sentences = [
             sentence.strip()
             for sentence in re.split(
@@ -579,6 +674,11 @@ class LLMService:
             )
             sentence_end = sentence_start + len(sentence)
             sentence_search_start = sentence_end
+            if disease_bounds and not (
+                disease_bounds[0] <= sentence_start < disease_bounds[1]
+            ):
+                previous_sentence = sentence
+                continue
             if (
                 crop
                 and has_conflicting_crop_heading(
@@ -595,6 +695,13 @@ class LLMService:
                     previous_sentence,
                     re.IGNORECASE,
                 )
+                and re.match(
+                    r"^(?:these|those|such|it\b|they\b|the\s+"
+                    r"(?:disease|symptoms?|lesions?|spots?|infected\s+"
+                    r"(?:plants|leaves)))\b",
+                    sentence,
+                    re.IGNORECASE,
+                )
                 and cls._matches_named_disease(
                     previous_sentence, cls._named_disease_terms(query)
                 )
@@ -602,6 +709,41 @@ class LLMService:
                 sentence_context = (
                     previous_sentence[-180:] + " " + sentence
                 )
+            if (
+                supported_intent == "irrigation"
+                and previous_sentence
+                and not (
+                    cls._has_chemical_quantity(sentence)
+                    and not has_irrigation_action(sentence)
+                )
+                and re.search(
+                    r"\b(?:water\s+stress|moisture\s+stress|dry\s+spell|"
+                    r"flowering|fruiting|boll\s+(?:formation|development|filling))\b",
+                    sentence,
+                    re.IGNORECASE,
+                )
+            ):
+                sentence_context = previous_sentence[-180:] + " " + sentence
+            pest_terms = cls._named_pest_terms(query)
+            if (
+                previous_sentence
+                and pest_terms
+                and not any(
+                    re.search(rf"\b{re.escape(term)}\b", sentence, re.IGNORECASE)
+                    for term in pest_terms
+                )
+                and any(
+                    re.search(
+                        rf"\b{re.escape(term)}\b",
+                        previous_sentence,
+                        re.IGNORECASE,
+                    )
+                    for term in pest_terms
+                )
+            ):
+                sentence_context = previous_sentence[-180:] + " " + sentence
+            if disease_context:
+                sentence_context = disease_context
             for claim in cls._split_chemical_recommendations(
                 sentence, query=query, crop=crop
             ):
@@ -618,7 +760,7 @@ class LLMService:
                     continue
                 if supported_intent == "irrigation":
                     supported = cls._has_requested_irrigation_evidence(
-                        claim, query.lower(), crop_stage
+                        sentence_context, query.lower(), crop_stage
                     )
                 elif supported_intent == "disease":
                     supported = cls._chunk_supports_disease_aspect(
@@ -626,26 +768,50 @@ class LLMService:
                     )
                 elif supported_intent == "pest":
                     pest_terms = cls._named_pest_terms(query)
-                    supported = bool(pest_terms) and any(
+                    named_pest = bool(pest_terms) and any(
                         re.search(
                             rf"\b{re.escape(term)}\b",
-                            claim,
+                            sentence_context,
                             re.IGNORECASE,
                         )
                         for term in pest_terms
                     )
-                    if supported and re.search(
+                    asks_identification = bool(re.search(
+                        r"\b(identify|identification|symptom|symptoms|"
+                        r"signs?|recognize|recognise)\b",
+                        query,
+                        re.IGNORECASE,
+                    ))
+                    asks_management = bool(re.search(
                         r"\b(control|manage|management|treat|treatment|prevent|"
                         r"prevention|apply|application|spray)\b",
                         query,
                         re.IGNORECASE,
-                    ):
-                        supported = bool(re.search(
-                            r"\b(?:control|management|manage|monitor|spray|"
-                            r"insecticide|trap|threshold)\b",
-                            claim,
-                            re.IGNORECASE,
-                        ))
+                    ))
+                    identification_evidence = bool(re.search(
+                        r"\b(?:egg\s+mass(?:es)?|eggs?|larvae?|caterpillars?|"
+                        r"whorl(?:s)?|frass|feeding\s+damage|symptoms?|signs?)\b",
+                        claim,
+                        re.IGNORECASE,
+                    ))
+                    management_evidence = bool(re.search(
+                        r"\b(?:control|management|manage|monitor|spray|"
+                        r"insecticide|trap|threshold|remove|destroy|"
+                        r"hand[- ]pick|treat(?:ment)?)\b",
+                        claim,
+                        re.IGNORECASE,
+                    ))
+                    supported = named_pest and (
+                        (
+                            asks_identification
+                            and identification_evidence
+                        )
+                        or (
+                            asks_management
+                            and management_evidence
+                        )
+                        or not (asks_identification or asks_management)
+                    )
                 else:
                     supported = cls._has_relevant_evidence(
                         query,
@@ -674,7 +840,11 @@ class LLMService:
                     and cls._has_chemical_quantity(claim)
                     and cls._requires_chemical_safety_check(claim, query)
                     and cls._chemical_recommendation_details(
-                        claim, query, crop or "", chunk
+                        claim,
+                        query,
+                        crop or "",
+                        chunk,
+                        evidence_context=disease_context,
                     ) is None
                 ):
                     supported = False
@@ -765,20 +935,22 @@ class LLMService:
         query: str,
         crop: str,
         chunk: RetrievedChunk,
+        evidence_context: Optional[str] = None,
     ) -> Optional[Tuple[Tuple[str, ...], str, str, str, str]]:
         """Return dose details only when one passage supports every required element."""
         if not cls._matches_crop_context(chunk, crop, query):
             return None
 
         target_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
+        target_context = " ".join((text, evidence_context or ""))
         if not target_terms or not any(
-            re.search(rf"\b{re.escape(term)}\b", text, re.IGNORECASE)
+            re.search(rf"\b{re.escape(term)}\b", target_context, re.IGNORECASE)
             for term in target_terms
         ):
             # Allow leaf-spot/disease aliases for named groundnut Tikka evidence.
             if not (
                 "tikka" in target_terms
-                and re.search(r"\bleaf\s*spots?\b", text, re.IGNORECASE)
+                and re.search(r"\bleaf\s*spots?\b", target_context, re.IGNORECASE)
             ):
                 return None
 
@@ -885,6 +1057,32 @@ class LLMService:
             action,
         )
 
+    @staticmethod
+    def _sentence_spans(text: str) -> List[Tuple[int, str]]:
+        spans = []
+        cursor = 0
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            sentence = sentence.strip()
+            if not sentence:
+                continue
+            start = text.find(sentence, cursor)
+            if start >= 0:
+                spans.append((start, sentence))
+                cursor = start + len(sentence)
+        return spans
+
+    @staticmethod
+    def _disease_context_for_span(
+        text: str,
+        query: str,
+        start: int,
+        end: int,
+    ) -> Optional[str]:
+        bounds = query_service.disease_evidence_bounds(text, query)
+        if bounds and bounds[0] <= start < bounds[1] and end <= bounds[1]:
+            return text[bounds[0]:bounds[1]]
+        return None
+
     @classmethod
     def _has_chemical_quantity(cls, text: str) -> bool:
         return bool(
@@ -958,6 +1156,10 @@ class LLMService:
     @classmethod
     def _requires_chemical_safety_check(cls, text: str, query: str) -> bool:
         target_terms = cls._named_disease_terms(query) + cls._named_pest_terms(query)
+        target_in_text = any(
+            re.search(rf"\b{re.escape(term)}\b", text, re.IGNORECASE)
+            for term in target_terms
+        )
         volume_or_seed_dose = bool(re.search(
             r"\b\d+(?:\.\d+)?\s*(?:ml|mg|g)\s*/\s*"
             r"(?:l|litres?|liters?|ha|acre|kg|seed)\b",
@@ -975,7 +1177,7 @@ class LLMService:
             text,
             re.IGNORECASE,
         )) or bool(cls._CHEMICAL_FORMULATION_PATTERN.search(text)) or (
-            bool(target_terms)
+            target_in_text
             and bool(cls._CHEMICAL_APPLICATION_PATTERN.search(text))
         ) or (volume_or_seed_dose and not nutrient_context)
 
@@ -998,9 +1200,14 @@ class LLMService:
             return False
 
         evidence_claims = [
-            (claim, chunk)
+            (claim, chunk, evidence_context)
             for chunk in chunks
-            for evidence_sentence in re.split(r"(?<=[.!?])\s+", chunk.text)
+            for sentence_start, evidence_sentence in cls._sentence_spans(chunk.text)
+            for evidence_context in [
+                cls._disease_context_for_span(
+                    chunk.text, query, sentence_start, sentence_start + len(evidence_sentence)
+                )
+            ]
             for claim in cls._split_chemical_recommendations(
                 evidence_sentence, query=query, crop=crop
             )
@@ -1008,16 +1215,29 @@ class LLMService:
         for claim in advisory_claims:
             matched = False
             for chunk in chunks:
+                evidence_context = query_service.disease_evidence_bounds(
+                    chunk.text, query
+                )
+                disease_context = (
+                    chunk.text[evidence_context[0]:evidence_context[1]]
+                    if evidence_context
+                    else None
+                )
                 advisory_details = cls._chemical_recommendation_details(
-                    claim, query, crop, chunk
+                    claim, query, crop, chunk, evidence_context=disease_context
                 )
                 if advisory_details is None:
                     continue
                 if any(
                     cls._chemical_recommendation_details(
-                        evidence_claim, query, crop, evidence_chunk
+                        evidence_claim,
+                        query,
+                        crop,
+                        evidence_chunk,
+                        evidence_context=evidence_claim_context,
                     ) == advisory_details
-                    for evidence_claim, evidence_chunk in evidence_claims
+                    for evidence_claim, evidence_chunk, evidence_claim_context
+                    in evidence_claims
                     if evidence_chunk is chunk
                 ):
                     matched = True
@@ -1098,7 +1318,13 @@ class LLMService:
             return False
         aspect_terms = LLMService._requested_disease_aspect_terms(query)
         content = text.lower()
-        return any(any(term in content for term in terms) for terms in aspect_terms)
+        return any(
+            any(
+                re.search(rf"\b{re.escape(term)}\b", content)
+                for term in terms
+            )
+            for terms in aspect_terms
+        )
 
     @staticmethod
     def _matches_named_disease(text: str, disease_terms: List[str]) -> bool:
@@ -1108,7 +1334,7 @@ class LLMService:
             if re.search(rf"\b{re.escape(term)}\b", text_lower):
                 return True
             if term == "tikka" and re.search(
-                r"\b(early|late|groundnut|peanut)?\s*leaf\s*spots?\b",
+                r"\b(?:early|late|groundnut|peanut)?\s*leaf\s*spots?\b",
                 text_lower,
             ):
                 return True
@@ -1128,8 +1354,9 @@ class LLMService:
             query_lower,
         ):
             aspects.append((
-                "control", "manage", "management", "treatment", "prevent",
+                "control", "manage", "managed", "management", "treatment", "prevent", "prevention",
                 "spray", "fungicide", "sanitation", "seed treatment",
+                "remove", "rotate", "resistant", "intercrop",
             ))
         if not aspects:
             aspects.append((
@@ -1142,21 +1369,7 @@ class LLMService:
     @staticmethod
     def _named_disease_terms(query: str) -> List[str]:
         """Extract specific disease names required for disease grounding."""
-        disease_terms = (
-            "blast", "tikka", "blight", "rust", "wilt", "mildew", "rot",
-            "smut", "anthracnose", "cercospora", "damping off", "leaf spot",
-            "brown spot", "leaf curl", "mosaic",
-        )
-        query_lower = query.lower()
-        matched_terms = [
-            term for term in disease_terms
-            if re.search(rf"\b{re.escape(term)}\b", query_lower)
-        ]
-        if "tikka" in matched_terms:
-            matched_terms = [
-                term for term in matched_terms if term != "leaf spot"
-            ]
-        return matched_terms
+        return query_service.extract_disease_terms(query)
 
     @staticmethod
     def _matches_crop_context(chunk: RetrievedChunk, crop: str, query: str) -> bool:
@@ -1175,6 +1388,8 @@ class LLMService:
             for term in crop_terms
         )
         if has_conflicting_crop_heading(content, crop):
+            return False
+        if has_conflicting_crop_context(content, crop):
             return False
         named_terms = (
             LLMService._named_disease_terms(query)
@@ -1483,13 +1698,36 @@ class LLMService:
                 )
             )
 
-        # Route to appropriate provider
-        if self.provider == "gemini" and settings.gemini_api_key:
+        # Multi-intent answers use isolated, evidence-only sections so evidence
+        # retrieved for one task cannot be reused for another.
+        if len(validation_intents) > 1:
+            advisory = self._generate_grounded_synthesis(
+                query=query,
+                crop=crop,
+                location=location,
+                weather=weather,
+                chunks=relevant_chunks,
+                crop_stage=crop_stage,
+                intents=requested_intents,
+            )
+        elif self.provider == "gemini" and settings.gemini_api_key:
             advisory = await self._call_gemini(system_prompt, user_prompt)
         elif self.provider == "openai" and settings.openai_api_key:
             advisory = await self._call_openai(system_prompt, user_prompt)
         elif self.provider == "groq" and settings.groq_api_key:
-            advisory = await self._call_groq(system_prompt, user_prompt)
+            try:
+                advisory = await self._call_groq(system_prompt, user_prompt)
+            except GroqUnavailableError as exc:
+                logger.warning("Groq unavailable; using grounded offline fallback: %s", exc)
+                advisory = self._generate_grounded_synthesis(
+                    query=query,
+                    crop=crop,
+                    location=location,
+                    weather=weather,
+                    chunks=relevant_chunks,
+                    crop_stage=crop_stage,
+                    intents=requested_intents,
+                )
         else:
             # Deterministic, rule-grounded synthesis directly using relevant retrieved chunks
             advisory = self._generate_grounded_synthesis(
@@ -1560,91 +1798,143 @@ class LLMService:
             value for value in (intents or query_service.extract_intents(query))
             if value and value != "general"
         ] or ["general"]
-        recommendation_count = 0
+        intent_labels = {
+            "disease": "Disease Management",
+            "weed": "Weed Management",
+            "irrigation": "Water Management",
+            "nutrient_management": "Nutrient Management",
+            "pest": "Pest Management",
+            "cultivation": "Crop Management",
+            "harvesting": "Harvest Management",
+            "weather": "Weather Management",
+            "general": "General Advisory",
+        }
         preferred_regions = self._location_regions(location)
-        for chunk in chunks:
-            supported_intents = [
-                requested_intent
-                for requested_intent in requested_intents
-                if self._validated_evidence_sentences(
+        chemical_recommendation_used = False
+        for requested_intent in requested_intents:
+            label = intent_labels.get(
+                requested_intent,
+                requested_intent.replace("_", " ").title(),
+            )
+            disease_terms = self._named_disease_terms(query)
+            if requested_intent == "disease" and any(
+                term in disease_terms for term in ("ymv", "ymd", "mymiv", "mymv")
+            ):
+                label = "Yellow Mosaic Virus"
+            elif requested_intent == "disease" and "tikka" in disease_terms:
+                label = "Tikka Disease"
+            elif requested_intent == "disease" and "blast" in disease_terms:
+                label = "Blast Disease"
+            elif requested_intent == "pest" and any(
+                term in self._named_pest_terms(query)
+                for term in ("armyworm", "spodoptera")
+            ):
+                label = "Fall Armyworm Management"
+            intent_recommendations = 0
+            lines.append(f"\n### {crop.capitalize()} {label}")
+            for chunk in chunks:
+                sentences = self._validated_evidence_sentences(
                     query,
                     chunk,
                     requested_intent,
                     crop,
                     crop_stage,
                 )
-            ]
-            if not supported_intents:
-                continue
-            regional_scope = chunk.regional_scope or self._regional_scope(chunk.text)
-            if preferred_regions and not self._scope_matches_regions(
-                regional_scope, preferred_regions
-            ):
-                continue
-
-            source_citation = f"[Source: {chunk.title} ({chunk.source}), Page {chunk.page or 1}]"
-            sentences = []
-            for requested_intent in supported_intents:
-                sentences.extend(
-                    sentence
-                    for sentence in self._validated_evidence_sentences(
-                        query,
-                        chunk,
-                        requested_intent,
-                        crop,
-                        crop_stage,
-                    )
-                    if sentence not in sentences
-                )
-            verified_sentences = []
-            for sentence in sentences:
-                has_dose = self._has_chemical_quantity(sentence)
-                if (
-                    has_dose
-                    and self._requires_chemical_safety_check(sentence, query)
-                    and not self._chemical_recommendation_details(
-                        sentence, query, crop, chunk
-                    )
-                ):
-                    caution = (
-                        "The retrieved evidence is insufficient to support a complete, "
-                        "safe chemical recommendation; no actionable dose is provided."
-                    )
-                    if caution not in verified_sentences:
-                        verified_sentences.append(caution)
+                if not sentences:
                     continue
-                verified_sentences.append(sentence)
-            if not verified_sentences:
-                continue
+                regional_scope = chunk.regional_scope or self._regional_scope(chunk.text)
+                if preferred_regions and not self._scope_matches_regions(
+                    regional_scope, preferred_regions
+                ):
+                    continue
 
-            recommendation_count += 1
-            summary_sentences = ". ".join(
-                sentence.rstrip(".!?") for sentence in verified_sentences
-            ) + "."
-            summary_lower = summary_sentences.lower()
-            if any(term in summary_lower for term in ("symptom", "lesion", "signs", "identify")):
-                category = "Identification / Symptoms"
-            elif any(term in summary_lower for term in (
-                "prevent", "prevention", "sanitation", "seed treatment",
-                "monitor", "rotation",
-            )):
-                category = "Prevention"
-            else:
-                category = "Treatment / Management"
-            summary_sentences = f"**{category}**: {summary_sentences}"
-            if regional_scope:
-                summary_sentences = (
-                    f"**Regional scope: {regional_scope}.** {summary_sentences}"
+                source_citation = (
+                    f"[Source: {chunk.title} ({chunk.source}), "
+                    f"Page {chunk.page or 1}]"
                 )
-            lines.append(
-                f"{recommendation_count}. {summary_sentences}\n"
-                f"   ↳ *Citation*: {source_citation}"
-            )
+                verified_sentences = []
+                disease_bounds = query_service.disease_evidence_bounds(
+                    chunk.text, query
+                )
+                disease_context = (
+                    chunk.text[disease_bounds[0]:disease_bounds[1]]
+                    if disease_bounds
+                    else None
+                )
+                for sentence in sentences:
+                    has_dose = self._has_chemical_quantity(sentence)
+                    if (
+                        has_dose
+                        and self._requires_chemical_safety_check(sentence, query)
+                        and not self._chemical_recommendation_details(
+                            sentence,
+                            query,
+                            crop,
+                            chunk,
+                            evidence_context=disease_context,
+                        )
+                    ):
+                        if requested_intent in ("disease", "pest", "weed"):
+                            caution = (
+                                "The retrieved evidence is insufficient to support a "
+                                "complete, safe chemical recommendation; no actionable "
+                                "dose is provided."
+                            )
+                            if caution not in verified_sentences:
+                                verified_sentences.append(caution)
+                        continue
+                    if (
+                        has_dose
+                        and self._requires_chemical_safety_check(sentence, query)
+                    ):
+                        chemical_recommendation_used = True
+                    if sentence not in verified_sentences:
+                        verified_sentences.append(sentence)
+                if not verified_sentences:
+                    continue
 
-        if not recommendation_count:
+                intent_recommendations += 1
+                summary_sentences = ". ".join(
+                    sentence.rstrip(".!?") for sentence in verified_sentences
+                ) + "."
+                summary_lower = summary_sentences.lower()
+                if any(term in summary_lower for term in (
+                    "symptom", "lesion", "signs", "identify", "patches", "spots",
+                )):
+                    category = "Identification / Symptoms"
+                elif any(term in summary_lower for term in (
+                    "prevent", "prevention", "sanitation", "seed treatment",
+                    "monitor", "rotation",
+                )):
+                    category = "Prevention"
+                elif requested_intent == "irrigation":
+                    category = "Irrigation / Water Management"
+                elif requested_intent == "nutrient_management":
+                    category = "Nutrient Management"
+                elif requested_intent == "weed":
+                    category = "Weed Control"
+                else:
+                    category = "Treatment / Management"
+                summary_sentences = f"**{category}**: {summary_sentences}"
+                if regional_scope:
+                    summary_sentences = (
+                        f"**Regional scope: {regional_scope}.** {summary_sentences}"
+                    )
+                lines.append(
+                    f"- {summary_sentences}\n"
+                    f"  ↳ *Citation*: {source_citation}"
+                )
+
+            if not intent_recommendations:
+                lines.append(
+                    f"Insufficient validated evidence is available for "
+                    f"{crop} {label.lower()}; no recommendation is provided."
+                )
+
+        if chemical_recommendation_used:
             lines.append(
-                "Insufficient validated evidence is available for an "
-                "agricultural recommendation."
+                "\nCheck pesticide or fungicide products and rates against "
+                "current local registrations and product labels before use."
             )
 
         lines.append(
@@ -1705,6 +1995,9 @@ class LLMService:
 
     async def _call_groq(self, system_prompt: str, user_prompt: str) -> str:
         """Call Groq API using httpx."""
+        if not settings.groq_api_key:
+            raise GroqUnavailableError("GROQ_API_KEY is not configured")
+
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {settings.groq_api_key}",
@@ -1717,16 +2010,31 @@ class LLMService:
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": 0.2,
+            "max_tokens": 1000,
         }
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=settings.groq_timeout_seconds) as client:
                 res = await client.post(url, headers=headers, json=payload)
                 if res.status_code == 200:
-                    data = res.json()
-                    return data["choices"][0]["message"]["content"]
-                return f"Groq API returned status {res.status_code}: {res.text[:200]}"
-        except Exception as e:
-            return f"Error contacting Groq service: {e}"
+                    try:
+                        data = res.json()
+                        content = data["choices"][0]["message"]["content"]
+                    except (KeyError, IndexError, TypeError, ValueError) as exc:
+                        raise GroqUnavailableError("Groq returned an invalid response") from exc
+                    if not isinstance(content, str) or not content.strip():
+                        raise GroqUnavailableError("Groq returned an empty response")
+                    return content
+                if res.status_code in (401, 403):
+                    raise GroqUnavailableError("Groq authentication failed")
+                if res.status_code == 429:
+                    raise GroqUnavailableError("Groq quota or rate limit exceeded")
+                raise GroqUnavailableError(
+                    f"Groq API returned status {res.status_code}"
+                )
+        except httpx.TimeoutException as exc:
+            raise GroqUnavailableError("Groq request timed out") from exc
+        except httpx.HTTPError as exc:
+            raise GroqUnavailableError("Groq request failed") from exc
 
 
 # Global instance

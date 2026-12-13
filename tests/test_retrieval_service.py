@@ -2,14 +2,22 @@
 
 from collections import Counter
 
+import pytest
+
 from app.core.schemas import RetrievedChunk
 from app.core.config import settings
+from app.rag.metadata import has_conflicting_crop_heading
 from app.services.llm_service import LLMService
+from app.services.query_service import query_service
 from app.services.retrieval_service import RetrievalService
 
 
 class _FakeEmbedding:
+    def __init__(self):
+        self.queries = []
+
     def embed_query(self, query):
+        self.queries.append(query)
         return [0.1, 0.2]
 
 
@@ -53,6 +61,35 @@ def test_retrieval_expands_irrigation_candidate_pool():
 
     assert vector_store.search_kwargs["top_k"] == 20
     assert vector_store.search_kwargs["crop"] == "cotton"
+
+
+def test_retrieval_expands_harvesting_candidate_pool():
+    service, vector_store = _retrieval_service([])
+
+    service.retrieve(
+        "When should rice be harvested?",
+        crop="rice",
+        top_k=3,
+        intent="harvesting",
+    )
+
+    assert vector_store.search_kwargs["top_k"] == 20
+    assert vector_store.search_kwargs["crop"] == "rice"
+
+
+def test_single_intent_search_uses_harvest_query_expansion():
+    service, _ = _retrieval_service([])
+
+    service.retrieve(
+        "When should rice be harvested?",
+        crop="rice",
+        top_k=3,
+        intent="harvesting",
+        hybrid=False,
+    )
+
+    assert len(service.embedding.queries) == 1
+    assert "maturity indicator" in service.embedding.queries[0]
 
 
 def test_hybrid_fuses_lexical_candidates_with_semantic_candidates():
@@ -100,12 +137,53 @@ def test_rrf_keeps_the_union_available_for_later_filtering():
 
 
 def test_retrieval_returns_no_more_than_requested_top_k():
-    candidates = [_chunk(f"Cotton irrigation at flowering; evidence {index}.") for index in range(10)]
+    candidates = [
+        _chunk(
+            f"Cotton irrigation should be scheduled at flowering; evidence {index}."
+        )
+        for index in range(10)
+    ]
     service, _ = _retrieval_service(candidates)
 
     results = service.retrieve("cotton irrigation", crop="cotton", top_k=2, intent="irrigation")
 
     assert len(results) == 2
+
+
+def test_telanganas_source_typo_is_normalized_for_region_filtering():
+    passage = "Recommendation domain: Northern Telanagana zone of Telanagana state."
+
+    assert RetrievalService._regional_scope(passage) == "Telangana"
+    assert LLMService._regional_scope(passage) == "Telangana"
+
+
+def test_contradictory_crop_category_headings_are_rejected():
+    passages = (
+        "OILSEED CROPS Selection of varieties: Recommended maize hybrids.",
+        "PULSE CROPS For irrigated maize, apply the following fertilizer dose.",
+    )
+    for passage in passages:
+        chunk = _chunk(passage, topic="nutrient_management", crop="maize")
+        service, _ = _retrieval_service([chunk])
+        assert service.retrieve(
+            "What fertilizer dose is recommended for maize?",
+            crop="maize",
+            top_k=2,
+            intent="nutrient_management",
+        ) == []
+
+
+def test_crop_category_heading_only_applies_to_following_section():
+    passage = "Rice blast control is recommended. PULSE CROPS Use of varieties."
+    heading_start = passage.index("PULSE CROPS")
+
+    assert not has_conflicting_crop_heading(passage, "rice")
+    assert not has_conflicting_crop_heading(
+        passage, "rice", position=passage.index("Rice blast")
+    )
+    assert has_conflicting_crop_heading(
+        passage, "rice", position=heading_start + len("PULSE CROPS")
+    )
 
 
 def test_cotton_irrigation_evidence_in_expanded_candidates_survives_filtering():
@@ -144,6 +222,7 @@ def test_named_disease_evidence_is_ranked_and_generic_disease_text_is_excluded()
         _chunk(
             "Rice seed treatment and general cultivation practices reduce disease risk.",
             topic="disease",
+            crop="rice",
         ),
         _chunk(
             "Jammu and Kashmir rice varieties are selected for local conditions.",
@@ -153,6 +232,7 @@ def test_named_disease_evidence_is_ranked_and_generic_disease_text_is_excluded()
         _chunk(
             "Blast disease causes lesions; manage blast with field sanitation and a recommended fungicide.",
             topic="disease management",
+            crop="rice",
         ),
     ]
     service, vector_store = _retrieval_service(candidates)
@@ -217,6 +297,53 @@ def test_rice_blast_retrieval_prefers_symptoms_and_control_over_generic_context(
     )
 
 
+def test_combined_rice_query_keeps_page_44_blast_and_irrigation_evidence():
+    blast = _chunk(
+        "To control blast disease in paddy, treat seeds with Tricyclazole and "
+        "spray Propiconazole for rice blast management.",
+        topic="disease management",
+        crop="rice",
+        chunk_id="rice-page-44-blast",
+        page=44,
+        source="rice_production_and_protection.pdf",
+    )
+    unrelated_maize = _chunk(
+        "Plant protection: banded leaf and sheath blight disease in maize can be "
+        "effectively managed through an integrated approach. Spray of hexaconazole "
+        "5% EC 1000 ml or mancozeb 75 WP 1.5-2.0 kg or isoprothiolane 40% EC "
+        "750 ml/ha for of blast and sheath blight disease management in rice.",
+        topic="disease management",
+        crop="rice",
+        chunk_id="rice-page-90-maize",
+        page=90,
+        source="rice_production_and_protection.pdf",
+    )
+    irrigation = _chunk(
+        "Rice irrigation should be scheduled during flowering to maintain "
+        "suitable soil moisture and avoid crop stress.",
+        topic="irrigation",
+        crop="rice",
+        chunk_id="rice-irrigation",
+        page=24,
+    )
+    service, _ = _retrieval_service([unrelated_maize, blast, irrigation])
+
+    results = service.retrieve(
+        "How should rice blast be controlled and irrigation managed at flowering?",
+        crop="rice",
+        top_k=2,
+        intents=["disease", "irrigation"],
+        growth_stage="flowering",
+        hybrid=False,
+        rerank=False,
+    )
+
+    assert {chunk.chunk_id for chunk in results} == {
+        "rice-page-44-blast",
+        "rice-irrigation",
+    }
+
+
 def test_source_topic_metadata_does_not_satisfy_requested_intent():
     topic_only = _chunk(
         "Maintain cotton spacing and apply the recommended basal fertilizer.",
@@ -245,7 +372,14 @@ def test_crop_metadata_does_not_admit_explicitly_other_crop_passages():
         topic="irrigation",
         crop="cotton",
     )
-    service, _ = _retrieval_service([banana_passage, sesame_passage])
+    pigeonpea_passage = _chunk(
+        "Pigeonpea/Arhar: UPAS-120, Bahar, Pusa9 and Asha.",
+        topic="cultivation",
+        crop="groundnut",
+    )
+    service, _ = _retrieval_service(
+        [banana_passage, sesame_passage, pigeonpea_passage]
+    )
 
     groundnut_results = service.retrieve(
         "How should groundnut irrigation be managed?",
@@ -259,9 +393,35 @@ def test_crop_metadata_does_not_admit_explicitly_other_crop_passages():
         top_k=2,
         intent="irrigation",
     )
+    pigeonpea_results = service.retrieve(
+        "Which varieties should I grow for groundnut?",
+        crop="groundnut",
+        top_k=2,
+        intent="cultivation",
+    )
 
     assert groundnut_results == []
     assert cotton_results == []
+    assert pigeonpea_results == []
+
+
+def test_pest_name_does_not_override_conflicting_crop_metadata():
+    groundnut_bollworm = _chunk(
+        "Bollworm control can be managed using pheromone traps and Spinosad "
+        "when pests reach threshold levels.",
+        topic="pest_management",
+        crop="groundnut",
+    )
+    service, _ = _retrieval_service([groundnut_bollworm])
+
+    results = service.retrieve(
+        "How should pink bollworm be managed in cotton?",
+        crop="cotton",
+        top_k=2,
+        intent="pest",
+    )
+
+    assert results == []
 
 
 def test_crop_filter_uses_previous_chunk_to_detect_section_continuation():
@@ -281,6 +441,177 @@ def test_crop_filter_uses_previous_chunk_to_detect_section_continuation():
         "cotton",
         "cotton irrigation during dry spells",
         previous_chunk=sesame_heading,
+    )
+
+
+def test_crop_filter_uses_nearest_same_page_heading_across_multiple_chunks():
+    heading = _chunk(
+        "Sesame",
+        crop="cotton",
+        chunk_id="mixed_p11_c0_heading",
+        page=11,
+        source="mixed_crops.pdf",
+    )
+    bridge = _chunk(
+        "Water management during prolonged dry spells.",
+        crop="cotton",
+        chunk_id="mixed_p11_c1_bridge",
+        page=11,
+        source="mixed_crops.pdf",
+    )
+    continuation = _chunk(
+        "Maintain soil moisture with light irrigations during dry spells.",
+        topic="irrigation",
+        crop="cotton",
+        chunk_id="mixed_p11_c2_passage",
+        page=11,
+        source="mixed_crops.pdf",
+    )
+
+    class _PageAwareVectorStore(_FakeVectorStore):
+        def all_chunks(self):
+            return [heading, bridge, continuation]
+
+    service = RetrievalService()
+    service.embedding = _FakeEmbedding()
+    service.vector_store = _PageAwareVectorStore([continuation])
+    service._lexical_documents = [heading, bridge, continuation]
+
+    assert service.retrieve(
+        "cotton irrigation during dry spells",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+        hybrid=False,
+    ) == []
+
+
+def test_crop_filter_carries_fruit_section_heading_across_page_boundary():
+    section_heading = _chunk(
+        "FRUIT CROPS",
+        crop="cotton",
+        chunk_id="mixed_p37_c12_heading",
+        page=37,
+        source="mixed_crops.pdf",
+    )
+    fruit_harvest = _chunk(
+        "Harvesting and Yield: Harvest when fruits are fully ripe.",
+        topic="harvesting",
+        crop="cotton",
+        chunk_id="mixed_p38_c7_passage",
+        page=38,
+        source="mixed_crops.pdf",
+    )
+
+    class _PageAwareVectorStore(_FakeVectorStore):
+        def all_chunks(self):
+            return [section_heading, fruit_harvest]
+
+    service = RetrievalService()
+    service.embedding = _FakeEmbedding()
+    service.vector_store = _PageAwareVectorStore([fruit_harvest])
+    service._lexical_documents = [section_heading, fruit_harvest]
+
+    assert service.retrieve(
+        "When should cotton be harvested?",
+        crop="cotton",
+        top_k=2,
+        intent="harvesting",
+        hybrid=False,
+    ) == []
+
+
+def test_crop_filter_does_not_use_summer_moong_harvest_as_cotton_evidence():
+    crop_heading = _chunk(
+        "Summer moong\nSeed rate and sowing management.",
+        crop="cotton",
+        chunk_id="mixed_p12_c0_heading",
+        page=12,
+        source="mixed_crops.pdf",
+    )
+    section_label = _chunk(
+        "COMMERCIAL CROP",
+        crop="cotton",
+        chunk_id="mixed_p12_c1_label",
+        page=12,
+        source="mixed_crops.pdf",
+    )
+    moong_harvest = _chunk(
+        "Harvest the crop at ripening of 70-80 percent pods.",
+        topic="harvesting",
+        crop="cotton",
+        chunk_id="mixed_p12_c2_passage",
+        page=12,
+        source="mixed_crops.pdf",
+    )
+
+    class _PageAwareVectorStore(_FakeVectorStore):
+        def all_chunks(self):
+            return [crop_heading, section_label, moong_harvest]
+
+    service = RetrievalService()
+    service.embedding = _FakeEmbedding()
+    service.vector_store = _PageAwareVectorStore([moong_harvest])
+    service._lexical_documents = [crop_heading, section_label, moong_harvest]
+
+    assert service.retrieve(
+        "When should cotton be harvested?",
+        crop="cotton",
+        top_k=2,
+        intent="harvesting",
+        hybrid=False,
+    ) == []
+
+
+@pytest.mark.parametrize(
+    ("crop", "intent", "query"),
+    [
+        (crop, intent, query)
+        for crop in ("rice", "cotton", "maize", "groundnut", "soybean")
+        for intent, query in (
+            (
+                "harvesting",
+                f"When should {crop} be harvested?",
+            ),
+            (
+                "irrigation",
+                f"What irrigation management is used for {crop}?",
+            ),
+            (
+                "pest",
+                f"How to manage insect pests in {crop}?",
+            ),
+            (
+                "disease",
+                f"How to manage diseases in {crop}?",
+            ),
+            (
+                "nutrient_management",
+                f"What fertilizer nutrient management is used for {crop}?",
+            ),
+        )
+    ],
+)
+def test_crop_intent_classification_covers_each_supported_crop(crop, intent, query):
+    assert query_service.extract_query_crop(query) == crop
+    assert intent in query_service.extract_intents(query)
+
+
+def test_harvest_intent_rejects_maturity_mentions_without_harvest_guidance():
+    unrelated = _chunk(
+        "The crop approaches maturity, so relay cropping may be considered.",
+        crop="rice",
+    )
+    fodder = _chunk(
+        "Harvest the maize and fodder mixture at the milk-ripe to dough stage.",
+        crop="maize",
+    )
+
+    assert not RetrievalService._matches_intent(
+        unrelated, "harvesting", "When should rice be harvested?"
+    )
+    assert not RetrievalService._matches_intent(
+        fodder, "harvesting", "When should maize grain be harvested?"
     )
 
 
@@ -373,6 +704,42 @@ def test_groundnut_tikka_query_prioritizes_direct_page_three_evidence():
     assert results[0].source == "groundnut_production_guide.pdf"
 
 
+def test_groundnut_tikka_evidence_on_pages_three_and_sixteen_remains_valid():
+    passages = (
+        (
+            3,
+            "Tebuconazole per liter of water for control of Tikka leaf spot and "
+            "spray twice at an interval of 15 days.",
+        ),
+        (
+            16,
+            "For management of tikka disease or brown spots on leaves, Dithane "
+            "M-45 should be sprayed at 1.25 kg /ha.",
+        ),
+    )
+    query = "How should Tikka disease be controlled in groundnut?"
+
+    for page, text in passages:
+        chunk = _chunk(
+            text,
+            topic="disease_management",
+            crop="groundnut",
+            page=page,
+            source="groundnut_production_guide.pdf",
+        )
+        service, _ = _retrieval_service([chunk])
+
+        assert service.retrieve(
+            query,
+            crop="groundnut",
+            top_k=2,
+            intent="disease",
+        ) == [chunk]
+        assert LLMService._has_relevant_evidence(
+            query, [chunk], intent="disease", crop="groundnut"
+        )
+
+
 def test_groundnut_flowering_and_peg_penetration_irrigation_is_retrieved():
     irrigation = _chunk(
         "Provide supplemental irrigation 20 mm at flowering and peg penetration stage.",
@@ -440,6 +807,130 @@ def test_combined_groundnut_disease_and_irrigation_query_covers_both_intents():
     )
     assert LLMService._has_relevant_evidence(
         query, results, intent="irrigation", crop="groundnut"
+    )
+
+
+def test_combined_query_retrieves_page_nine_irrigation_independently():
+    disease = _chunk(
+        "Tebuconazole per liter of water for control of Tikka leaf spot and spray "
+        "twice at an interval of 15 days.",
+        crop="groundnut",
+        chunk_id="groundnut_production_guide_p3_c2_evidence",
+        page=3,
+        source="groundnut_production_guide.pdf",
+    )
+    section_heading = _chunk(
+        "Gujarat Groundnut SOUTH SAURASHTRA",
+        crop="groundnut",
+        chunk_id="groundnut_production_guide_p9_c0_heading",
+        page=9,
+        source="groundnut_production_guide.pdf",
+    )
+    section_context = _chunk(
+        "Gujarat includes the districts in the recommendation domain.",
+        crop="groundnut",
+        chunk_id="groundnut_production_guide_p9_c3_context",
+        page=9,
+        source="groundnut_production_guide.pdf",
+    )
+    irrigation = _chunk(
+        "Timely irrigation is crucial, especially during flowering, pegging, and "
+        "pod development stages in case of dry spells.",
+        crop="groundnut",
+        chunk_id="groundnut_production_guide_p9_c8_irrigation",
+        page=9,
+        source="groundnut_production_guide.pdf",
+    )
+
+    class _IntentEmbedding:
+        queries = []
+
+        def embed_query(self, query):
+            self.queries.append(query)
+            return [1.0, 0.0] if "irrigation water management" in query else [0.0, 1.0]
+
+    class _IntentVectorStore:
+        def search(self, query_embedding, crop, top_k):
+            return [irrigation] if query_embedding[0] else [disease]
+
+        def count(self):
+            return 1
+
+        def all_chunks(self):
+            return [section_heading, section_context, irrigation, disease]
+
+    service = RetrievalService()
+    service.embedding = _IntentEmbedding()
+    service.vector_store = _IntentVectorStore()
+    service._lexical_documents = []
+    service._lexical_terms = []
+    service._lexical_document_frequency = Counter()
+    query = "What are the recommended practices for Tikka disease and water management?"
+
+    results = service.retrieve(
+        query,
+        crop="groundnut",
+        location="Guntur",
+        growth_stage="pegging",
+        top_k=4,
+        intents=["disease", "irrigation"],
+        hybrid=False,
+    )
+
+    assert disease in results
+    assert irrigation in results
+    assert irrigation.regional_scope == "Gujarat / South Saurashtra"
+    assert len(service.embedding.queries) == 2
+    assert all("groundnut" in focused for focused in service.embedding.queries)
+    assert all("Guntur" in focused and "pegging" in focused for focused in service.embedding.queries)
+    assert LLMService._has_relevant_evidence(
+        query, [irrigation], intent="irrigation", crop="groundnut", crop_stage="pegging"
+    )
+
+
+def test_groundnut_contents_passage_with_drip_irrigation_is_rejected():
+    contents = _chunk(
+        "Optimum irrigation levels and hydrogel levels for higher productivity of "
+        "kharif groundnut 13. Fertilizer doses and optimum plant population for "
+        "groundnut under drip irrigation 14. Integrated phosphorus management.",
+        topic="irrigation",
+        crop="groundnut",
+    )
+
+    service, _ = _retrieval_service([contents])
+
+    assert service.retrieve(
+        "What irrigation management is recommended for groundnut?",
+        crop="groundnut",
+        top_k=4,
+        intent="irrigation",
+    ) == []
+    assert not LLMService._has_relevant_evidence(
+        "What irrigation management is recommended for groundnut?",
+        [contents],
+        intent="irrigation",
+        crop="groundnut",
+    )
+
+
+def test_stage_specific_irrigation_must_match_explicit_growth_stage():
+    flowering_only = _chunk(
+        "Groundnut irrigation should be scheduled during flowering.",
+        crop="groundnut",
+    )
+    pegging = _chunk(
+        "Provide supplemental irrigation during pegging to support pod formation.",
+        crop="groundnut",
+    )
+    query = "What irrigation is recommended for groundnut?"
+
+    assert not LLMService._has_relevant_evidence(
+        query, [flowering_only], intent="irrigation", crop="groundnut",
+        crop_stage="pegging",
+    )
+    assert LLMService._has_relevant_evidence(
+        query, [pegging], intent="irrigation", crop="groundnut",
+        crop_stage="pegging",
     )
 
 
@@ -657,7 +1148,9 @@ def test_location_regions_cover_guntur_rajasthan_and_maharashtra():
 
 
 def test_enhanced_retrieval_deduplicates_repeated_passages():
-    duplicate = _chunk("Cotton irrigation during flowering prevents water stress.")
+    duplicate = _chunk(
+        "Cotton irrigation should be provided during flowering to prevent water stress."
+    )
     service, _ = _retrieval_service([duplicate, _chunk(duplicate.text)])
 
     results = service.retrieve(
@@ -689,7 +1182,12 @@ def test_baseline_mode_preserves_semantic_candidate_order():
 
 
 def test_crop_filter_falls_back_when_persistent_store_has_no_crop_matches():
-    candidates = [_chunk("General irrigation during flowering.", crop="general")]
+    candidates = [
+        _chunk(
+            "General irrigation should be scheduled during flowering.",
+            crop="general",
+        )
+    ]
     service, vector_store = _retrieval_service(candidates)
     calls = []
     original_search = vector_store.search
@@ -715,9 +1213,14 @@ def test_crop_filter_falls_back_when_persistent_store_has_no_crop_matches():
 
 
 def test_crop_filter_merges_unfiltered_candidates_when_crop_pool_is_small():
-    crop_chunk = _chunk("Cotton irrigation during flowering.", topic="irrigation")
+    crop_chunk = _chunk(
+        "Cotton irrigation should be scheduled during flowering.",
+        topic="irrigation",
+    )
     general_chunk = _chunk(
-        "General irrigation during flowering.", topic="irrigation", crop="general"
+        "General irrigation should be scheduled during flowering.",
+        topic="irrigation",
+        crop="general",
     )
     service, vector_store = _retrieval_service([crop_chunk, general_chunk])
 
@@ -744,8 +1247,14 @@ def test_optional_reranker_sets_scores_without_downloading_model(monkeypatch):
             return [0.1, 0.9]
 
     candidates = [
-        _chunk("Cotton irrigation during flowering.", topic="irrigation"),
-        _chunk("Cotton water management at flowering.", topic="irrigation"),
+        _chunk(
+            "Cotton irrigation should be scheduled during flowering.",
+            topic="irrigation",
+        ),
+        _chunk(
+            "Maintain cotton soil moisture during flowering with timely irrigation.",
+            topic="irrigation",
+        ),
     ]
     service, _ = _retrieval_service(candidates)
     service._reranker = _FakeReranker()
@@ -768,7 +1277,12 @@ def test_explicit_reranking_loads_when_setting_is_disabled(monkeypatch):
         def predict(self, pairs):
             return [0.8]
 
-    candidates = [_chunk("Cotton irrigation during flowering.", topic="irrigation")]
+    candidates = [
+        _chunk(
+            "Cotton irrigation should be scheduled during flowering.",
+            topic="irrigation",
+        )
+    ]
     service, _ = _retrieval_service(candidates)
     service._reranker = _FakeReranker()
     monkeypatch.setattr(settings, "reranker_enabled", False)
@@ -790,7 +1304,12 @@ def test_reranker_failure_preserves_pre_rerank_results(monkeypatch):
         def predict(self, pairs):
             raise RuntimeError("model unavailable")
 
-    candidates = [_chunk("Cotton irrigation during flowering.", topic="irrigation")]
+    candidates = [
+        _chunk(
+            "Cotton irrigation should be scheduled during flowering.",
+            topic="irrigation",
+        )
+    ]
     service, _ = _retrieval_service(candidates)
     service._reranker = _BrokenReranker()
     monkeypatch.setattr(settings, "reranker_enabled", True)
@@ -948,3 +1467,120 @@ def test_combined_disease_query_can_combine_separate_symptom_and_management_chun
         intent="disease",
         crop="rice",
     )
+
+
+def test_ymv_query_expands_to_soybean_whitefly_and_vector_terms():
+    expanded = RetrievalService._intent_search_query(
+        "How to manage yellow mosaic virus and weeds in soybean?",
+        crop="soybean",
+        location=None,
+        growth_stage=None,
+        intent="disease",
+    ).lower()
+
+    assert "mymiv" in expanded
+    assert "mymv" in expanded
+    assert "whitefly" in expanded
+    assert "bemisia tabaci" in expanded
+
+
+def test_ymv_disease_retrieval_excludes_blackgram_heading():
+    soybean_evidence = _chunk(
+        "Soybean yellow mosaic disease (YMD) caused by MYMIV results in "
+        "yellow patches on young leaves. Farmers are advised to carry out "
+        "seed treatment.",
+        crop="soybean",
+        chunk_id="soybean-ymv",
+    )
+    blackgram_evidence = _chunk(
+        "Blackgram: YMV-tolerant PU31 variety is recommended for the region.",
+        crop="soybean",
+        chunk_id="blackgram-ymv",
+    )
+    service, _ = _retrieval_service([blackgram_evidence, soybean_evidence])
+
+    results = service.retrieve(
+        "How to manage yellow mosaic virus in soybean?",
+        crop="soybean",
+        top_k=2,
+        intent="disease",
+    )
+
+    assert soybean_evidence in results
+    assert blackgram_evidence not in results
+
+
+def test_multi_intent_retrieval_keeps_ymv_separate_from_weed_evidence():
+    disease = _chunk(
+        "Soybean yellow mosaic disease (YMD) caused by MYMIV results in "
+        "yellow patches on young leaves. Farmers are advised to carry out "
+        "seed treatment.",
+        crop="soybean",
+        chunk_id="soybean-ymv",
+    )
+    weeds = _chunk(
+        "Soybean grassy and broad-leaved weeds are controlled by hand weeding "
+        "and intercultivation during the critical competition period.",
+        crop="soybean",
+        chunk_id="soybean-weeds",
+    )
+    service, _ = _retrieval_service([weeds, disease])
+
+    results = service.retrieve(
+        "How to manage yellow mosaic virus and weed control in soybean?",
+        crop="soybean",
+        top_k=2,
+        intents=["disease", "weed"],
+    )
+
+    assert disease in results
+    assert weeds in results
+
+
+def test_rice_retrieval_rejects_groundnut_peg_irrigation_passage():
+    groundnut_irrigation = _chunk(
+        "Provide supplemental irrigation 20 mm at flowering and peg penetration stage.",
+        crop="rice",
+        chunk_id="misclassified-groundnut-water",
+    )
+    rice_irrigation = _chunk(
+        "Irrigation should be applied for rice during tillering, flowering, "
+        "and grain filling stages.",
+        crop="rice",
+        chunk_id="rice-water",
+    )
+    service, _ = _retrieval_service([groundnut_irrigation, rice_irrigation])
+
+    results = service.retrieve(
+        "What irrigation does rice need during flowering?",
+        crop="rice",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert rice_irrigation in results
+    assert groundnut_irrigation not in results
+
+
+def test_maize_nutrient_retrieval_rejects_rice_panicle_guidance():
+    rice_nutrients = _chunk(
+        "Apply NPK in splits during tillering and panicle initiation.",
+        crop="maize",
+        chunk_id="misclassified-rice-nutrients",
+    )
+    maize_nutrients = _chunk(
+        "For maize, apply nitrogen fertilizer in split doses before tasseling.",
+        crop="maize",
+        chunk_id="maize-nutrients",
+    )
+    service, _ = _retrieval_service([rice_nutrients, maize_nutrients])
+
+    results = service.retrieve(
+        "How should NPK be managed for maize?",
+        crop="maize",
+        top_k=2,
+        intent="nutrient_management",
+    )
+
+    assert maize_nutrients in results
+    assert rice_nutrients not in results

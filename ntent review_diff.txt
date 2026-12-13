@@ -1,0 +1,121 @@
+warning: in the working copy of 'app/services/ingestion_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/services/retrieval_service.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/test_ingestion_service.py', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/app/services/ingestion_service.py b/app/services/ingestion_service.py[m
+[1mindex 56c3903..9fd55bb 100644[m
+[1m--- a/app/services/ingestion_service.py[m
+[1m+++ b/app/services/ingestion_service.py[m
+[36m@@ -17,6 +17,19 @@[m [mfrom app.rag.vector_store import vector_store[m
+ from app.services.embedding_service import embedding_service[m
+ [m
+ [m
+[32m+[m[32mdef normalize_pdf_text(text: str) -> str:[m
+[32m+[m[32m    """Expand PDF glyph variants for common ligatures and beta symbol encoding."""[m
+[32m+[m[32m    replacements = {[m
+[32m+[m[32m        "\u03d0": "fl",[m
+[32m+[m[32m        "\ufb00": "ff",[m
+[32m+[m[32m        "\ufb01": "fi",[m
+[32m+[m[32m        "\ufb02": "fl",[m
+[32m+[m[32m        "\ufb03": "ffi",[m
+[32m+[m[32m        "\ufb04": "ffl",[m
+[32m+[m[32m    }[m
+[32m+[m[32m    return text.translate(str.maketrans(replacements))[m
+[32m+[m
+[32m+[m
+ class IngestionService:[m
+     """Handles parsing agricultural PDFs, generating embeddings, and storing in ChromaDB."""[m
+ [m
+[36m@@ -92,7 +105,7 @@[m [mclass IngestionService:[m
+         for page_idx in range(total_pages):[m
+             page = doc[page_idx][m
+             page_num = page_idx + 1  # 1-indexed page number[m
+[31m-            page_text = page.get_text()[m
+[32m+[m[32m            page_text = normalize_pdf_text(page.get_text())[m
+ [m
+             base_meta = {[m
+                 "crop": normalized_crop,[m
+[1mdiff --git a/app/services/retrieval_service.py b/app/services/retrieval_service.py[m
+[1mindex e4b1b2f..f8988cf 100644[m
+[1m--- a/app/services/retrieval_service.py[m
+[1m+++ b/app/services/retrieval_service.py[m
+[36m@@ -87,6 +87,7 @@[m [mclass RetrievalService:[m
+         Retrieve crop-specific evidence, optionally filtered by intent.[m
+         """[m
+         k = top_k if top_k is not None else settings.default_top_k[m
+[32m+[m[32m        candidate_k = max(k, 10)[m
+         normalized_crop = normalize_crop_name(crop)[m
+ [m
+         query_vector = self.embedding.embed_query(query)[m
+[36m@@ -97,14 +98,14 @@[m [mclass RetrievalService:[m
+         results = self.vector_store.search([m
+             query_embedding=query_vector,[m
+             crop=normalized_crop,[m
+[31m-            top_k=k,[m
+[32m+[m[32m            top_k=candidate_k,[m
+         )[m
+ [m
+         return [[m
+             chunk[m
+             for chunk in results[m
+             if self._matches_intent(chunk, intent)[m
+[31m-        ][m
+[32m+[m[32m        ][:k][m
+ [m
+ [m
+ retrieval_service = RetrievalService()[m
+\ No newline at end of file[m
+[1mdiff --git a/tests/test_ingestion_service.py b/tests/test_ingestion_service.py[m
+[1mindex dc80e09..3d560f3 100644[m
+[1m--- a/tests/test_ingestion_service.py[m
+[1m+++ b/tests/test_ingestion_service.py[m
+[36m@@ -11,12 +11,12 @@[m [mFix 2 -- requires_ocr guard:[m
+ """[m
+ [m
+ from pathlib import Path[m
+[31m-from unittest.mock import patch[m
+[32m+[m[32mfrom unittest.mock import MagicMock, patch[m
+ import json[m
+ import pytest[m
+ import pymupdf as fitz[m
+ [m
+[31m-from app.services.ingestion_service import IngestionService[m
+[32m+[m[32mfrom app.services.ingestion_service import IngestionService, normalize_pdf_text[m
+ [m
+ [m
+ # ---------------------------------------------------------------------------[m
+[36m@@ -45,6 +45,35 @@[m [mdef _make_pdf(dest_dir: Path, filename: str, text: str = "content") -> Path:[m
+     return pdf_path[m
+ [m
+ [m
+[32m+[m[32mdef test_normalize_pdf_text_expands_specified_characters():[m
+[32m+[m[32m    assert normalize_pdf_text("\u03d0 \ufb00 \ufb01 \ufb02 \ufb03 \ufb04") == ([m
+[32m+[m[32m        "fl ff fi fl ffi ffl"[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef test_normalize_pdf_text_preserves_ordinary_greek_characters():[m
+[32m+[m[32m    greek_text = "\u03b1\u03b2\u03b3\u03bc\u03c0\u03a9"[m
+[32m+[m[32m    assert normalize_pdf_text(greek_text) == greek_text[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef test_ingest_pdf_normalizes_extracted_text_before_chunking(tmp_path):[m
+[32m+[m[32m    svc = _make_service([], tmp_path)[m
+[32m+[m[32m    pdf_path = tmp_path / "normalization_test.pdf"[m
+[32m+[m[32m    pdf_path.touch()[m
+[32m+[m
+[32m+[m[32m    page = MagicMock()[m
+[32m+[m[32m    page.get_text.return_value = "Cotton \ufb01ber \u03d0"[m
+[32m+[m[32m    doc = MagicMock()[m
+[32m+[m[32m    doc.__len__.return_value = 1[m
+[32m+[m[32m    doc.__getitem__.return_value = page[m
+[32m+[m
+[32m+[m[32m    with patch("app.services.ingestion_service.fitz.open", return_value=doc), \[m
+[32m+[m[32m         patch("app.services.ingestion_service.chunk_page_text", return_value=[]) as mock_chunk:[m
+[32m+[m[32m        svc.ingest_pdf(pdf_path, "cotton")[m
+[32m+[m
+[32m+[m[32m    assert mock_chunk.call_args.kwargs["text"] == "Cotton fiber fl"[m
+[32m+[m
+[32m+[m
+ # ---------------------------------------------------------------------------[m
+ # Fix 2 -- requires_ocr guard tests[m
+ # ---------------------------------------------------------------------------[m

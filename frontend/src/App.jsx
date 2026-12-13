@@ -322,7 +322,7 @@ export default function App() {
             </form>
           </div>
 
-          <KnowledgeBaseStatus />
+          <KnowledgeBaseStatus apiBase={API_BASE} />
         </div>
 
         {/* Right Column: Advisory & Context Results */}

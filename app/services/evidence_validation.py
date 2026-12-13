@@ -5,8 +5,9 @@ from typing import Optional
 
 
 _ACTION_VERBS = re.compile(
-    r"\b(?:apply|avoid|control|give|irrigate|maintain|manage|provide|"
-    r"recommend(?:ed|ation)?|remove|schedule|spray|treat|use)\b",
+    r"\b(?:apply|avoid|control|destroy|give|hand[- ]pick|inspect|irrigate|"
+    r"maintain|manage|monitor|provide|recommend(?:ed|ation)?|remove|"
+    r"schedule|scout|spray|treat|use)\b",
     re.IGNORECASE,
 )
 _SHORT_PREDICATE = re.compile(
@@ -42,8 +43,9 @@ _VARIETY_CROP_LABELS = (
 _STAGE_GROUPS = (
     ("flowering", "flower initiation"),
     ("pegging", "peg penetration", "peg formation"),
-    ("boll formation", "boll development", "boll filling"),
-    ("fruiting", "squaring"),
+    (
+        "boll formation", "boll development", "boll filling", "fruiting", "squaring",
+    ),
     ("pod formation", "pod development", "pod filling"),
     ("grain filling", "tasseling", "silking", "booting", "panicle"),
     ("tillering", "seedling", "vegetative"),
@@ -132,13 +134,44 @@ def has_irrigation_action(text: str) -> bool:
         r"\b(?:irrigation|watering|water management|water application)\b"
         r".{0,120}\b(?:should|must|recommended|necessary|required|important|"
         r"critical|crucial|essential|given|provided|scheduled|applied|managed)\b",
-        r"\b(?:provide|apply|give|schedule|irrigate|maintain|manage|ensure|"
-        r"increase|reduce)\b.{0,100}\b(?:supplemental |protective )?"
-        r"(?:irrigation|water|soil moisture)\b",
+        r"\b(?:provide|give|schedule|irrigate|maintain|manage|ensure|increase|"
+        r"reduce|avoid|prevent|drain)\b.{0,80}\b(?:supplemental |protective )?"
+        r"(?:irrigation|soil moisture|water levels?|water supply|water stress|"
+        r"moisture stress|waterlogging|water stagnation|standing water|drainage)\b",
+        r"\bapply\b.{0,40}\b(?:irrigation|water to (?:the )?field|"
+        r"water to soil)\b",
         r"\b(?:irrigations?|watering)\s+(?:every|once|weekly|fortnightly|"
         r"should|must|is|are)\b",
     )
     return any(re.search(pattern, content) for pattern in patterns)
+
+
+def has_harvest_evidence(text: str, query: str = "") -> bool:
+    """Require a harvest action connected to a documented timing or maturity cue."""
+    content = " ".join((text or "").lower().split())
+    query_text = (query or "").lower()
+    if "fodder" in content or "forage" in content:
+        if not re.search(r"\b(fodder|forage)\b", query_text):
+            return False
+    actions = list(re.finditer(
+        r"\b(?:harvest(?:ed|ing)?|pick(?:ed|ing)?|thresh(?:ed|ing)?)\b",
+        content,
+    ))
+    signals = list(re.finditer(
+        r"\b(?:matur(?:e|es|ed|ity)|ripe|ripen(?:s|ed|ing)?|"
+        r"physiological maturity|golden yellow|straw[- ]colou?red|"
+        r"milk[- ]ripe|dough stage|open\s+bolls?|pod\s+colour\s+change)\b",
+        content,
+    ))
+    signals.extend(re.finditer(
+        r"\b\d+(?:-\d+)?\s*(?:days?|das)\s+after\s+sowing\b",
+        content,
+    ))
+    return any(
+        abs(action.start() - signal.start()) <= 100
+        for action in actions
+        for signal in signals
+    )
 
 
 def irrigation_stage_matches(
@@ -195,6 +228,8 @@ def agronomic_stage_matches(
         return True
 
     stage = crop_stage.lower()
+    if "harvesting" in stage and has_harvest_evidence(text, query):
+        return True
     if re.search(
         r"\b(?:early|initial)\s+(?:growth\s+)?stages?\b",
         text,

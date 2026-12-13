@@ -83,7 +83,7 @@ export default function AdvisoryCard({ data }) {
           <div className="ungrounded-alert-card">
             <div className="alert-header">
               <AlertTriangleIcon size={18} className="alert-icon text-amber" />
-              <h4 className="alert-title">Strict Hallucination Prevention Triggered</h4>
+              <h4 className="alert-title">Evidence gap — recommendation withheld</h4>
             </div>
             <MarkdownRenderer content={parsed.message} />
             <div className="alert-footnote">

@@ -9,6 +9,7 @@ import uuid
 
 from app.core.config import settings
 from app.rag.metadata import normalize_crop_name
+from app.rag.vector_store import vector_store
 from app.core.schemas import (
     AdvisoryRequest,
     AdvisoryResponse,
@@ -278,4 +279,10 @@ def get_supported_crops():
         "total_crops": len(settings.supported_crops),
         "embedding_model": settings.embedding_model_name,
         "chroma_collection": settings.chroma_collection_name,
+        "knowledge_base_counts": {
+            "total_vectors": vector_store.count(),
+            "vectors_by_crop": vector_store.counts_by_crop(
+                settings.supported_crops
+            ),
+        },
     }

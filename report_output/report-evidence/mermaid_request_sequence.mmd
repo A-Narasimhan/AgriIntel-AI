@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant F as Frontend
+  participant A as FastAPI
+  participant Q as Query Service
+  participant R as Retrieval Service
+  participant C as ChromaDB
+  participant W as Open-Meteo
+  participant L as LLM Service
+  participant D as SQLite
+  F->>A: POST /advisory
+  A->>Q: extract crop, intents, stage
+  Q-->>A: context
+  A->>R: retrieve(query, crop, intents, stage, location)
+  R->>C: semantic and lexical retrieval
+  C-->>R: candidate chunks
+  R->>R: crop, intent, stage, regional validation
+  A->>W: geocode and 3-day forecast
+  W-->>A: WeatherContext
+  A->>L: synthesize with validated chunks
+  L-->>A: advisory, sources, grounding
+  A->>D: log interaction
+  A-->>F: AdvisoryResponse

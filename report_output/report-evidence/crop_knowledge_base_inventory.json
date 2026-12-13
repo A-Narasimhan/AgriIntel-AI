@@ -1,0 +1,181 @@
+{
+  "pdf_files": [
+    {
+      "relative_path": "data/knowledge_base/cotton/cotton_cicr_technologies.pdf",
+      "crop": "cotton",
+      "pages": 6,
+      "bytes": 684297
+    },
+    {
+      "relative_path": "data/knowledge_base/cotton/cotton_pbw_management_cicr.pdf",
+      "crop": "cotton",
+      "pages": 1,
+      "bytes": 315601
+    },
+    {
+      "relative_path": "data/knowledge_base/cotton/cotton_production_and_protection.pdf",
+      "crop": "cotton",
+      "pages": 47,
+      "bytes": 5410610
+    },
+    {
+      "relative_path": "data/knowledge_base/groundnut/groundnut_production_guide.pdf",
+      "crop": "groundnut",
+      "pages": 35,
+      "bytes": 4282954
+    },
+    {
+      "relative_path": "data/knowledge_base/groundnut/groundnut_production_technologies_iigr.pdf",
+      "crop": "groundnut",
+      "pages": 78,
+      "bytes": 5105664
+    },
+    {
+      "relative_path": "data/knowledge_base/groundnut/groundnut_protection_technologies_iigr.pdf",
+      "crop": "groundnut",
+      "pages": 32,
+      "bytes": 3276616
+    },
+    {
+      "relative_path": "data/knowledge_base/maize/maize_production_and_protection.pdf",
+      "crop": "maize",
+      "pages": 81,
+      "bytes": 10412769
+    },
+    {
+      "relative_path": "data/knowledge_base/rice/rice_production_and_protection.pdf",
+      "crop": "rice",
+      "pages": 101,
+      "bytes": 15328058
+    },
+    {
+      "relative_path": "data/knowledge_base/soybean/soybean_management_advisory.pdf",
+      "crop": "soybean",
+      "pages": 34,
+      "bytes": 4218348
+    }
+  ],
+  "registry_source_count": 9,
+  "registry_sources": [
+    {
+      "source_id": "rice-icar-kharif-agro-advisories-2025",
+      "crop": "rice",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "document_type": "extension_bulletin",
+      "topic": "cultivation, disease_management, irrigation, sowing, weed_control",
+      "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
+      "filename": "rice_production_and_protection.pdf",
+      "authority_level": "national_research_council"
+    },
+    {
+      "source_id": "cotton-icar-kharif-agro-advisories-2025",
+      "crop": "cotton",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "document_type": "extension_bulletin",
+      "topic": "cultivation, pest_management, bollworm, whitefly, irrigation",
+      "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
+      "filename": "cotton_production_and_protection.pdf",
+      "authority_level": "national_research_council"
+    },
+    {
+      "source_id": "cotton-cicr-certified-technologies",
+      "crop": "cotton",
+      "title": "ICAR Certified Technologies of CICR",
+      "institution": "ICAR-CICR",
+      "year": 2024,
+      "document_type": "technical_bulletin",
+      "topic": "cotton_technologies, pest_management, disease_management",
+      "source_url": "https://cicr.org.in/wp-content/uploads/2026/01/CICR-Technologies.pdf",
+      "filename": "cotton_cicr_technologies.pdf",
+      "authority_level": "national_research_institute"
+    },
+    {
+      "source_id": "cotton-cicr-pbw-technology-leaflet",
+      "crop": "cotton",
+      "title": "ICAR-CICR Pink Bollworm Technology Leaflet",
+      "institution": "ICAR-CICR",
+      "year": 2023,
+      "document_type": "technical_bulletin",
+      "topic": "pink_bollworm, pest_management",
+      "source_url": "https://cicr.org.in/wp-content/uploads/2026/05/Technology-PBW-Babasaheb-Fand.pdf",
+      "filename": "cotton_pbw_management_cicr.pdf",
+      "authority_level": "national_research_institute",
+      "requires_ocr": true,
+      "is_scanned": true,
+      "ocr_status": "pending",
+      "notes": "Scanned raster image leaflet (OKEN Scanner); requires OCR before text extraction and vector indexing."
+    },
+    {
+      "source_id": "maize-icar-kharif-agro-advisories-2025",
+      "crop": "maize",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "document_type": "extension_bulletin",
+      "topic": "cultivation, fall_armyworm, nutrient_management, sowing, weed_control",
+      "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
+      "filename": "maize_production_and_protection.pdf",
+      "authority_level": "national_research_council"
+    },
+    {
+      "source_id": "groundnut-icar-kharif-agro-advisories-2025",
+      "crop": "groundnut",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "document_type": "extension_bulletin",
+      "topic": "cultivation, tikka_disease, water_management, sowing, nutrient_management",
+      "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
+      "filename": "groundnut_production_guide.pdf",
+      "authority_level": "national_research_council"
+    },
+    {
+      "source_id": "groundnut-dgr-production-technologies-2020",
+      "crop": "groundnut",
+      "title": "Improved Crop Production Technologies for Higher and Sustained Yield of Groundnut",
+      "institution": "ICAR-DGR",
+      "year": 2020,
+      "document_type": "technical_bulletin",
+      "topic": "production_practices, soil, sowing, nutrient_management, irrigation",
+      "source_url": "https://www.icar-iigr.org.in/wp-content/uploads/2021/07/production-technlogies.pdf",
+      "filename": "groundnut_production_technologies_iigr.pdf",
+      "authority_level": "national_research_institute"
+    },
+    {
+      "source_id": "groundnut-dgr-protection-technologies-2020",
+      "crop": "groundnut",
+      "title": "Crop protection technologies generated through AICRP on Groundnut",
+      "institution": "ICAR-DGR",
+      "year": 2020,
+      "document_type": "technical_bulletin",
+      "topic": "pest_management, tikka_disease, weed_management, disease_control",
+      "source_url": "https://www.icar-iigr.org.in/wp-content/uploads/2021/07/protection-technlogies.pdf",
+      "filename": "groundnut_protection_technologies_iigr.pdf",
+      "authority_level": "national_research_institute"
+    },
+    {
+      "source_id": "soybean-icar-kharif-agro-advisories-2025",
+      "crop": "soybean",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "document_type": "extension_bulletin",
+      "topic": "weed_management, yellow_mosaic, sowing_practice, pest_management",
+      "source_url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf",
+      "filename": "soybean_management_advisory.pdf",
+      "authority_level": "national_research_council"
+    }
+  ],
+  "chroma_vector_count": 1483,
+  "chroma_crop_vector_counts": {
+    "rice": 313,
+    "cotton": 164,
+    "maize": 261,
+    "groundnut": 638,
+    "soybean": 107
+  }
+}

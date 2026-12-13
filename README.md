@@ -181,13 +181,13 @@ unmeasured until humans populate and review relevance labels; see
 Copy `.env.example` to `.env` and set your preferred provider:
 
 ```
-LLM_PROVIDER=gemini
+LLM_PROVIDER=groq
 GEMINI_API_KEY=your-api-key-here
 ```
 
 Supported values for `LLM_PROVIDER`: `mock`, `gemini`, `openai`, `groq`
 
-When `LLM_PROVIDER=mock` (default), the system uses offline grounded synthesis from retrieved ICAR evidence chunks without calling any external LLM.
+With `LLM_PROVIDER=groq`, the system calls Groq for natural advisory synthesis and falls back to offline grounded synthesis when Groq is unavailable. Set `GROQ_API_KEY` in `.env`; if it is missing or Groq returns an authentication, quota, timeout or API error, the existing mock/offline mode remains active.
 
 ---
 

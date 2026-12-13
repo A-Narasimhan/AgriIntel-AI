@@ -16,12 +16,16 @@ from app.core.schemas import RetrievedChunk
 from app.services.embedding_service import embedding_service
 from app.rag.vector_store import vector_store
 from app.rag.metadata import (
+    crop_heading_from_text,
+    crop_heading_matches,
+    has_conflicting_crop_context,
     has_conflicting_crop_heading,
     has_other_crop_mention,
     normalize_crop_name,
 )
 from app.services.query_service import query_service
 from app.services.evidence_validation import (
+    has_harvest_evidence,
     has_irrigation_action,
     irrigation_stage_matches,
     is_non_advisory_structure,
@@ -43,6 +47,9 @@ class RetrievalService:
         self._lexical_document_frequency: Optional[Counter] = None
         self._page_chunk_context: Optional[
             Dict[Tuple[str, int, int], RetrievedChunk]
+        ] = None
+        self._page_chunk_section_crop: Optional[
+            Dict[Tuple[str, int, int], str]
         ] = None
         self._page_chunk_context_store = None
 
@@ -117,7 +124,12 @@ class RetrievalService:
         query_counts = Counter(query_terms)
         scored = []
         for index, (chunk, counts) in enumerate(zip(documents, term_counts)):
-            if crop and not self._matches_crop_context(chunk, crop, query):
+            if crop and not self._matches_crop_context(
+                chunk,
+                crop,
+                query,
+                section_crop=self._section_crop_for_chunk(chunk),
+            ):
                 continue
             length = sum(counts.values()) or 1
             score = 0.0
@@ -143,10 +155,17 @@ class RetrievalService:
         if not match or chunk.page is None:
             return None
         chunk_index = int(match.group(1))
+        self._load_page_chunk_context()
         if chunk_index == 0:
             return None
+        return self._page_chunk_context.get(
+            (chunk.source, chunk.page, chunk_index - 1)
+        )
+
+    def _load_page_chunk_context(self) -> None:
         if self._page_chunk_context is None or self._page_chunk_context_store is not self.vector_store:
             self._page_chunk_context = {}
+            self._page_chunk_section_crop = {}
             self._page_chunk_context_store = self.vector_store
             if hasattr(self.vector_store, "all_chunks"):
                 documents = self._lexical_documents or self.vector_store.all_chunks()
@@ -163,8 +182,27 @@ class RetrievalService:
                                 int(document_match.group(1)),
                             )
                         ] = document
-        return self._page_chunk_context.get(
-            (chunk.source, chunk.page, chunk_index - 1)
+                current_section_by_source = {}
+                for key, document in sorted(
+                    self._page_chunk_context.items(),
+                    key=lambda item: (item[0][0], item[0][1], item[0][2]),
+                ):
+                    heading = crop_heading_from_text(document.text)
+                    if heading:
+                        current_section_by_source[key[0]] = heading
+                    if key[0] in current_section_by_source:
+                        self._page_chunk_section_crop[key] = (
+                            current_section_by_source[key[0]]
+                        )
+
+    def _section_crop_for_chunk(self, chunk: RetrievedChunk) -> Optional[str]:
+        """Return the nearest crop/section heading recorded for this chunk."""
+        self._load_page_chunk_context()
+        match = re.search(r"_p\d+_c(\d+)_", chunk.chunk_id or "")
+        if not match or chunk.page is None or self._page_chunk_section_crop is None:
+            return None
+        return self._page_chunk_section_crop.get(
+            (chunk.source, chunk.page, int(match.group(1)))
         )
 
     @classmethod
@@ -174,9 +212,12 @@ class RetrievalService:
         crop: str,
         query: str,
         previous_chunk: Optional[RetrievedChunk] = None,
+        section_crop: Optional[str] = None,
     ) -> bool:
         """Allow strong subject evidence when crop metadata is absent or generic."""
         chunk_crop = normalize_crop_name(chunk.crop)
+        if section_crop and not crop_heading_matches(section_crop, crop):
+            return False
         content = cls._normalized_text(chunk.text)
         crop_terms = {
             "rice": ("rice", "paddy", "dhan"),
@@ -330,6 +371,14 @@ class RetrievalService:
         content = text
         if is_non_advisory_structure(content):
             return False
+        if intent == "harvesting":
+            return has_harvest_evidence(chunk.text, query)
+        query_crop = (
+            query_service.extract_query_crop(query)
+            or normalize_crop_name(chunk.crop)
+        )
+        if query_crop and has_conflicting_crop_context(chunk.text, query_crop):
+            return False
 
         intent_terms = {
             "irrigation": (
@@ -397,6 +446,24 @@ class RetrievalService:
                 query_service.extract_query_crop(query)
                 or normalize_crop_name(chunk.crop)
             )
+            disease_bounds = query_service.disease_evidence_bounds(
+                chunk.text, query
+            )
+            if disease_bounds:
+                disease_start, disease_end = disease_bounds
+                disease_context = chunk.text[disease_start:disease_end]
+                if query_crop and has_conflicting_crop_heading(
+                    chunk.text, query_crop, position=disease_start
+                ):
+                    return False
+                return (
+                    RetrievalService._matches_named_disease(
+                        disease_context, named_disease_terms
+                    )
+                    and RetrievalService._has_requested_disease_evidence(
+                        disease_context.lower(), query
+                    )
+                )
             crop_terms = {
                 "rice": ("rice", "paddy", "dhan"),
                 "cotton": ("cotton", "kapas"),
@@ -489,21 +556,7 @@ class RetrievalService:
     @staticmethod
     def _named_disease_terms(query: str) -> List[str]:
         """Extract specific disease names so generic disease passages do not fill results."""
-        disease_terms = (
-            "blast", "tikka", "blight", "rust", "wilt", "mildew", "rot",
-            "smut", "anthracnose", "cercospora", "damping off", "leaf spot",
-            "brown spot", "leaf curl", "mosaic",
-        )
-        query_lower = query.lower()
-        matched_terms = [
-            term for term in disease_terms
-            if re.search(rf"\b{re.escape(term)}\b", query_lower)
-        ]
-        if "tikka" in matched_terms:
-            matched_terms = [
-                term for term in matched_terms if term != "leaf spot"
-            ]
-        return matched_terms
+        return query_service.extract_disease_terms(query)
 
     @staticmethod
     def _named_pest_terms(query: str) -> List[str]:
@@ -737,13 +790,48 @@ class RetrievalService:
         if intent == "disease":
             terms = RetrievalService._named_disease_terms(query)
             focus = "disease symptoms prevention management " + " ".join(terms)
+            if any(term in terms for term in ("ymv", "ymd", "mymiv", "mymv")):
+                focus += (
+                    " soybean yellow mosaic virus yellow mosaic disease YMV "
+                    "MYMIV MYMV Mungbean Yellow Mosaic India Virus "
+                    "Mungbean Yellow Mosaic Virus whitefly vector "
+                    "Bemisia tabaci seed treatment"
+                )
+            elif "tikka" in terms:
+                focus += (
+                    " groundnut Tikka early leaf spot late leaf spot "
+                    "leaf lesions symptoms cultural integrated management "
+                    "sanitation rotation Trichoderma"
+                )
         elif intent == "pest":
             terms = RetrievalService._named_pest_terms(query)
             focus = "pest monitoring control management " + " ".join(terms)
+            if any(term in terms for term in ("armyworm", "spodoptera")):
+                focus += (
+                    " fall armyworm Spodoptera frugiperda maize whorl "
+                    "egg masses larvae integrated pest management"
+                )
         elif intent == "irrigation":
-            focus = "irrigation water management schedule " + query
+            focus = (
+                "irrigation water management schedule dry spell water stress "
+                "critical crop growth stages drainage " + query
+            )
         elif intent == "nutrient_management":
-            focus = "crop nutrient fertilizer management " + query
+            focus = (
+                "crop nutrient fertilizer NPK nitrogen phosphorus potassium "
+                "soil test basal application " + query
+            )
+        elif intent == "weed":
+            focus = (
+                "weed identification species grassy sedge broadleaf hand weeding "
+                "intercultivation herbicide weed management " + query
+            )
+        elif intent == "harvesting":
+            focus = (
+                "harvest harvesting harvest time maturity indicator mature crop "
+                "physiological maturity days after sowing picking threshing "
+                + query
+            )
         else:
             focus = query
         return " ".join(value for value in [*context, focus] if value)
@@ -775,7 +863,7 @@ class RetrievalService:
             if re.search(rf"\b{re.escape(term)}\b", text_lower):
                 return True
             if term == "tikka" and re.search(
-                r"\b(early|late|groundnut|peanut)?\s*leaf\s*spots?\b",
+                r"\b(?:early|late|groundnut|peanut)?\s*leaf\s*spots?\b",
                 text_lower,
             ):
                 return True
@@ -800,8 +888,11 @@ class RetrievalService:
             query_lower,
         ):
             terms.extend(
-                ("control", "manage", "management", "treatment", "prevent",
-                 "spray", "fungicide", "sanitation", "seed treatment")
+                (
+                    "control", "managed", "treatment", "prevent", "prevention",
+                    "spray", "fungicide", "sanitation", "seed treatment",
+                    "remove", "rotate", "resistant", "intercrop",
+                )
             )
         return tuple(terms)
 
@@ -818,8 +909,9 @@ class RetrievalService:
                 for match in re.finditer(r"\bleaf\s*spots?\b", content):
                     windows.append(content[max(0, match.start() - 180):match.end() + 180])
             return any(
-                any(task_term in window for task_term in task_terms)
+                re.search(rf"\b{re.escape(task_term)}\b", window)
                 for window in windows
+                for task_term in task_terms
             )
         return any(term in content for term in RetrievalService._disease_evidence_terms())
 
@@ -848,16 +940,9 @@ class RetrievalService:
         if len(requested_intents) > 1:
             ranked_by_intent = []
             for requested_intent in requested_intents:
-                focused_query = self._intent_search_query(
-                    query=query,
-                    crop=crop,
-                    location=location,
-                    growth_stage=growth_stage,
-                    intent=requested_intent,
-                )
                 ranked_by_intent.append(
                     self.retrieve(
-                        query=focused_query,
+                        query=query,
                         crop=crop,
                         top_k=k,
                         intent=requested_intent,
@@ -870,30 +955,18 @@ class RetrievalService:
                     )
                 )
 
-            fused = self._fuse_ranked_candidates(
-                ranked_by_intent,
-                top_k=sum(len(ranked) for ranked in ranked_by_intent),
-            )
-            intent_frontier = []
-            for requested_intent, ranked in zip(
-                requested_intents, ranked_by_intent
-            ):
-                first_match = next(
-                    (
-                        chunk for chunk in ranked
-                        if self._matches_intent(
-                            chunk, requested_intent, query, growth_stage
-                        )
-                    ),
-                    None,
-                )
-                if first_match is not None and first_match not in intent_frontier:
-                    intent_frontier.append(first_match)
-            ordered = intent_frontier + [
-                chunk for chunk in fused
-                if chunk not in intent_frontier
-            ]
-            return self._select_diverse(ordered, k, query, requested_intents)
+            balanced: List[RetrievedChunk] = []
+            seen = set()
+            for rank in range(max((len(ranked) for ranked in ranked_by_intent), default=0)):
+                for ranked in ranked_by_intent:
+                    if rank >= len(ranked):
+                        continue
+                    chunk = ranked[rank]
+                    key = chunk.chunk_id or chunk.text
+                    if key not in seen:
+                        seen.add(key)
+                        balanced.append(chunk)
+            return self._select_diverse(balanced, k, query, requested_intents)
 
         candidate_k = max(
             k,
@@ -901,13 +974,28 @@ class RetrievalService:
                 20 if (
                     "disease" in requested_intents
                     or "irrigation" in requested_intents
+                    or "harvesting" in requested_intents
                     or len(requested_intents) > 1
                 ) else 10
             ),
         )
         normalized_crop = normalize_crop_name(crop)
+        retrieval_query = (
+            self._intent_search_query(
+                query=query,
+                crop=crop,
+                location=location,
+                growth_stage=growth_stage,
+                intent=requested_intents[0],
+            )
+            if (
+                retrieval_mode != "baseline"
+                and requested_intents[0] != "general"
+            )
+            else query
+        )
 
-        query_vector = self.embedding.embed_query(query)
+        query_vector = self.embedding.embed_query(retrieval_query)
 
         if not query_vector:
             return []
@@ -939,13 +1027,17 @@ class RetrievalService:
             )
         if hybrid is None:
             hybrid = retrieval_mode != "baseline"
-        lexical_results = self._lexical_search(query, normalized_crop, candidate_k) if hybrid else []
+        lexical_results = self._lexical_search(
+            retrieval_query, normalized_crop, candidate_k
+        ) if hybrid else []
         results = (
             self._fuse_candidates(semantic_results, lexical_results, candidate_k)
             if hybrid else semantic_results
         )
         if hybrid and normalized_crop and len(results) < candidate_k:
-            fallback_results = self._lexical_search(query, None, candidate_k)
+            fallback_results = self._lexical_search(
+                retrieval_query, None, candidate_k
+            )
             known_ids = {chunk.chunk_id for chunk in results if chunk.chunk_id}
             results.extend(
                 chunk for chunk in fallback_results
@@ -962,6 +1054,7 @@ class RetrievalService:
                     normalized_crop,
                     query,
                     self._previous_chunk_context(chunk),
+                    self._section_crop_for_chunk(chunk),
                 )
             ]
 
@@ -1014,7 +1107,9 @@ class RetrievalService:
         if rerank is None:
             rerank = settings.reranker_enabled and retrieval_mode != "baseline"
         if rerank and retrieval_mode != "baseline":
-            filtered = self._rerank(query, filtered, force=rerank is True)
+            filtered = self._rerank(
+                retrieval_query, filtered, force=rerank is True
+            )
         if len(requested_intents) > 1 and retrieval_mode != "baseline":
             covered: List[RetrievedChunk] = []
             for requested_intent in requested_intents:

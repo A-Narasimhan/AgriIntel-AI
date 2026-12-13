@@ -1,0 +1,17 @@
+CREATE TABLE farmer_interactions (
+                    interaction_id TEXT PRIMARY KEY,
+                    timestamp TEXT NOT NULL,
+                    query TEXT NOT NULL,
+                    crop TEXT NOT NULL,
+                    location TEXT,
+                    intent TEXT,
+                    crop_stage TEXT,
+                    weather_summary TEXT,
+                    advisory TEXT NOT NULL,
+                    evidence_grounded INTEGER NOT NULL,
+                    source_count INTEGER NOT NULL,
+                    raw_sources_json TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+
+Current row count: 892

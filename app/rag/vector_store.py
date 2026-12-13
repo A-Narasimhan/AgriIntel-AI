@@ -4,6 +4,7 @@ Supports crop-specific metadata filtering and provenance preservation.
 """
 
 from typing import List, Dict, Any, Optional
+from collections import Counter
 import chromadb
 from chromadb.config import Settings as ChromaSettings
 
@@ -180,6 +181,26 @@ class ChromaVectorStore:
     def count(self) -> int:
         """Return total number of chunks currently indexed."""
         return self._collection.count()
+
+    def counts_by_crop(self, crops: List[str]) -> Dict[str, int]:
+        """Count indexed vectors by their stored crop metadata."""
+        total = self._collection.count()
+        counts = {normalize_crop_name(crop) or crop: 0 for crop in crops}
+        if total == 0:
+            return counts
+
+        rows = self._collection.get(
+            include=["metadatas"],
+            limit=total,
+        )
+        crop_counts = Counter(
+            normalize_crop_name(metadata.get("crop"))
+            for metadata in (rows.get("metadatas") or [])
+            if metadata and metadata.get("crop")
+        )
+        for crop in counts:
+            counts[crop] = crop_counts.get(crop, 0)
+        return counts
 
     def all_chunks(self) -> List[RetrievedChunk]:
         """Return the indexed corpus for local lexical retrieval."""

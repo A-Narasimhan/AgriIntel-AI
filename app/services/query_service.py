@@ -11,11 +11,14 @@ from app.rag.metadata import normalize_crop_name
 
 
 CROP_KEYWORD_PATTERNS = {
-    "rice": [r"\brice\b", r"\bpaddy\b", r"\bdhan\b"],
-    "cotton": [r"\bcotton\b", r"\bkapas\b", r"\bpatti\b"],
-    "maize": [r"\bmaize\b", r"\bcorn\b", r"\bmakkai?\b"],
-    "groundnut": [r"\bgroundnut\b", r"\bpeanut\b", r"\bmungphali\b"],
-    "soybean": [r"\bsoybeans?\b", r"\bsoya\b"],
+    "rice": [r"\brice\b", r"\bpaddy\b", r"\bdhan\b", r"\boryza sativa\b"],
+    "cotton": [r"\bcotton\b", r"\bkapas\b", r"\bpatti\b", r"\bgossypium\b"],
+    "maize": [r"\bmaize\b", r"\bcorn\b", r"\bmakkai?\b", r"\bzea mays\b"],
+    "groundnut": [
+        r"\bgroundnut\b", r"\bpeanut\b", r"\bmungphali\b",
+        r"\barachis hypogaea\b",
+    ],
+    "soybean": [r"\bsoybeans?\b", r"\bsoya\b", r"\bglycine max\b"],
 }
 
 UNSUPPORTED_CROP_KEYWORD_PATTERNS = {
@@ -44,7 +47,8 @@ INTENT_KEYWORD_PATTERNS = {
     "disease": [
         r"\bdiseases?\b", r"\bfung(us|al)\b", r"\bblights?\b", r"\bblasts?\b",
         r"\brots?\b", r"\brusts?\b", r"\bspots?\b", r"\bmosaics?\b", r"\bwilts?\b",
-        r"\bmildews?\b", r"\byellowing\b", r"\bleaf curl\b", r"\btikka\b"
+        r"\bmildews?\b", r"\byellowing\b", r"\bleaf curl\b", r"\btikka\b",
+        r"\bviruses?\b", r"\bymv\b", r"\bmymiv\b", r"\bmymv\b",
     ],
     "irrigation": [
         r"\birrigat(?:e|es|ed|ing|ion|ions)\b", r"\bwater(ing)?\b", r"\bdrought\b", r"\bmoisture\b",
@@ -62,7 +66,9 @@ INTENT_KEYWORD_PATTERNS = {
         r"\btransplanting\b", r"\bnursery\b", r"\bland prep(aration)?\b"
     ],
     "harvesting": [
-        r"\bharvest(ing)?\b", r"\byield\b", r"\bmaturity\b", r"\bstorage\b"
+        r"\bharvest(?:ed|ing)?\b", r"\bpick(?:ed|ing)?\b",
+        r"\bthresh(?:ed|ing)?\b", r"\byield\b", r"\bmaturity\b",
+        r"\bstorage\b", r"\bripen(?:ing|ed)?\b"
     ],
     "weather": [
         r"\brain(fall)?\b", r"\btemperature\b", r"\bfrost\b", r"\bweather\b", r"\bheat wave\b"
@@ -137,6 +143,75 @@ class QueryUnderstandingService:
             for intent, patterns in INTENT_KEYWORD_PATTERNS.items()
             if any(re.search(pattern, q_lower) for pattern in patterns)
         ] or ["general"]
+
+    @staticmethod
+    def extract_disease_terms(query: str) -> list[str]:
+        """Return specific disease aliases without collapsing YMV into generic mosaic."""
+        query_lower = re.sub(r"\s+", " ", query.lower().replace("-", " "))
+        if re.search(
+            r"\b(?:yellow mosaic|ymv|ymd|mymiv|mymv)\b",
+            query_lower,
+        ):
+            return [
+                "yellow mosaic",
+                "yellow mosaic virus",
+                "yellow mosaic disease",
+                "ymv",
+                "ymd",
+                "mymiv",
+                "mymv",
+            ]
+        if re.search(
+            r"\b(?:tikka|early leaf spots?|late leaf spots?)\b",
+            query_lower,
+        ) and re.search(r"\b(?:groundnut|peanut|arachis hypogaea)\b", query_lower):
+            return ["tikka", "early leaf spot", "late leaf spot", "leaf spot"]
+
+        disease_terms = (
+            "blast", "tikka", "blight", "rust", "wilt", "mildew", "rot",
+            "smut", "anthracnose", "cercospora", "damping off", "leaf spot",
+            "brown spot", "leaf curl", "mosaic",
+        )
+        matched = [
+            term
+            for term in disease_terms
+            if re.search(rf"\b{re.escape(term)}\b", query_lower)
+        ]
+        if "tikka" in matched:
+            return [term for term in matched if term != "leaf spot"]
+        return matched
+
+    @staticmethod
+    def disease_evidence_bounds(
+        text: str,
+        query: str,
+    ) -> Optional[Tuple[int, int]]:
+        """Locate the soybean yellow-mosaic passage, excluding adjacent diseases."""
+        query_lower = query.lower()
+        if not re.search(
+            r"\b(?:yellow mosaic|ymv|ymd|mymiv|mymv)\b",
+            query_lower,
+        ):
+            return None
+
+        target = re.search(
+            r"\b(?:ymd\s+caused\s+by|yellow\s+mosaic|mymiv|mymv|ymv)\b",
+            text,
+            re.IGNORECASE,
+        )
+        if not target:
+            return None
+
+        next_heading = re.search(
+            r"\b\d{1,2}\.\s+[A-Z][a-z]+",
+            text[target.end():],
+        )
+        end = (
+            target.end() + next_heading.start()
+            if next_heading
+            else len(text)
+        )
+        return target.start(), end
 
     @staticmethod
     def extract_topics(query: str) -> list[str]:

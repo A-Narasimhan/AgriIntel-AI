@@ -1,15 +1,70 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { DatabaseIcon, LayersIcon, ShieldCheckIcon, CheckCircleIcon } from './Icons'
 
 const CROPS_META = [
-  { name: 'Rice', institute: 'ICAR National Advisory', chunks: '313 chunks' },
-  { name: 'Cotton', institute: 'ICAR & CICR Technical', chunks: '164 chunks' },
-  { name: 'Maize', institute: 'ICAR National Advisory', chunks: '261 chunks' },
-  { name: 'Groundnut', institute: 'ICAR & DGR Bulletins', chunks: '360 chunks' },
-  { name: 'Soybean', institute: 'ICAR National Advisory', chunks: '107 chunks' },
+  { name: 'Rice', crop: 'rice', institute: 'ICAR National Advisory' },
+  { name: 'Cotton', crop: 'cotton', institute: 'ICAR & CICR Technical' },
+  { name: 'Maize', crop: 'maize', institute: 'ICAR National Advisory' },
+  { name: 'Groundnut', crop: 'groundnut', institute: 'ICAR & DGR Bulletins' },
+  { name: 'Soybean', crop: 'soybean', institute: 'ICAR National Advisory' },
 ]
 
-export default function KnowledgeBaseStatus() {
+export default function KnowledgeBaseStatus({ apiBase = '' }) {
+  const [counts, setCounts] = useState(null)
+  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [retryAttempt, setRetryAttempt] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadCounts() {
+      setLoading(true)
+      setCounts(null)
+      try {
+        const response = await fetch(`${apiBase}/crops`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) {
+          throw new Error(
+            response.status === 502
+              ? 'The API gateway returned HTTP 502. Check that the FastAPI backend is running, then retry.'
+              : `The knowledge base API returned HTTP ${response.status}. Check the backend, then retry.`,
+          )
+        }
+        const data = await response.json()
+        const knowledgeBaseCounts = data?.knowledge_base_counts
+        if (
+          !knowledgeBaseCounts
+          || !Number.isInteger(knowledgeBaseCounts.total_vectors)
+          || !knowledgeBaseCounts.vectors_by_crop
+          || !CROPS_META.every(crop =>
+            Number.isInteger(knowledgeBaseCounts.vectors_by_crop[crop.crop])
+          )
+        ) {
+          throw new Error('Knowledge base count data is unavailable.')
+        }
+        setCounts(knowledgeBaseCounts)
+        setLoadError('')
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          setLoadError(
+            error instanceof TypeError
+              ? 'Could not connect to the knowledge base API. Check the FastAPI backend, then retry.'
+              : error.message || 'Unable to load knowledge base counts.',
+          )
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadCounts()
+    return () => controller.abort()
+  }, [apiBase, retryAttempt])
+
   return (
     <div className="card kb-status-card">
       <div className="card-header">
@@ -17,7 +72,9 @@ export default function KnowledgeBaseStatus() {
           <DatabaseIcon size={16} className="card-icon text-emerald" />
           <h3 className="card-title">Curated Knowledge Base</h3>
         </div>
-        <span className="badge badge-emerald">1,205 Chunks</span>
+        <span className="badge badge-emerald">
+          {counts ? `${counts.total_vectors.toLocaleString()} Chunks` : loadError ? 'Counts unavailable' : loading ? 'Loading counts…' : 'Counts unavailable'}
+        </span>
       </div>
 
       <div className="kb-description">
@@ -32,10 +89,30 @@ export default function KnowledgeBaseStatus() {
               <span className="kb-crop-name">{crop.name}</span>
               <span className="kb-crop-institute">{crop.institute}</span>
             </div>
-            <span className="kb-crop-chunks">{crop.chunks}</span>
+            <span className="kb-crop-chunks">
+              {counts
+                ? `${(counts.vectors_by_crop[crop.crop] ?? 0).toLocaleString()} chunks`
+                : loadError
+                  ? 'Unavailable'
+                  : loading
+                    ? 'Loading…'
+                    : 'Unavailable'}
+            </span>
           </div>
         ))}
       </div>
+      {loadError && (
+        <div className="kb-count-error" role="status">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setRetryAttempt(attempt => attempt + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="kb-tech-footer">
         <div className="kb-tech-item">

@@ -1,0 +1,12 @@
+flowchart TD
+  I[Farmer query and context] --> E[Extract crop, intents, growth stage]
+  E --> S[Semantic query embedding]
+  E --> X[Lexical topic search]
+  S --> H[Hybrid candidate pool]
+  X --> H
+  H --> F[Crop metadata filtering]
+  F --> P[Intent and disease/aspect checks]
+  P --> G[Regional scope and stage checks]
+  G --> N[Non-advisory structure and chemical-dose checks]
+  N -->|supported| O[Validated chunks and source metadata]
+  N -->|partial or insufficient| A[Partial support or abstention]

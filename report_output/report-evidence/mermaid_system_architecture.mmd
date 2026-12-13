@@ -1,0 +1,11 @@
+flowchart LR
+  U[User / React Vite Frontend] -->|POST /advisory| A[FastAPI]
+  A --> Q[Query Understanding]
+  Q --> R[Retrieval Service]
+  R --> C[(ChromaDB)]
+  Q --> W[Open-Meteo Weather]
+  R --> V[Evidence and Regional Validation]
+  W --> L[LLM / Offline Grounded Synthesis]
+  V --> L
+  L --> S[(SQLite farmer_interactions)]
+  L --> U

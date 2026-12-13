@@ -1,0 +1,22 @@
+{
+  "branch": "integration/audit-consolidated",
+  "commit": "b8583b366181c95cfa050832048cef6fbe28f43a",
+  "working_tree_status": "M app/api/advisory.py\n M app/core/schemas.py\n M app/rag/metadata.py\n M app/services/llm_service.py\n M app/services/retrieval_service.py\n M frontend/src/components/AdvisoryCard.jsx\n M frontend/src/components/ResponseContextCard.jsx\n M frontend/src/index.css\n M scripts/evaluate_retrieval.py\n M tests/test_advisory_pipeline.py\n M tests/test_evaluate_retrieval.py\n M tests/test_retrieval_service.py\n?? BASELINE_KB_RECONCILIATION_20261030.md\n?? CHROMADB_ID_DRIFT_ANALYSIS_20261030.md\n?? KB_INGESTION_ARCHITECTURE_PROPOSAL.md\n?? app/services/evidence_validation.py\n?? app/services/llm_service.py.bak\n?? data/baseline_vector_inventory_20261030.json\n?? data/chroma_backup_20261015_185618/\n?? data/chroma_id_drift_analysis_20261030.json\n?? data/chroma_rollback/\n?? data/evaluation/RETRIEVAL_FAILURE_ANALYSIS.md\n?? data/evaluation/annotation_review/\n?? data/evaluation/configured_results/\n?? data/evaluation/pilot_25_queries.json\n?? data/evaluation/pilot_results/\n?? data/evaluation/retrieval_annotation_template.csv\n?? data/evaluation/retrieval_results.csv\n?? data/evaluation/retrieval_results.json\n?? data/evaluation/runs/\n?? diagnostics/\n?? docs/RETRIEVAL_EVALUATION_REPORT.md\n?? docs/RETRIEVAL_QUALITY_AUDIT.md\n?? docs/pilot_annotation_qc_summary.md\n?? docs/research/\n?? fix_llm_method.py\n?? \"ntent review_diff.txt\"\n?? report_output/\n?? scripts/annotate_pilot.py\n?? scripts/evaluate_publication_readiness.py\n?? scripts/review_pilot_qc.py\n?? tests/test_evaluate_publication_readiness.py\n?? tests/test_human_qc_interface.py",
+  "test_return_code": 0,
+  "frontend_build_return_code": 0,
+  "project_title": "AgriIntel AI: Smart Agricultural Advisory and Dataset Generation from Farmer Queries and Weather Intelligence",
+  "scope": [
+    "FastAPI backend advisory and retrieval APIs",
+    "React/Vite farmer-facing frontend",
+    "Five configured crops: rice, cotton, maize, groundnut, soybean",
+    "Persistent local ChromaDB and SQLite interaction storage",
+    "Open-Meteo weather context",
+    "Grounding and evidence-validation checks"
+  ],
+  "non_claimed_scope": [
+    "No verified soil-moisture sensor or IoT integration",
+    "No verified mobile deployment",
+    "No verified yield, water-savings, or farmer-adoption measurements",
+    "No verified multilingual or offline-voice features"
+  ]
+}
