@@ -7,12 +7,29 @@ import {
   MapPinIcon,
   CalendarIcon,
   InfoIcon,
-  SunIcon
+  SunIcon,
+  AlertTriangleIcon,
 } from './Icons'
 
-export default function WeatherCard({ weather }) {
+const SPRAY_BADGE_MAP = {
+  favorable: { label: 'Spray: Relatively calm', className: 'badge-emerald' },
+  caution_wind: { label: 'Spray: Wind caution', className: 'badge-amber' },
+  avoid_rain: { label: 'Spray: Avoid (rain risk)', className: 'badge-rose' },
+  unknown: { label: 'Spray: Unverified', className: 'badge-neutral' },
+}
+
+export default function WeatherCard({ weather, weatherReason }) {
   if (!weather || weather.is_available !== true) {
-    const unavailableLabel = weather?.is_available === false ? 'Unavailable' : 'Not returned'
+    const isSkipped = weather?.weather_policy === 'skipped_not_relevant'
+    const isMissingLocation = weather?.weather_policy === 'location_missing'
+    const unavailableLabel = isSkipped
+      ? 'Skipped (Intent-Aware)'
+      : isMissingLocation
+        ? 'Location Required'
+        : weather?.is_available === false
+          ? 'Unavailable'
+          : 'Not returned'
+
     return (
       <div className="card weather-card">
         <div className="card-header">
@@ -20,17 +37,25 @@ export default function WeatherCard({ weather }) {
             <MapPinIcon size={16} className="card-icon text-muted" />
             <h3 className="card-title">Weather Information</h3>
           </div>
-          <span className="badge badge-neutral">{unavailableLabel}</span>
+          <span className={`badge ${isSkipped ? 'badge-blue' : 'badge-neutral'}`}>{unavailableLabel}</span>
         </div>
         <div className="weather-fallback-box">
           <InfoIcon size={16} className="fallback-icon" />
           <p className="fallback-text">
-            {weather?.note || 'Weather information is unavailable for this advisory.'}
+            {weather?.relevance_reason || weatherReason || weather?.note || 'Weather information is unavailable for this advisory.'}
           </p>
         </div>
+        {weather?.disease_diagnosis_disclaimer && (
+          <div className="weather-disease-disclaimer">
+            <AlertTriangleIcon size={14} className="text-amber" />
+            <span>{weather.disease_diagnosis_disclaimer}</span>
+          </div>
+        )}
       </div>
     )
   }
+
+  const sprayMeta = weather.spray_suitability ? SPRAY_BADGE_MAP[weather.spray_suitability] : null
 
   return (
     <div className="card weather-card">
@@ -41,11 +66,18 @@ export default function WeatherCard({ weather }) {
             {weather.location ? `Meteorological Context — ${weather.location}` : 'Weather Information'}
           </h3>
         </div>
-        <div className="badge badge-emerald">
-          <span className="status-indicator-dot dot-live" />
-          <span>Open-Meteo Live</span>
+        <div className="weather-header-badges">
+          {sprayMeta && <span className={`badge ${sprayMeta.className}`}>{sprayMeta.label}</span>}
+          <div className="badge badge-emerald">
+            <span className="status-indicator-dot dot-live" />
+            <span>Open-Meteo Live</span>
+          </div>
         </div>
       </div>
+
+      {(weather.relevance_reason || weatherReason) && (
+        <p className="weather-relevance-note">{weather.relevance_reason || weatherReason}</p>
+      )}
 
       <div className="weather-metrics-grid">
         {weather.temperature != null && (
@@ -101,6 +133,40 @@ export default function WeatherCard({ weather }) {
         )}
       </div>
 
+      {weather.spray_advisory && (
+        <div className={`inline-alert ${weather.spray_suitability === 'favorable' ? 'inline-alert-success' : 'inline-alert-warn'}`}>
+          <InfoIcon size={15} />
+          <span>{weather.spray_advisory}</span>
+        </div>
+      )}
+
+      {weather.forecast_days?.length > 0 && (
+        <div className="forecast-days-grid">
+          {weather.forecast_days.map(day => (
+            <div key={day.date} className="forecast-day-tile">
+              <div className="forecast-day-date">{day.date}</div>
+              <div className="forecast-day-row">
+                <span>Temp</span>
+                <strong>{day.temp_min ?? '—'}° – {day.temp_max ?? '—'}°C</strong>
+              </div>
+              <div className="forecast-day-row">
+                <span>Rain</span>
+                <strong>
+                  {day.precipitation_sum ?? '—'} mm
+                  {day.precipitation_probability_max != null ? ` (${day.precipitation_probability_max}%)` : ''}
+                </strong>
+              </div>
+              {day.wind_speed_max != null && (
+                <div className="forecast-day-row">
+                  <span>Max Wind</span>
+                  <strong>{day.wind_speed_max} km/h</strong>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="weather-footer">
         {weather.condition && (
           <div className="weather-condition-pill">
@@ -116,17 +182,13 @@ export default function WeatherCard({ weather }) {
           </div>
         )}
       </div>
-      {weather.temperature == null &&
-        weather.humidity == null &&
-        weather.precipitation == null &&
-        weather.wind_speed == null &&
-        !weather.condition &&
-        !weather.forecast_summary && (
-          <div className="weather-fallback-box">
-            <InfoIcon size={16} className="fallback-icon" />
-            <p className="fallback-text">No weather measurements were returned.</p>
-          </div>
-        )}
+
+      {weather.disease_diagnosis_disclaimer && (
+        <div className="weather-disease-disclaimer">
+          <AlertTriangleIcon size={14} className="text-amber" />
+          <span>{weather.disease_diagnosis_disclaimer}</span>
+        </div>
+      )}
     </div>
   )
 }

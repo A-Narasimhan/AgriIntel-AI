@@ -11,6 +11,9 @@ from app.core.config import settings
 from app.core.schemas import HealthResponse
 from app.api.retrieval import router as retrieval_router
 from app.api.advisory import router as advisory_router
+from app.api.auth import router as auth_router
+from app.api.farmer import router as farmer_router
+from app.api.decision_support import router as decision_support_router
 
 router = APIRouter()
 
@@ -29,5 +32,8 @@ def health_check() -> HealthResponse:
     )
 
 # Include feature sub-routers
+router.include_router(auth_router)
+router.include_router(farmer_router)
+router.include_router(decision_support_router)
 router.include_router(retrieval_router)
 router.include_router(advisory_router)

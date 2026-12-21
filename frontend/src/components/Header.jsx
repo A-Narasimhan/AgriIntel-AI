@@ -1,7 +1,14 @@
 import React from 'react'
-import { SproutIcon, DatabaseIcon, ShieldCheckIcon } from './Icons'
+import { SproutIcon, ShieldCheckIcon } from './Icons'
 
-export default function Header() {
+export default function Header({ activeTab, onTabChange, farmer, onOpenAuth, onLogout }) {
+  const tabs = [
+    { id: 'advisory', label: 'Advisory' },
+    { id: 'irrigation', label: 'Irrigation Support' },
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'profile', label: 'Profile' },
+  ]
+
   return (
     <header className="app-header">
       <div className="header-left">
@@ -20,16 +27,40 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="header-right">
-        <div className="header-status-pill">
-          <DatabaseIcon size={14} className="status-icon" />
-          <span className="status-label">ICAR RAG Infrastructure</span>
-        </div>
+      <nav className="header-nav" aria-label="Primary navigation">
+        {tabs.map(tab => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`header-nav-btn ${activeTab === tab.id ? 'header-nav-btn-active' : ''}`}
+            onClick={() => onTabChange(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-        <div className="header-project-pill">
-          <ShieldCheckIcon size={14} className="project-icon" />
-          <span className="project-text">Major Project Evaluation</span>
-        </div>
+      <div className="header-right">
+        {farmer ? (
+          <div className="header-user-group">
+            <div className="header-status-pill" title={farmer.email}>
+              <ShieldCheckIcon size={14} className="text-emerald" />
+              <span className="status-label">{farmer.full_name}</span>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onLogout}>
+              Logout
+            </button>
+          </div>
+        ) : (
+          <div className="header-user-group">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenAuth('login')}>
+              Sign In
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => onOpenAuth('register')}>
+              Register
+            </button>
+          </div>
+        )}
       </div>
     </header>
   )

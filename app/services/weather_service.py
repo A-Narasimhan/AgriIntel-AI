@@ -6,11 +6,11 @@ Distinguishes dynamic weather from static agricultural knowledge base evidence.
 Handles timeouts, connection errors, and invalid locations gracefully without crashing.
 """
 
-from typing import Optional, Dict, Any, Tuple
+from typing import Optional, Dict, Any, Tuple, List
 import httpx
 
 from app.core.config import settings
-from app.core.schemas import WeatherContext
+from app.core.schemas import DailyForecast, WeatherContext
 
 
 # WMO Weather interpretation codes (WW)
@@ -78,7 +78,13 @@ class WeatherService:
 
         return None
 
-    async def get_weather(self, location_name: Optional[str]) -> WeatherContext:
+    async def get_weather(
+        self,
+        location_name: Optional[str],
+        weather_policy: Optional[str] = "included",
+        relevance_reason: Optional[str] = None,
+        disease_disclaimer: Optional[str] = None,
+    ) -> WeatherContext:
         """
         Fetch real-time weather and forecast for agricultural advisory.
         Always returns a valid WeatherContext, even on network/API failure.
@@ -87,6 +93,9 @@ class WeatherService:
             return WeatherContext(
                 location="Not specified",
                 is_available=False,
+                weather_policy="location_missing",
+                relevance_reason=relevance_reason,
+                disease_diagnosis_disclaimer=disease_disclaimer,
                 note="No location provided. Weather-specific advisory was not applied."
             )
 
@@ -95,6 +104,9 @@ class WeatherService:
             return WeatherContext(
                 location=location_name,
                 is_available=False,
+                weather_policy="unavailable",
+                relevance_reason=relevance_reason,
+                disease_diagnosis_disclaimer=disease_disclaimer,
                 note=f"Could not locate '{location_name}'. Weather information is currently unavailable."
             )
 
@@ -104,7 +116,7 @@ class WeatherService:
             "latitude": lat,
             "longitude": lon,
             "current": "temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m",
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
+            "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max",
             "timezone": "auto",
             "forecast_days": 3,
         }
@@ -118,6 +130,9 @@ class WeatherService:
                         latitude=lat,
                         longitude=lon,
                         is_available=False,
+                        weather_policy="unavailable",
+                        relevance_reason=relevance_reason,
+                        disease_diagnosis_disclaimer=disease_disclaimer,
                         note=f"Weather API returned status code {resp.status_code}."
                     )
 
@@ -128,8 +143,9 @@ class WeatherService:
                 wmo_code = current.get("weather_code", 0)
                 condition_desc = WMO_CODE_MAP.get(wmo_code, "Partly cloudy")
 
-                # Generate concise agricultural forecast summary
+                # Generate concise agricultural forecast summary + structured days
                 forecast_summary = self._summarize_forecast(daily)
+                forecast_days, total_rain, max_wind = self._parse_daily_forecast(daily)
 
                 return WeatherContext(
                     location=resolved_name,
@@ -141,6 +157,12 @@ class WeatherService:
                     wind_speed=current.get("wind_speed_10m"),
                     condition=condition_desc,
                     forecast_summary=forecast_summary,
+                    forecast_days=forecast_days,
+                    total_forecast_rain_mm=total_rain,
+                    max_wind_speed_kmh=max_wind,
+                    weather_policy=weather_policy or "included",  # type: ignore[arg-type]
+                    relevance_reason=relevance_reason,
+                    disease_diagnosis_disclaimer=disease_disclaimer,
                     is_available=True,
                     note="Live Open-Meteo weather retrieved."
                 )
@@ -151,6 +173,9 @@ class WeatherService:
                 latitude=lat,
                 longitude=lon,
                 is_available=False,
+                weather_policy="unavailable",
+                relevance_reason=relevance_reason,
+                disease_diagnosis_disclaimer=disease_disclaimer,
                 note="Weather API request timed out. Proceeding with static agricultural evidence."
             )
         except Exception as e:
@@ -159,8 +184,43 @@ class WeatherService:
                 latitude=lat,
                 longitude=lon,
                 is_available=False,
+                weather_policy="unavailable",
+                relevance_reason=relevance_reason,
+                disease_diagnosis_disclaimer=disease_disclaimer,
                 note=f"Weather fetch error: {str(e)}. Proceeding without weather context."
             )
+
+    def _parse_daily_forecast(
+        self,
+        daily: Dict[str, Any],
+    ) -> Tuple[List[DailyForecast], Optional[float], Optional[float]]:
+        """Parse structured 3-day Open-Meteo daily forecast arrays safely."""
+        dates = daily.get("time", []) or []
+        precips = daily.get("precipitation_sum", []) or []
+        precip_probs = daily.get("precipitation_probability_max", []) or []
+        temp_maxs = daily.get("temperature_2m_max", []) or []
+        temp_mins = daily.get("temperature_2m_min", []) or []
+        wind_maxs = daily.get("wind_speed_10m_max", []) or []
+
+        def _at(arr: list, idx: int):
+            return arr[idx] if idx < len(arr) else None
+
+        days: List[DailyForecast] = []
+        for idx, dt in enumerate(dates):
+            days.append(DailyForecast(
+                date=str(dt),
+                temp_max=_at(temp_maxs, idx),
+                temp_min=_at(temp_mins, idx),
+                precipitation_sum=_at(precips, idx),
+                precipitation_probability_max=_at(precip_probs, idx),
+                wind_speed_max=_at(wind_maxs, idx),
+            ))
+
+        valid_rains = [p for p in precips if p is not None]
+        total_rain = round(sum(valid_rains), 1) if valid_rains else None
+        valid_winds = [w for w in wind_maxs if w is not None]
+        max_wind = round(max(valid_winds), 1) if valid_winds else None
+        return days, total_rain, max_wind
 
     def _summarize_forecast(self, daily: Dict[str, Any]) -> str:
         """Create a human-readable 3-day agricultural weather forecast summary."""

@@ -59,6 +59,16 @@ class RetrievalResponse(BaseModel):
 # Weather
 # ---------------------------------------------------------
 
+class DailyForecast(BaseModel):
+    """Single-day forecast metrics returned by Open-Meteo."""
+    date: str
+    temp_max: Optional[float] = None
+    temp_min: Optional[float] = None
+    precipitation_sum: Optional[float] = None
+    precipitation_probability_max: Optional[float] = None
+    wind_speed_max: Optional[float] = None
+
+
 class WeatherContext(BaseModel):
     """Structured weather information for agricultural context."""
     location: str
@@ -70,8 +80,87 @@ class WeatherContext(BaseModel):
     wind_speed: Optional[float] = Field(None, description="Wind speed in km/h.")
     condition: Optional[str] = Field(None, description="Human-readable weather description.")
     forecast_summary: Optional[str] = Field(None, description="Brief 3-day forecast summary.")
+    forecast_days: List[DailyForecast] = Field(default_factory=list, description="Structured 3-day daily forecast.")
+    total_forecast_rain_mm: Optional[float] = Field(None, description="Sum of 3-day forecasted rainfall in mm.")
+    max_wind_speed_kmh: Optional[float] = Field(None, description="Peak forecasted wind speed in km/h over 3 days.")
+    spray_suitability: Optional[Literal["favorable", "caution_wind", "avoid_rain", "unknown"]] = Field(
+        None,
+        description="Operational wind/rain suitability assessment for spraying queries.",
+    )
+    spray_advisory: Optional[str] = Field(
+        None,
+        description="Wind/rain precaution note when spraying is evaluated.",
+    )
+    weather_policy: Optional[Literal["included", "skipped_not_relevant", "location_missing", "unavailable"]] = Field(
+        None,
+        description="Intent-aware weather policy outcome.",
+    )
+    relevance_reason: Optional[str] = Field(
+        None,
+        description="Explanation for why weather was included or skipped.",
+    )
+    disease_diagnosis_disclaimer: Optional[str] = Field(
+        None,
+        description="Explicit reminder that weather cannot independently diagnose crop diseases.",
+    )
     is_available: bool = Field(default=True, description="Whether live weather was successfully retrieved.")
     note: Optional[str] = Field(None, description="Fallback or status message.")
+
+
+# ---------------------------------------------------------
+# Irrigation Decision Support
+# ---------------------------------------------------------
+
+IrrigationOutcome = Literal[
+    "irrigation_recommended",
+    "irrigation_can_be_deferred",
+    "additional_information_required",
+]
+
+
+class DecisionRuleResult(BaseModel):
+    """Evaluation trace for a single explicit agronomic/weather decision rule."""
+    rule_id: str
+    label: str
+    status: Literal["met", "not_met", "missing"]
+    detail: str
+
+
+class IrrigationDecisionRequest(BaseModel):
+    """Request payload for standalone weather-aware irrigation decision support."""
+    crop: str = Field(..., min_length=2, description="Target crop (rice, cotton, maize, groundnut, soybean).")
+    crop_stage: Optional[str] = Field(None, description="Observed crop growth stage (e.g. flowering, vegetative, tillering).")
+    location: Optional[str] = Field(None, description="Farmer location for Open-Meteo weather retrieval.")
+    query: Optional[str] = Field(None, description="Optional farmer irrigation question.")
+    field_observation: Optional[str] = Field(
+        None,
+        max_length=500,
+        description="Optional manual farmer observation of field conditions (never invented by the system).",
+    )
+
+
+class IrrigationDecisionResponse(BaseModel):
+    """Structured evidence-grounded irrigation decision-support outcome."""
+    interaction_id: Optional[str] = None
+    timestamp: Optional[str] = None
+    crop: str
+    crop_stage: Optional[str] = None
+    location: Optional[str] = None
+    outcome: IrrigationOutcome
+    outcome_label: str
+    reasons: List[str] = Field(default_factory=list)
+    explanation: str
+    next_steps: List[str] = Field(default_factory=list)
+    missing_inputs: List[str] = Field(default_factory=list)
+    rules_evaluated: List[DecisionRuleResult] = Field(default_factory=list)
+    soil_moisture_notice: str = Field(
+        ...,
+        description="Explicit statement that soil moisture is not measured or invented without a sensor.",
+    )
+    field_observation_used: Optional[str] = None
+    weather: Optional[WeatherContext] = None
+    evidence_grounded: bool = False
+    sources: List["SourceReference"] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------
@@ -136,6 +225,22 @@ class AdvisoryResponse(BaseModel):
     )
     crop_stage: Optional[str] = None
     weather: Optional[WeatherContext] = None
+    weather_included: bool = Field(
+        default=False,
+        description="True when intent-aware policy fetched weather for this query.",
+    )
+    weather_policy: Optional[Literal["included", "skipped_not_relevant", "location_missing", "unavailable"]] = Field(
+        None,
+        description="Outcome of intent-aware weather selection.",
+    )
+    weather_reason: Optional[str] = Field(
+        None,
+        description="Reason weather was included or skipped for this query.",
+    )
+    irrigation_decision: Optional[IrrigationDecisionResponse] = Field(
+        None,
+        description="Structured irrigation decision support when query intent includes irrigation.",
+    )
     advisory: str
     sources: List[SourceReference]
     evidence_grounded: bool = Field(
@@ -161,6 +266,8 @@ class InteractionRecord(BaseModel):
     intent: Optional[str] = None
     crop_stage: Optional[str] = None
     weather_summary: Optional[str] = None
+    weather_policy: Optional[str] = None
+    irrigation_decision: Optional[Dict[str, Any]] = None
     advisory: str
     evidence_grounded: bool
     source_count: int
@@ -176,3 +283,87 @@ class InteractionListResponse(BaseModel):
     limit: int
     offset: int
     interactions: List[InteractionRecord]
+
+
+# ---------------------------------------------------------
+# Farmer Authentication, Profile & Dashboard
+# ---------------------------------------------------------
+
+class FarmerRegisterRequest(BaseModel):
+    """Registration payload for creating a new farmer account."""
+    email: str = Field(..., min_length=5, max_length=254, description="Farmer email address.")
+    password: str = Field(..., min_length=8, max_length=128, description="Password (min 8 chars, letter + digit).")
+    full_name: str = Field(..., min_length=2, max_length=120, description="Farmer full name.")
+    phone: Optional[str] = Field(None, max_length=32, description="Optional contact phone number.")
+    location: Optional[str] = Field(None, max_length=120, description="Default town, village, or district.")
+    state: Optional[str] = Field(None, max_length=80, description="Optional state or region.")
+    preferred_crops: List[str] = Field(default_factory=list, description="Preferred supported crops.")
+    farm_size_acres: Optional[float] = Field(None, ge=0, le=100000, description="Optional farm size in acres.")
+
+
+class FarmerLoginRequest(BaseModel):
+    """Login credentials payload."""
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class FarmerProfile(BaseModel):
+    """Publicly safe farmer profile (never exposes password hashes or tokens)."""
+    farmer_id: str
+    email: str
+    full_name: str
+    phone: Optional[str] = None
+    location: Optional[str] = None
+    state: Optional[str] = None
+    preferred_crops: List[str] = Field(default_factory=list)
+    farm_size_acres: Optional[float] = None
+    created_at: str
+    updated_at: str
+
+
+class FarmerProfileUpdateRequest(BaseModel):
+    """Editable farmer profile fields."""
+    full_name: Optional[str] = Field(None, min_length=2, max_length=120)
+    phone: Optional[str] = Field(None, max_length=32)
+    location: Optional[str] = Field(None, max_length=120)
+    state: Optional[str] = Field(None, max_length=80)
+    preferred_crops: Optional[List[str]] = None
+    farm_size_acres: Optional[float] = Field(None, ge=0, le=100000)
+
+
+class ChangePasswordRequest(BaseModel):
+    """Request payload for authenticated password change."""
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+class AuthResponse(BaseModel):
+    """Authentication response containing opaque bearer token and safe farmer profile."""
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_at: str
+    farmer: FarmerProfile
+
+
+class LogoutResponse(BaseModel):
+    """Confirmation returned after token revocation."""
+    status: str = "logged_out"
+    message: str
+
+
+class FarmerDashboardStats(BaseModel):
+    """Aggregated statistics strictly scoped to the authenticated farmer."""
+    total_interactions: int
+    grounded_interactions: int
+    irrigation_decisions_count: int
+    crops_queried: Dict[str, int] = Field(default_factory=dict)
+    intents_queried: Dict[str, int] = Field(default_factory=dict)
+    last_interaction_at: Optional[str] = None
+
+
+class FarmerDashboardResponse(BaseModel):
+    """Farmer dashboard snapshot containing profile, stats, and recent history."""
+    farmer: FarmerProfile
+    stats: FarmerDashboardStats
+    recent_interactions: List[InteractionRecord] = Field(default_factory=list)
+    recent_advisories: List[InteractionRecord] = Field(default_factory=list)
