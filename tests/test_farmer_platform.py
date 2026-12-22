@@ -178,7 +178,9 @@ def test_expired_token_is_rejected():
 
 def test_login_and_register_rate_limiting(monkeypatch):
     monkeypatch.setattr(settings, "auth_register_max_attempts", 2)
+    monkeypatch.setattr(settings, "auth_register_cooldown_seconds", 60)
     monkeypatch.setattr(settings, "auth_login_max_attempts", 3)
+    monkeypatch.setattr(settings, "auth_login_cooldown_seconds", 60)
     monkeypatch.setattr(settings, "auth_rate_limit_window_seconds", 60)
 
     # First 2 registration attempts allowed; 3rd blocked with 429 + Retry-After
@@ -192,17 +194,63 @@ def test_login_and_register_rate_limiting(monkeypatch):
     assert reg_blocked.status_code == 429
     assert int(reg_blocked.headers["Retry-After"]) >= 1
 
-    # Login attempts: 3 allowed for same client+email; 4th blocked with 429 + Retry-After
-    for _ in range(3):
-        bad = client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"})
-        assert bad.status_code == 401
+    # Repeated failed logins: 3rd failed attempt triggers cooldown (429 + Retry-After)
+    assert client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"}).status_code == 401
+    assert client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"}).status_code == 401
     login_blocked = client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"})
     assert login_blocked.status_code == 429
     assert int(login_blocked.headers["Retry-After"]) >= 1
 
-    # A different email is tracked independently on login
-    other_attempt = client.post("/auth/login", json={"email": "rl2@example.com", "password": "wrong"})
-    assert other_attempt.status_code == 401
+    # Subsequent login during cooldown is still blocked even with valid password
+    still_blocked = client.post("/auth/login", json={"email": "rl1@example.com", "password": "Farmer123"})
+    assert still_blocked.status_code == 429
+
+    # Unaffected normal authentication for a different user
+    normal_login = client.post("/auth/login", json={"email": "rl2@example.com", "password": "Farmer123"})
+    assert normal_login.status_code == 200
+    assert normal_login.json()["farmer"]["email"] == "rl2@example.com"
+
+
+def test_rate_limit_cooldown_expiry_and_success_resets_failures(monkeypatch):
+    import app.services.auth_rate_limiter as rl_module
+
+    fake_now = [1000.0]
+    monkeypatch.setattr(rl_module.time, "monotonic", lambda: fake_now[0])
+    monkeypatch.setattr(settings, "auth_register_max_attempts", 2)
+    monkeypatch.setattr(settings, "auth_register_cooldown_seconds", 30)
+    monkeypatch.setattr(settings, "auth_login_max_attempts", 2)
+    monkeypatch.setattr(settings, "auth_login_cooldown_seconds", 30)
+    monkeypatch.setattr(settings, "auth_rate_limit_window_seconds", 60)
+
+    _register_farmer(email="cool1@example.com", password="CoolPassword1")
+    _register_farmer(email="cool2@example.com", password="CoolPassword1")
+    assert client.post("/auth/register", json={
+        "email": "cool3@example.com",
+        "password": "CoolPassword1",
+        "full_name": "Cooldown User",
+    }).status_code == 429
+
+    # Advance past registration cooldown -> registration succeeds again
+    fake_now[0] += 31.0
+    reg_after = client.post("/auth/register", json={
+        "email": "cool3@example.com",
+        "password": "CoolPassword1",
+        "full_name": "Cooldown User",
+    })
+    assert reg_after.status_code == 201
+
+    # Single failed login followed by successful login clears failure counter
+    assert client.post("/auth/login", json={"email": "cool1@example.com", "password": "wrong"}).status_code == 401
+    assert client.post("/auth/login", json={"email": "cool1@example.com", "password": "CoolPassword1"}).status_code == 200
+    # Another single failed login does NOT trigger lockout because success cleared the bucket
+    assert client.post("/auth/login", json={"email": "cool1@example.com", "password": "wrong"}).status_code == 401
+    # Second consecutive failed login triggers cooldown
+    assert client.post("/auth/login", json={"email": "cool1@example.com", "password": "wrong"}).status_code == 429
+
+    # Advance past login cooldown -> legitimate login succeeds again
+    fake_now[0] += 31.0
+    ok_after = client.post("/auth/login", json={"email": "cool1@example.com", "password": "CoolPassword1"})
+    assert ok_after.status_code == 200
 
 
 def test_logout_revokes_token_across_all_protected_endpoints():

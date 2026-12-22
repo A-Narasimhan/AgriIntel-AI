@@ -53,7 +53,9 @@ class Settings(BaseSettings):
     pbkdf2_iterations: int = 260_000
     auth_rate_limit_window_seconds: int = 60
     auth_login_max_attempts: int = 10
+    auth_login_cooldown_seconds: int = 60
     auth_register_max_attempts: int = 5
+    auth_register_cooldown_seconds: int = 60
 
     # LLM Settings
     # Supported: mock, gemini, openai, groq, ollama

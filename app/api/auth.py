@@ -31,11 +31,18 @@ def _client_key(request: Request) -> str:
     return client_host
 
 
-def _enforce_rate_limit(key: str, max_attempts: int, window_seconds: int, action: str) -> None:
+def _enforce_rate_limit(
+    key: str,
+    max_attempts: int,
+    window_seconds: int,
+    cooldown_seconds: int,
+    action: str,
+) -> None:
     allowed, retry_after = auth_rate_limiter.check(
         key=key,
         max_attempts=max_attempts,
         window_seconds=window_seconds,
+        cooldown_seconds=cooldown_seconds,
     )
     if not allowed:
         raise HTTPException(
@@ -110,6 +117,7 @@ def register_farmer(payload: FarmerRegisterRequest, request: Request) -> AuthRes
         key=f"register:{_client_key(request)}",
         max_attempts=settings.auth_register_max_attempts,
         window_seconds=settings.auth_rate_limit_window_seconds,
+        cooldown_seconds=settings.auth_register_cooldown_seconds,
         action="registration",
     )
     try:
@@ -122,20 +130,40 @@ def register_farmer(payload: FarmerRegisterRequest, request: Request) -> AuthRes
 def login_farmer(payload: FarmerLoginRequest, request: Request) -> AuthResponse:
     """Authenticate an existing farmer and issue a new bearer token."""
     email_key = (payload.email or "").strip().lower()
-    _enforce_rate_limit(
-        key=f"login:{_client_key(request)}:{email_key}",
-        max_attempts=settings.auth_login_max_attempts,
-        window_seconds=settings.auth_rate_limit_window_seconds,
-        action="login",
-    )
+    rate_key = f"login:{_client_key(request)}:{email_key}"
+
+    blocked, retry_after = auth_rate_limiter.is_blocked(rate_key)
+    if blocked:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many login attempts. Please try again in {retry_after} seconds.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
     try:
-        return auth_service.login(payload.email, payload.password)
+        response = auth_service.login(payload.email, payload.password)
     except AuthError as exc:
+        if exc.status_code == 401:
+            allowed, retry_after = auth_rate_limiter.record(
+                key=rate_key,
+                max_attempts=settings.auth_login_max_attempts,
+                window_seconds=settings.auth_rate_limit_window_seconds,
+                cooldown_seconds=settings.auth_login_cooldown_seconds,
+            )
+            if not allowed:
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"Too many login attempts. Please try again in {retry_after} seconds.",
+                    headers={"Retry-After": str(retry_after)},
+                )
         raise HTTPException(
             status_code=exc.status_code,
             detail=exc.message,
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    auth_rate_limiter.clear_key(rate_key)
+    return response
 
 
 @router.post("/logout", response_model=LogoutResponse)
