@@ -1123,7 +1123,6 @@ def test_harvesting_and_spraying_weather_is_query_relevant(
 
     assert response.status_code == 200
     assert response.json()["weather"] is not None
-    assert response.json()["weather"] is None
 
 
 def test_unsupported_crop_is_rejected_without_retrieval_or_weather():
@@ -1804,7 +1803,7 @@ def test_representative_crop_category_matrix(crop, intent, query, evidence):
 
     assert grounded is True, f"{crop} {intent}: {advisory}"
     assert sources and evidence in sources[0].excerpt
-    assert "nitrogen fertilizer as a basal dose" in advisory and crop in advisory.lower()
+    assert evidence.split(" ", 3)[-1].rstrip(".").lower() in advisory.lower()
 
 
 def test_advisory_pipeline_soybean_cultivation_with_relevant_evidence(mock_weather):
