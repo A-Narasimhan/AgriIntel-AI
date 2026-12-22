@@ -553,7 +553,10 @@ def test_offline_advisory_matrix_covers_five_crops_and_categories(
     assert all(source["crop"] == crop for source in data["sources"])
     assert retrieve.call_count == 1
     if category == "weather":
-            weather.assert_awaited_once()
+        weather_data = data["weather"]
+        assert weather_data is not None
+        assert weather_data["is_available"] is False
+        assert weather_data["weather_policy"] == "location_missing"
     else:
         weather.assert_not_awaited()
 
