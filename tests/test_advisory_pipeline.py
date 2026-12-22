@@ -868,10 +868,10 @@ def test_disease_advisory_omits_irrelevant_weather(mock_weather):
         )
 
     assert response.status_code == 200
-        weather_data = response.json()["weather"]
-        assert weather_data is not None
-        assert weather_data["is_available"] is False
-        assert weather_data["weather_policy"] == "skipped_not_relevant"
+    weather_data = response.json()["weather"]
+    assert weather_data is not None
+    assert weather_data["is_available"] is False
+    assert weather_data["weather_policy"] == "skipped_not_relevant"
     weather.assert_not_awaited()
 
 
@@ -915,7 +915,7 @@ def test_query_derived_location_and_stage_are_used_for_irrigation(mock_weather):
     assert data["crop_stage"] == "flowering / reproductive"
     assert data["retrieval_trace"]["location"] == "Guntur"
     assert retrieve.call_args.kwargs["growth_stage"] == "flowering / reproductive"
-        assert response.json()["weather"] is not None
+    assert response.json()["weather"] is not None
 
 
 def test_recommendations_are_individually_validated_and_deduplicated():
@@ -1123,7 +1123,7 @@ def test_harvesting_and_spraying_weather_is_query_relevant(
 
     assert response.status_code == 200
     assert response.json()["weather"] is not None
-        assert response.json()["weather"] is None
+    assert response.json()["weather"] is None
 
 
 def test_unsupported_crop_is_rejected_without_retrieval_or_weather():
