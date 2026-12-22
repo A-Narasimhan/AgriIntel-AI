@@ -7,6 +7,9 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      '/auth': 'http://localhost:8000',
+      '/farmer': 'http://localhost:8000',
+      '/decision-support': 'http://localhost:8000',
       '/advisory': 'http://localhost:8000',
       '/retrieve': 'http://localhost:8000',
       '/weather': 'http://localhost:8000',

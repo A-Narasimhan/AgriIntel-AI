@@ -1,10 +1,16 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Header from './components/Header'
 import WeatherCard from './components/WeatherCard'
 import AdvisoryCard from './components/AdvisoryCard'
 import ResponseContextCard from './components/ResponseContextCard'
 import SourcesCard from './components/SourcesCard'
 import KnowledgeBaseStatus from './components/KnowledgeBaseStatus'
+import AuthPanel from './components/AuthPanel'
+import FarmerDashboard from './components/FarmerDashboard'
+import ProfilePanel from './components/ProfilePanel'
+import IrrigationDecisionCard from './components/IrrigationDecisionCard'
+import IrrigationDecisionPage from './components/IrrigationDecisionPage'
+import { API_BASE, apiRequest, getStoredToken, setStoredToken } from './utils/api'
 import {
   SearchIcon,
   SparklesIcon,
@@ -18,8 +24,6 @@ import {
   BookOpenIcon,
   SproutIcon
 } from './components/Icons'
-
-const API_BASE = import.meta.env.VITE_API_BASE || ''
 
 const CROPS = [
   { value: '', label: 'Select Target Crop' },
@@ -54,15 +58,15 @@ const QUICK_PRESETS = [
   },
   {
     crop: 'maize',
-    label: 'Maize: Fall Armyworm & NPK',
-    query: 'How to control Fall Armyworm and apply fertilizers in maize crop?',
+    label: 'Maize: Fall Armyworm & Spray',
+    query: 'Should I spray to control Fall Armyworm in maize today?',
     location: 'Warangal',
     stage: 'vegetative',
   },
   {
     crop: 'soybean',
-    label: 'Soybean: Yellow Mosaic & Weeds',
-    query: 'How to manage yellow mosaic virus and weed control in soybean?',
+    label: 'Soybean: Yellow Mosaic ID',
+    query: 'How to identify yellow mosaic virus symptoms in soybean?',
     location: 'Indore',
     stage: 'vegetative',
   },
@@ -77,6 +81,13 @@ const STAGE_SUGGESTIONS = [
 ]
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('advisory')
+  const [authMode, setAuthMode] = useState('login')
+  const [token, setToken] = useState(() => getStoredToken())
+  const [farmer, setFarmer] = useState(null)
+  const [authChecking, setAuthChecking] = useState(() => Boolean(getStoredToken()))
+  const [sessionNotice, setSessionNotice] = useState('')
+
   const [crop, setCrop] = useState('')
   const [query, setQuery] = useState('')
   const [location, setLocation] = useState('')
@@ -84,6 +95,80 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
+
+  const handleUnauthorized = useCallback((message) => {
+    setStoredToken('')
+    setToken('')
+    setFarmer(null)
+    setSessionNotice(
+      message || 'Your session has expired or is no longer valid. Please sign in again.'
+    )
+    setActiveTab(prev => (prev === 'dashboard' || prev === 'profile' ? 'auth' : prev))
+    setAuthMode('login')
+  }, [])
+
+  useEffect(() => {
+    if (!token) return
+    let cancelled = false
+    apiRequest('/auth/me', { token, onUnauthorized: handleUnauthorized })
+      .then(profile => {
+        if (!cancelled) {
+          setFarmer(profile)
+          setLocation(prev => prev || profile.location || '')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFarmer(null)
+      })
+      .finally(() => {
+        if (!cancelled) setAuthChecking(false)
+      })
+    return () => { cancelled = true }
+  }, [token, handleUnauthorized])
+
+  const handleOpenAuth = (mode = 'login') => {
+    setSessionNotice('')
+    setAuthMode(mode)
+    setActiveTab('auth')
+  }
+
+  const handleAuthSuccess = (data) => {
+    setSessionNotice('')
+    setStoredToken(data.access_token)
+    setToken(data.access_token)
+    setFarmer(data.farmer)
+    if (data.farmer?.location) {
+      setLocation(prev => prev || data.farmer.location)
+    }
+    setActiveTab('dashboard')
+  }
+
+  const handleLogout = async () => {
+    try {
+      if (token) {
+        await apiRequest('/auth/logout', { method: 'POST', token })
+      }
+    } catch {
+      // Clear local session regardless.
+    } finally {
+      setStoredToken('')
+      setToken('')
+      setFarmer(null)
+      setSessionNotice('')
+      if (activeTab === 'dashboard' || activeTab === 'profile') {
+        setActiveTab('advisory')
+      }
+    }
+  }
+
+  const handleTabChange = (tabId) => {
+    if ((tabId === 'dashboard' || tabId === 'profile') && !farmer) {
+      setAuthMode('login')
+      setActiveTab('auth')
+      return
+    }
+    setActiveTab(tabId)
+  }
 
   const handleApplyPreset = (preset) => {
     setCrop(preset.crop)
@@ -112,34 +197,12 @@ export default function App() {
       if (location.trim()) payload.location = location.trim()
       if (cropStage.trim()) payload.crop_stage = cropStage.trim()
 
-      const res = await fetch(`${API_BASE}/advisory`, {
+      const data = await apiRequest('/advisory', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: payload,
+        token: token || undefined,
+        onUnauthorized: handleUnauthorized,
       })
-
-      let data = null
-      try {
-        data = await res.json()
-      } catch {
-        // A non-JSON error body is reported using the HTTP status below.
-      }
-
-      if (!res.ok) {
-        let errorMsg = `Server error: HTTP ${res.status}`
-        if (data && data.detail) {
-          if (typeof data.detail === 'string') {
-            errorMsg = data.detail
-          } else if (Array.isArray(data.detail)) {
-            errorMsg = data.detail
-              .map(item => (typeof item === 'object' && item ? (item.msg || JSON.stringify(item)) : String(item)))
-              .join('; ')
-          } else if (typeof data.detail === 'object') {
-            errorMsg = JSON.stringify(data.detail)
-          }
-        }
-        throw new Error(errorMsg)
-      }
 
       if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.advisory !== 'string') {
         throw new Error('The advisory service returned an unexpected response. Please try again or contact support.')
@@ -160,7 +223,7 @@ export default function App() {
 
   const handleReset = () => {
     setQuery('')
-    setLocation('')
+    setLocation(farmer?.location || '')
     setCrop('')
     setCropStage('')
     setResult(null)
@@ -169,272 +232,319 @@ export default function App() {
 
   return (
     <div className="app-container">
-      <Header />
+      <Header
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        farmer={farmer}
+        onOpenAuth={handleOpenAuth}
+        onLogout={handleLogout}
+      />
 
-      <main className="app-main">
-        {/* Left Column: Query Panel & System Overview */}
-        <div className="sidebar-column">
-          <div className="card query-form-card">
-            <div className="card-header">
-              <div className="card-title-group">
-                <SearchIcon size={18} className="card-icon text-emerald" />
-                <h2 className="card-title">Agronomic Query Parameters</h2>
-              </div>
-            </div>
+      {activeTab === 'auth' && (
+        <AuthPanel
+          key={authMode}
+          initialMode={authMode}
+          notice={sessionNotice}
+          onAuthSuccess={handleAuthSuccess}
+          onCancel={() => { setSessionNotice(''); setActiveTab('advisory') }}
+        />
+      )}
 
-            {/* Quick Demonstration Presets */}
-            <div className="presets-section">
-              <span className="presets-label">Evaluation Presets:</span>
-              <div className="presets-scroll">
-                {QUICK_PRESETS.map((p, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={`preset-chip ${crop === p.crop && query === p.query ? 'preset-chip-active' : ''}`}
-                    onClick={() => handleApplyPreset(p)}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {activeTab === 'irrigation' && (
+        <IrrigationDecisionPage
+          key={farmer?.farmer_id || 'anon'}
+          token={token}
+          farmer={farmer}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
 
-            <form onSubmit={handleSubmit} id="advisory-form" className="query-form">
-              {/* Target Crop */}
-              <div className="form-group">
-                <label htmlFor="crop-select" className="form-label">
-                  Target Crop <span style={{ textTransform: 'none', color: 'var(--text-muted)' }}>(or mention in query)</span>
-                </label>
-                <div className="select-wrapper">
-                  <select
-                    id="crop-select"
-                    className="form-control select-control"
-                    value={crop}
-                    onChange={e => setCrop(e.target.value)}
-                  >
-                    {CROPS.map(c => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </select>
+      {activeTab === 'dashboard' && farmer && (
+        <FarmerDashboard
+          token={token}
+          farmer={farmer}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
+
+      {activeTab === 'profile' && farmer && (
+        <ProfilePanel
+          key={farmer.farmer_id}
+          token={token}
+          farmer={farmer}
+          onProfileUpdated={updated => setFarmer(updated)}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
+
+      {activeTab === 'advisory' && (
+        <main className="app-main">
+          {/* Left Column: Query Panel & System Overview */}
+          <div className="sidebar-column">
+            <div className="card query-form-card">
+              <div className="card-header">
+                <div className="card-title-group">
+                  <SearchIcon size={18} className="card-icon text-emerald" />
+                  <h2 className="card-title">Agronomic Query Parameters</h2>
                 </div>
+                {farmer && (
+                  <span className="badge badge-emerald">Saved to History</span>
+                )}
               </div>
 
-              {/* Farmer Query */}
-              <div className="form-group">
-                <div className="form-label-row">
-                  <label htmlFor="query-input" className="form-label">
-                    Farmer Query <span className="label-required">*</span>
-                  </label>
-                  <span className="char-count">{query.length} characters</span>
-                </div>
-                <textarea
-                  id="query-input"
-                  className="form-control textarea-control"
-                  placeholder="Enter farmer observation or agronomic question (e.g. How to manage blast disease, nutrient schedule, and irrigation in rice?)"
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                  rows={4}
-                  required
-                />
-              </div>
-
-              {/* Location Field */}
-              <div className="form-group">
-                <label htmlFor="location-input" className="form-label">
-                  Location (District / Town)
-                </label>
-                <div className="input-with-icon">
-                  <MapPinIcon size={16} className="input-icon text-muted" />
-                  <input
-                    id="location-input"
-                    type="text"
-                    className="form-control input-control"
-                    placeholder="e.g. Warangal, Guntur, Nagpur, Indore"
-                    value={location}
-                    onChange={e => setLocation(e.target.value)}
-                  />
-                </div>
-                <span className="field-hint">Used to request location-specific weather context.</span>
-              </div>
-
-              {/* Growth Stage Field */}
-              <div className="form-group">
-                <label htmlFor="stage-input" className="form-label">
-                  Observed Growth Stage (Optional)
-                </label>
-                <div className="input-with-icon">
-                  <ActivityIcon size={16} className="input-icon text-muted" />
-                  <input
-                    id="stage-input"
-                    type="text"
-                    className="form-control input-control"
-                    placeholder="e.g. tillering, flowering, vegetative"
-                    value={cropStage}
-                    onChange={e => setCropStage(e.target.value)}
-                  />
-                </div>
-                <div className="stage-suggestions">
-                  {STAGE_SUGGESTIONS.map(st => (
+              {/* Quick Demonstration Presets */}
+              <div className="presets-section">
+                <span className="presets-label">Evaluation Presets:</span>
+                <div className="presets-scroll">
+                  {QUICK_PRESETS.map((p, idx) => (
                     <button
-                      key={st}
+                      key={idx}
                       type="button"
-                      className="stage-chip"
-                      onClick={() => setCropStage(st.toLowerCase())}
+                      className={`preset-chip ${crop === p.crop && query === p.query ? 'preset-chip-active' : ''}`}
+                      onClick={() => handleApplyPreset(p)}
                     >
-                      {st}
+                      {p.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="form-actions">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  id="submit-advisory-btn"
-                  disabled={loading || !query.trim()}
-                >
-                  {loading ? (
-                    <>
-                      <div className="spinner" />
-                      <span>Generating Agricultural Advisory...</span>
-                    </>
-                  ) : (
-                    <>
-                      <SparklesIcon size={16} />
-                      <span>Generate Grounded Advisory</span>
-                    </>
-                  )}
-                </button>
+              <form onSubmit={handleSubmit} id="advisory-form" className="query-form">
+                <div className="form-group">
+                  <label htmlFor="crop-select" className="form-label">
+                    Target Crop <span style={{ textTransform: 'none', color: 'var(--text-muted)' }}>(or mention in query)</span>
+                  </label>
+                  <div className="select-wrapper">
+                    <select
+                      id="crop-select"
+                      className="form-control select-control"
+                      value={crop}
+                      onChange={e => setCrop(e.target.value)}
+                    >
+                      {CROPS.map(c => (
+                        <option key={c.value} value={c.value}>{c.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-                {(query || crop || location || cropStage || result) && (
+                <div className="form-group">
+                  <div className="form-label-row">
+                    <label htmlFor="query-input" className="form-label">
+                      Farmer Query <span className="label-required">*</span>
+                    </label>
+                    <span className="char-count">{query.length} characters</span>
+                  </div>
+                  <textarea
+                    id="query-input"
+                    className="form-control textarea-control"
+                    placeholder="Enter farmer observation or agronomic question (e.g. How to manage blast disease, nutrient schedule, and irrigation in rice?)"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    rows={4}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="location-input" className="form-label">
+                    Location (District / Town)
+                  </label>
+                  <div className="input-with-icon">
+                    <MapPinIcon size={16} className="input-icon text-muted" />
+                    <input
+                      id="location-input"
+                      type="text"
+                      className="form-control input-control"
+                      placeholder="e.g. Warangal, Guntur, Nagpur, Indore"
+                      value={location}
+                      onChange={e => setLocation(e.target.value)}
+                    />
+                  </div>
+                  <span className="field-hint">
+                    Intent-aware: fetched only when weather is relevant (irrigation, spraying, planning).
+                  </span>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="stage-input" className="form-label">
+                    Observed Growth Stage (Optional)
+                  </label>
+                  <div className="input-with-icon">
+                    <ActivityIcon size={16} className="input-icon text-muted" />
+                    <input
+                      id="stage-input"
+                      type="text"
+                      className="form-control input-control"
+                      placeholder="e.g. tillering, flowering, vegetative"
+                      value={cropStage}
+                      onChange={e => setCropStage(e.target.value)}
+                    />
+                  </div>
+                  <div className="stage-suggestions">
+                    {STAGE_SUGGESTIONS.map(st => (
+                      <button
+                        key={st}
+                        type="button"
+                        className="stage-chip"
+                        onClick={() => setCropStage(st.toLowerCase())}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="form-actions">
                   <button
-                    type="button"
-                    onClick={handleReset}
-                    className="btn btn-secondary"
+                    type="submit"
+                    className="btn btn-primary"
+                    id="submit-advisory-btn"
+                    disabled={loading || !query.trim() || authChecking}
                   >
-                    <RefreshCwIcon size={14} />
-                    <span>Reset Parameters</span>
+                    {loading ? (
+                      <>
+                        <div className="spinner" />
+                        <span>Generating Agricultural Advisory...</span>
+                      </>
+                    ) : (
+                      <>
+                        <SparklesIcon size={16} />
+                        <span>Generate Grounded Advisory</span>
+                      </>
+                    )}
                   </button>
-                )}
-              </div>
-            </form>
+
+                  {(query || crop || location || cropStage || result) && (
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="btn btn-secondary"
+                    >
+                      <RefreshCwIcon size={14} />
+                      <span>Reset Parameters</span>
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+
+            <KnowledgeBaseStatus apiBase={API_BASE} />
           </div>
 
-          <KnowledgeBaseStatus apiBase={API_BASE} />
-        </div>
+          {/* Right Column: Advisory & Context Results */}
+          <div className="content-column">
+            {!result && !error && !loading && (
+              <div className="card empty-state-card">
+                <div className="empty-state-inner">
+                  <div className="empty-state-icon-wrapper">
+                    <SproutIcon size={36} className="text-emerald" />
+                  </div>
+                  <h3 className="empty-state-title">Agricultural Advisory Engine Ready</h3>
+                  <p className="empty-state-description">
+                    Select a crop, input a farmer query, and specify an optional location. AgriIntel AI applies intent-aware weather integration and returns evidence-grounded advisories.
+                  </p>
 
-        {/* Right Column: Advisory & Context Results */}
-        <div className="content-column">
-          {/* Empty Initial State */}
-          {!result && !error && !loading && (
-            <div className="card empty-state-card">
-              <div className="empty-state-inner">
-                <div className="empty-state-icon-wrapper">
-                  <SproutIcon size={36} className="text-emerald" />
-                </div>
-                <h3 className="empty-state-title">Agricultural Advisory Engine Ready</h3>
-                <p className="empty-state-description">
-                  Select a crop, input a farmer query, and specify an optional location. AgriIntel AI uses retrieved agricultural evidence and weather context when available.
-                </p>
+                  <div className="empty-capabilities-grid">
+                    <div className="capability-item">
+                      <ShieldCheckIcon size={18} className="text-emerald" />
+                      <div className="cap-info">
+                        <div className="cap-title">Hallucination Controlled</div>
+                        <div className="cap-desc">Refuses ungrounded chemical dosage without authentic evidence.</div>
+                      </div>
+                    </div>
 
-                <div className="empty-capabilities-grid">
-                  <div className="capability-item">
-                    <ShieldCheckIcon size={18} className="text-emerald" />
-                    <div className="cap-info">
-                      <div className="cap-title">Hallucination Controlled</div>
-                      <div className="cap-desc">Refuses ungrounded chemical dosage without authentic evidence.</div>
+                    <div className="capability-item">
+                      <BookOpenIcon size={18} className="text-emerald" />
+                      <div className="cap-info">
+                        <div className="cap-title">Page-Level Provenance</div>
+                        <div className="cap-desc">Every recommendation traces back to exact publication pages.</div>
+                      </div>
+                    </div>
+
+                    <div className="capability-item">
+                      <LayersIcon size={18} className="text-emerald" />
+                      <div className="cap-info">
+                        <div className="cap-title">Intent-Aware Weather</div>
+                        <div className="cap-desc">Fetches weather for irrigation, spraying, and weather-dependent planning — skips generic weather for disease ID.</div>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="capability-item">
-                    <BookOpenIcon size={18} className="text-emerald" />
-                    <div className="cap-info">
-                      <div className="cap-title">Page-Level Provenance</div>
-                      <div className="cap-desc">Every recommendation traces back to exact publication pages.</div>
+                  <div className="empty-demo-prompt">
+                    <span>
+                      {farmer
+                        ? 'Your advisories are automatically saved privately to your Dashboard history.'
+                        : 'Tip: Sign in or Register to save advisories to your private Farmer Dashboard.'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {loading && (
+              <div className="card loading-card" role="status" aria-live="polite">
+                <div className="loading-content">
+                  <div className="loading-spinner-large" />
+                  <h3 className="loading-title">Generating Agricultural Advisory...</h3>
+                  <p className="loading-subtitle">
+                    Retrieving supporting evidence and evaluating intent-aware weather context
+                  </p>
+                  <div className="loading-steps">
+                    <div className="loading-step active">
+                      <CheckCircleIcon size={14} className="text-emerald" />
+                      <span>Understanding the query and crop</span>
+                    </div>
+                    <div className="loading-step active">
+                      <div className="step-spinner" />
+                      <span>Retrieving supporting agricultural evidence</span>
+                    </div>
+                    <div className="loading-step pending">
+                      <span className="step-circle" />
+                      <span>Preparing the advisory response</span>
                     </div>
                   </div>
-
-                  <div className="capability-item">
-                    <LayersIcon size={18} className="text-emerald" />
-                    <div className="cap-info">
-                      <div className="cap-title">Live Weather Grounding</div>
-                      <div className="cap-desc">Precipitation & wind alerts adjust pesticide spraying advisories.</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="empty-demo-prompt">
-                  <span>Tip: Select any evaluation preset above to run an instant verification query.</span>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Loading Skeleton State */}
-          {loading && (
-            <div className="card loading-card" role="status" aria-live="polite">
-              <div className="loading-content">
-                <div className="loading-spinner-large" />
-                <h3 className="loading-title">Generating Agricultural Advisory...</h3>
-                <p className="loading-subtitle">
-                  Retrieving supporting evidence and available weather context
-                </p>
-                <div className="loading-steps">
-                  <div className="loading-step active">
-                    <CheckCircleIcon size={14} className="text-emerald" />
-                    <span>Understanding the query and crop</span>
-                  </div>
-                  <div className="loading-step active">
-                    <div className="step-spinner" />
-                    <span>Retrieving supporting agricultural evidence</span>
-                  </div>
-                  <div className="loading-step pending">
-                    <span className="step-circle" />
-                    <span>Preparing the advisory response</span>
-                  </div>
+            {error && !loading && (
+              <div className="card error-card" role="alert">
+                <div className="error-card-header">
+                  <AlertTriangleIcon size={20} className="text-rose" />
+                  <h3 className="error-title">Advisory Generation Error</h3>
+                </div>
+                <p className="error-detail">{error}</p>
+                <div className="error-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={handleSubmit}
+                  >
+                    <RefreshCwIcon size={13} />
+                    <span>Retry Request</span>
+                  </button>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Error State */}
-          {error && !loading && (
-            <div className="card error-card" role="alert">
-              <div className="error-card-header">
-                <AlertTriangleIcon size={20} className="text-rose" />
-                <h3 className="error-title">Advisory Generation Error</h3>
+            {result && !loading && (
+              <div className="results-wrapper">
+                <WeatherCard weather={result.weather} weatherReason={result.weather_reason} />
+                {result.irrigation_decision && (
+                  <IrrigationDecisionCard decision={result.irrigation_decision} />
+                )}
+                <ResponseContextCard data={result} />
+                <AdvisoryCard data={result} />
+                <SourcesCard sources={result.sources} />
               </div>
-              <p className="error-detail">{error}</p>
-              <div className="error-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={handleSubmit}
-                >
-                  <RefreshCwIcon size={13} />
-                  <span>Retry Request</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Active Result View */}
-          {result && !loading && (
-            <div className="results-wrapper">
-              {result.weather && <WeatherCard weather={result.weather} />}
-              <ResponseContextCard data={result} />
-              <AdvisoryCard data={result} />
-              <SourcesCard sources={result.sources} />
-            </div>
-          )}
-        </div>
-      </main>
-
+            )}
+          </div>
+        </main>
+      )}
       <footer className="app-footer">
         <div className="footer-left">
-          <span>AgriIntel AI · Smart Agricultural Advisory & Dataset Generation</span>
+          <span>AgriIntel AI · Smart Agricultural Advisory & Farmer Platform</span>
           <span className="footer-separator">|</span>
           <span>B.Tech Final Year Major Project Evaluation</span>
         </div>

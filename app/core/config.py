@@ -47,6 +47,16 @@ class Settings(BaseSettings):
     weather_geocoding_url: str = "https://geocoding-api.open-meteo.com/v1/search"
     weather_forecast_url: str = "https://api.open-meteo.com/v1/forecast"
 
+    # Farmer Authentication & Sessions
+    auth_token_ttl_hours: int = 24
+    password_min_length: int = 8
+    pbkdf2_iterations: int = 260_000
+    auth_rate_limit_window_seconds: int = 60
+    auth_login_max_attempts: int = 10
+    auth_login_cooldown_seconds: int = 60
+    auth_register_max_attempts: int = 5
+    auth_register_cooldown_seconds: int = 60
+
     # LLM Settings
     # Supported: mock, gemini, openai, groq, ollama
     llm_provider: str = "groq"

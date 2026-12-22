@@ -235,6 +235,7 @@ class LLMService:
             "5. Cite every recommendation using the exact source document and page from its evidence header, "
             "in the form [Source: filename.pdf, Page N]. Never invent or alter a citation.\n"
             "6. Clearly distinguish dynamic weather observations from static agricultural best practices.\n"
+            "6b. NEVER use weather information alone to diagnose crop diseases or recommend chemical dosages.\n"
             "7. Organize disease and pest answers into identification/symptoms, prevention, "
             "and treatment/management only when the evidence supports those categories; "
             "state when a category is not covered.\n"
@@ -260,8 +261,13 @@ class LLMService:
         else:
             evidence_text = "NO AGRICULTURAL EVIDENCE CHUNKS RETRIEVED."
 
-        # Format weather
-        if weather and weather.is_available:
+        # Format weather (respect intent-aware policy)
+        if weather and weather.weather_policy == "skipped_not_relevant":
+            weather_text = (
+                f"Weather intentionally skipped for this query type ({weather.relevance_reason or 'not relevant'}). "
+                "Do not infer or diagnose crop diseases from weather conditions."
+            )
+        elif weather and weather.is_available:
             weather_text = (
                 f"Location: {weather.location}\n"
                 f"Temperature: {weather.temperature}°C, Humidity: {weather.humidity}%\n"
@@ -269,6 +275,8 @@ class LLMService:
                 f"Condition: {weather.condition}\n"
                 f"{weather.forecast_summary or ''}"
             )
+            if weather.spray_advisory:
+                weather_text += f"\nSpraying Wind/Rain Note: {weather.spray_advisory}"
         else:
             weather_text = f"Weather data unavailable ({weather.note if weather else 'No location provided'})."
 
@@ -3297,12 +3305,20 @@ class LLMService:
         if crop_stage:
             lines.append(f"**Observed Crop Growth Stage**: {crop_stage.capitalize()}")
 
-        if weather and weather.is_available:
+        if weather and weather.is_available and weather.weather_policy != "skipped_not_relevant":
             lines.append(
                 f"\n**Weather Advisory ({weather.location})**:\n"
-                f"Current: {weather.temperature}°C, {weather.humidity}% humidity, {weather.condition}.\n"
+                f"Current: {weather.temperature}°C, {weather.humidity}% humidity, "
+                f"{weather.wind_speed if weather.wind_speed is not None else 'N/A'} km/h wind, {weather.condition}.\n"
                 f"{weather.forecast_summary}"
             )
+            if weather.spray_advisory:
+                if weather.spray_suitability in ("avoid_rain", "caution_wind"):
+                    lines.append(f"⚠️ *Weather Alert*: {weather.spray_advisory}")
+                else:
+                    lines.append(f"*Spraying Conditions*: {weather.spray_advisory}")
+            elif weather.precipitation and weather.precipitation > 2.0:
+                lines.append("⚠️ *Weather Alert*: Rain detected. Postpone foliar spraying and chemical applications.")
 
         requested_intents = [
             value for value in (intents or query_service.extract_intents(query))
