@@ -253,6 +253,41 @@ def test_rate_limit_cooldown_expiry_and_success_resets_failures(monkeypatch):
     assert ok_after.status_code == 200
 
 
+def test_rate_limiter_respects_configured_cooldown_and_prunes_stale_entries(monkeypatch):
+    import app.services.auth_rate_limiter as rl_module
+
+    fake_now = [2000.0]
+    monkeypatch.setattr(rl_module.time, "monotonic", lambda: fake_now[0])
+    monkeypatch.setattr(settings, "auth_register_max_attempts", 1)
+    monkeypatch.setattr(settings, "auth_register_cooldown_seconds", 45)
+    monkeypatch.setattr(settings, "auth_login_max_attempts", 2)
+    monkeypatch.setattr(settings, "auth_login_cooldown_seconds", 25)
+    monkeypatch.setattr(settings, "auth_rate_limit_window_seconds", 60)
+
+    # Configured registration cooldown duration reflected in Retry-After
+    _register_farmer(email="dur@example.com", password="DurPassword1")
+    reg_429 = client.post("/auth/register", json={
+        "email": "dur2@example.com",
+        "password": "DurPassword1",
+        "full_name": "Dur User 2",
+    })
+    assert reg_429.status_code == 429
+    assert int(reg_429.headers["Retry-After"]) == 45
+
+    # Configured login cooldown duration reflected in Retry-After
+    assert client.post("/auth/login", json={"email": "dur@example.com", "password": "wrong"}).status_code == 401
+    login_429 = client.post("/auth/login", json={"email": "dur@example.com", "password": "wrong"})
+    assert login_429.status_code == 429
+    assert int(login_429.headers["Retry-After"]) == 25
+
+    # Advance past window + cooldown + prune interval and trigger another check -> stale entries evicted
+    fake_now[0] += 120.0
+    auth_rate_limiter.is_blocked("unrelated-probe-key")
+    assert auth_rate_limiter._events == {}
+    assert auth_rate_limiter._windows == {}
+    assert auth_rate_limiter._cooldowns == {}
+
+
 def test_logout_revokes_token_across_all_protected_endpoints():
     reg = _register_farmer(email="revoke@example.com", password="RevokePass1")
     tok = reg["access_token"]
