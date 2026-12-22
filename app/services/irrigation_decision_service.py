@@ -69,6 +69,29 @@ _MATURITY_WITHHOLD_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+# Evidence pattern requiring explicit agronomic guidance to defer/delay/skip/withhold
+# irrigation itself in response to rainfall, wet conditions, adequate moisture, or waterlogging.
+# Intentionally does NOT match "avoid water stress" or generic "avoid waterlogging".
+_RAIN_DEFER_ACTION = (
+    r"(?:(?:defer|delay|postpon|skip|withhold|stop|discontinu|suspend|avoid|reduc|omit)"
+    r"(?:e|es|ed|ing|ped|ping|red|ring)?\s+(?:the\s+|supplemental\s+)?irrigation"
+    r"|do\s+not\s+irrigate|no\s+irrigation"
+    r"|irrigation\s+(?:can|may|should|is\s+to)\s+be\s+"
+    r"(?:deferred|delayed|postponed|skipped|withheld|suspended|reduced|avoided|omitted|stopped))"
+)
+_RAIN_DEFER_CONDITION = (
+    r"(?:rain(?:fall|y|s)?|precipitation|shower(?:s)?|monsoon|"
+    r"wet\s+(?:soil|conditions?|weather|period)|waterlogg(?:ed|ing)|"
+    r"excess\s+(?:water|moisture|rain(?:fall)?)|standing\s+water|"
+    r"adequate\s+(?:rain(?:fall)?|soil\s+moisture|moisture)|"
+    r"sufficient\s+(?:rain(?:fall)?|soil\s+moisture|moisture))"
+)
+_RAIN_DEFER_EVIDENCE_PATTERN = re.compile(
+    rf"\b{_RAIN_DEFER_ACTION}\b.{{0,100}}\b{_RAIN_DEFER_CONDITION}\b|"
+    rf"\b{_RAIN_DEFER_CONDITION}\b.{{0,100}}\b{_RAIN_DEFER_ACTION}\b",
+    re.IGNORECASE,
+)
+
 
 def _is_maturity_stage(crop_stage: Optional[str]) -> bool:
     if not crop_stage:
@@ -99,30 +122,38 @@ def _compute_forecast_rain(weather: Optional[WeatherContext]) -> Tuple[Optional[
     return total_rain, max_prob
 
 
+def _evidence_supports_rain_deferral(text: str) -> bool:
+    """Return True only when passage explicitly supports deferring irrigation for rain/excess moisture."""
+    normalized = " ".join((text or "").split())
+    return bool(normalized and _RAIN_DEFER_EVIDENCE_PATTERN.search(normalized))
+
+
 def _filter_supporting_irrigation_chunks(
     chunks: List[RetrievedChunk],
     crop: str,
     crop_stage: Optional[str],
     query: str,
-) -> Tuple[List[RetrievedChunk], bool, bool]:
+) -> Tuple[List[RetrievedChunk], bool, bool, bool]:
     """
     Filter chunks to genuine agronomic irrigation evidence matching crop & stage.
-    Returns (supporting_chunks, evidence_supports_stage_irrigation, evidence_supports_maturity_defer).
+    Returns (supporting_chunks, stage_supported, maturity_defer_supported, rain_defer_supported).
     """
     normalized_crop = normalize_crop_name(crop)
     supporting: List[RetrievedChunk] = []
     stage_supported = False
     maturity_defer_supported = False
+    rain_defer_supported = False
 
     for chunk in chunks or []:
         is_maturity_withhold = bool(
             _is_maturity_stage(crop_stage) and _MATURITY_WITHHOLD_PATTERN.search(chunk.text)
         )
-        if not is_maturity_withhold and is_non_advisory_structure(chunk.text):
+        is_rain_defer = _evidence_supports_rain_deferral(chunk.text)
+        if not is_maturity_withhold and not is_rain_defer and is_non_advisory_structure(chunk.text):
             continue
         if normalized_crop and normalize_crop_name(chunk.crop) != normalized_crop:
             continue
-        if not has_irrigation_action(chunk.text) and not is_maturity_withhold:
+        if not has_irrigation_action(chunk.text) and not is_maturity_withhold and not is_rain_defer:
             continue
         if crop_stage and not irrigation_stage_matches(chunk.text, query, crop_stage):
             if not is_maturity_withhold:
@@ -132,8 +163,10 @@ def _filter_supporting_irrigation_chunks(
             stage_supported = True
         if _MATURITY_WITHHOLD_PATTERN.search(chunk.text):
             maturity_defer_supported = True
+        if is_rain_defer:
+            rain_defer_supported = True
 
-    return supporting, stage_supported, maturity_defer_supported
+    return supporting, stage_supported, maturity_defer_supported, rain_defer_supported
 
 
 class IrrigationDecisionService:
@@ -200,6 +233,7 @@ class IrrigationDecisionService:
             ))
 
         weather_available = bool(weather and weather.is_available)
+        current_rain: Optional[float] = weather.precipitation if weather_available else None
         total_forecast_rain, max_precip_prob = _compute_forecast_rain(weather)
         has_forecast_data = bool(
             weather_available and (total_forecast_rain is not None or (weather and weather.forecast_summary))
@@ -219,14 +253,37 @@ class IrrigationDecisionService:
             ))
         elif not has_forecast_data:
             missing_inputs.append("weather_forecast")
+            if current_rain is None:
+                missing_inputs.append("current_precipitation")
             rules.append(DecisionRuleResult(
                 rule_id="RULE_WEATHER_DATA",
                 label="Live weather & forecast available",
                 status="missing",
                 detail="Current weather was returned, but 3-day rainfall forecast data is missing.",
             ))
+        elif current_rain is None:
+            missing_inputs.append("current_precipitation")
+            forecast_detail = "Current rain: unknown (not reported — not treated as 0.0 mm)"
+            if weather.temperature is not None:
+                forecast_detail += f", temp: {weather.temperature}°C"
+            if total_forecast_rain is not None:
+                forecast_detail += f", 3-day forecast rain: {total_forecast_rain:.1f} mm"
+            if max_precip_prob is not None:
+                forecast_detail += f" (peak rain probability {max_precip_prob:.0f}%)"
+            rules.append(DecisionRuleResult(
+                rule_id="RULE_WEATHER_DATA",
+                label="Live weather & forecast available",
+                status="missing",
+                detail=forecast_detail + ".",
+            ))
+            rules.append(DecisionRuleResult(
+                rule_id="RULE_ACTIVE_RAIN",
+                label="Active precipitation defer check",
+                status="missing",
+                detail="Current precipitation is unknown (not reported by the weather provider); not assumed to be 0.0 mm.",
+            ))
         else:
-            forecast_detail = f"Current rain: {weather.precipitation or 0.0:.1f} mm"
+            forecast_detail = f"Current rain: {current_rain:.1f} mm"
             if weather.temperature is not None:
                 forecast_detail += f", temp: {weather.temperature}°C"
             if total_forecast_rain is not None:
@@ -241,7 +298,7 @@ class IrrigationDecisionService:
             ))
 
         # Rule 3: Grounded agronomic evidence (mandatory — never recommend from weather alone!)
-        supporting_chunks, stage_supported, maturity_defer_supported = (
+        supporting_chunks, stage_supported, maturity_defer_supported, rain_defer_supported = (
             _filter_supporting_irrigation_chunks(
                 chunks=chunks,
                 crop=clean_crop,
@@ -312,6 +369,11 @@ class IrrigationDecisionService:
                 next_steps.append("Provide your village, town, or district to fetch Open-Meteo weather and 3-day rainfall forecast.")
             if "weather_data" in missing_inputs or "weather_forecast" in missing_inputs:
                 next_steps.append("Retry when live weather forecast data is available, or check local rainfall observations.")
+            if "current_precipitation" in missing_inputs:
+                reasons.append(
+                    "Current precipitation observation is missing (unknown) and is not treated as 0.0 mm."
+                )
+                next_steps.append("Confirm current local rainfall conditions directly before deciding whether to irrigate or defer.")
             if "agronomic_evidence" in missing_inputs:
                 next_steps.append(
                     "Consult your local Krishi Vigyan Kendra (KVK) or ICAR extension officer for stage-specific irrigation guidance."
@@ -342,8 +404,7 @@ class IrrigationDecisionService:
                 sources=citations,
             )
 
-        # All mandatory inputs are present: evaluate weather + evidence rules.
-        current_rain = weather.precipitation or 0.0
+        # All mandatory inputs are present (including non-None current_rain): evaluate rules.
         active_rain_defer = current_rain >= ACTIVE_RAIN_DEFER_MM
         forecast_rain_defer = bool(
             total_forecast_rain is not None
@@ -367,7 +428,7 @@ class IrrigationDecisionService:
             rule_id="RULE_ACTIVE_RAIN",
             label="Active precipitation defer check",
             status="met" if active_rain_defer else "not_met",
-            detail=f"Observed precipitation is {current_rain:.1f} mm (defer threshold: >= {ACTIVE_RAIN_DEFER_MM:.1f} mm).",
+            detail=f"Observed precipitation is {current_rain:.1f} mm (defer check threshold: >= {ACTIVE_RAIN_DEFER_MM:.1f} mm).",
         ))
 
         if total_forecast_rain is None:
@@ -384,8 +445,8 @@ class IrrigationDecisionService:
                 label="3-day rainfall forecast check",
                 status="met",
                 detail=(
-                    f"Significant rainfall forecasted ({total_forecast_rain:.1f} mm over 3 days{prob_text}), "
-                    "supporting temporary deferral pending field moisture check."
+                    f"Significant rainfall forecasted ({total_forecast_rain:.1f} mm over 3 days{prob_text}). "
+                    "Deferral still requires retrieved agronomic evidence supporting deferral for this crop and stage."
                 ),
             ))
         elif forecast_ambiguous:
@@ -452,37 +513,59 @@ class IrrigationDecisionService:
                     sources=citations,
                 )
 
-        # Evaluate active/forecast rain deferral (combined with evidence).
-        if active_rain_defer:
+        # Deferral using rainfall signals requires explicit agronomic evidence for this crop and stage.
+        rain_defer_signal = active_rain_defer or forecast_rain_defer
+        if rain_defer_signal:
+            rules.append(DecisionRuleResult(
+                rule_id="RULE_DEFERRAL_EVIDENCE",
+                label="Agronomic deferral evidence for crop & stage",
+                status="met" if rain_defer_supported else "missing",
+                detail=(
+                    f"Retrieved {clean_crop.capitalize()} evidence supports deferring/skipping irrigation under rainfall or excess moisture at '{clean_stage}'."
+                    if rain_defer_supported
+                    else (
+                        f"Observed or forecasted rainfall is present, but retrieved {clean_crop.capitalize()} evidence "
+                        f"does not explicitly support deferring irrigation for stage '{clean_stage}'. "
+                        "Generic rainfall thresholds are not used to recommend deferral."
+                    )
+                ),
+            ))
+
+        # Evaluate active/forecast rain deferral ONLY when evidence supports deferral.
+        if active_rain_defer and rain_defer_supported:
             outcome = "irrigation_can_be_deferred"
             reasons.append(
                 f"Active precipitation observed ({current_rain:.1f} mm) at {weather.location or clean_location}."
             )
             reasons.append(
-                f"Decision is paired with {len(citations)} cited {clean_crop.capitalize()} water-management source(s)."
+                f"Retrieved {clean_crop.capitalize()} evidence supports deferring irrigation under rainfall/wet conditions at '{clean_stage}' ({len(citations)} cited source(s))."
             )
             explanation = (
                 f"Irrigation can potentially be deferred for {clean_crop.capitalize()} at '{clean_stage}' "
-                "because active rain is currently observed. Verify standing water, drainage, and actual "
-                "root-zone soil moisture once rain stops."
+                "because active rain is currently observed and retrieved agronomic evidence supports "
+                "deferring irrigation under rainfall or excess moisture. Verify standing water, drainage, "
+                "and actual root-zone soil moisture once rain stops."
             )
             next_steps = [
                 "Re-check rainfall accumulation and actual field soil moisture after the rain event.",
                 "Ensure field drainage prevents waterlogging if the crop is sensitive to excess water.",
                 "Re-evaluate irrigation if the soil dries during a critical growth stage.",
             ]
-        elif forecast_rain_defer:
+        elif forecast_rain_defer and rain_defer_supported:
             outcome = "irrigation_can_be_deferred"
             prob_note = f" (peak probability {max_precip_prob:.0f}%)" if max_precip_prob is not None else ""
             reasons.append(
                 f"Forecast indicates {total_forecast_rain:.1f} mm of rain over the next 3 days{prob_note}."
             )
             reasons.append(
+                f"Retrieved {clean_crop.capitalize()} evidence supports deferring irrigation when rainfall is expected at '{clean_stage}'."
+            )
+            reasons.append(
                 "Forecast rainfall is uncertain and does not measure current soil moisture; deferral is provisional."
             )
             explanation = (
                 f"Irrigation can potentially be deferred briefly for {clean_crop.capitalize()} at '{clean_stage}' "
-                "due to significant expected rainfall combined with reviewed agronomic guidance. "
+                "based on retrieved crop- and stage-specific deferral guidance combined with significant expected rainfall. "
                 "Do not rely solely on forecast rainfall if the crop already shows visible moisture stress."
             )
             next_steps = [
@@ -490,6 +573,51 @@ class IrrigationDecisionService:
                 "Monitor the updated Open-Meteo forecast over the next 24–48 hours.",
                 "Proceed with irrigation if expected rain does not materialize during a critical stage.",
             ]
+        elif rain_defer_signal and not rain_defer_supported:
+            outcome = "additional_information_required"
+            decision_missing = ["deferral_evidence"]
+            if active_rain_defer:
+                reasons.append(
+                    f"Active precipitation observed ({current_rain:.1f} mm), but retrieved {clean_crop.capitalize()} "
+                    f"evidence does not explicitly support deferring irrigation at '{clean_stage}'."
+                )
+            else:
+                prob_note = f" (peak probability {max_precip_prob:.0f}%)" if max_precip_prob is not None else ""
+                reasons.append(
+                    f"Forecast indicates {total_forecast_rain:.1f} mm of rain over the next 3 days{prob_note}, "
+                    f"but retrieved {clean_crop.capitalize()} evidence does not explicitly support deferring "
+                    f"irrigation at '{clean_stage}'."
+                )
+            reasons.append(
+                "Generic rainfall thresholds alone are not used to recommend irrigation deferral."
+            )
+            explanation = (
+                f"Additional information is required before recommending or deferring irrigation for "
+                f"{clean_crop.capitalize()} at '{clean_stage}'. Rainfall was observed or forecasted, "
+                "but the retrieved agronomic evidence does not support deferral for this crop and growth stage."
+            )
+            next_steps = [
+                "Check root-zone soil moisture directly in the field (no soil sensor reading is assumed).",
+                "Consult your local Krishi Vigyan Kendra (KVK) or ICAR extension officer for rainfall-based deferral guidance at this stage.",
+                "Re-check local rainfall accumulation and crop condition before deciding.",
+            ]
+            return IrrigationDecisionResponse(
+                crop=clean_crop,
+                crop_stage=clean_stage,
+                location=clean_location,
+                outcome=outcome,
+                outcome_label=_OUTCOME_LABELS[outcome],
+                reasons=reasons,
+                explanation=explanation,
+                next_steps=next_steps,
+                missing_inputs=decision_missing,
+                rules_evaluated=rules,
+                soil_moisture_notice=SOIL_MOISTURE_NOTICE,
+                field_observation_used=clean_obs,
+                weather=weather,
+                evidence_grounded=True,
+                sources=citations,
+            )
         elif forecast_dry and stage_supported:
             outcome = "irrigation_recommended"
             reasons.append(

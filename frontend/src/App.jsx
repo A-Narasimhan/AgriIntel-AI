@@ -86,6 +86,7 @@ export default function App() {
   const [token, setToken] = useState(() => getStoredToken())
   const [farmer, setFarmer] = useState(null)
   const [authChecking, setAuthChecking] = useState(() => Boolean(getStoredToken()))
+  const [sessionNotice, setSessionNotice] = useState('')
 
   const [crop, setCrop] = useState('')
   const [query, setQuery] = useState('')
@@ -95,10 +96,15 @@ export default function App() {
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
 
-  const handleUnauthorized = useCallback(() => {
+  const handleUnauthorized = useCallback((message) => {
     setStoredToken('')
     setToken('')
     setFarmer(null)
+    setSessionNotice(
+      message || 'Your session has expired or is no longer valid. Please sign in again.'
+    )
+    setActiveTab(prev => (prev === 'dashboard' || prev === 'profile' ? 'auth' : prev))
+    setAuthMode('login')
   }, [])
 
   useEffect(() => {
@@ -121,11 +127,13 @@ export default function App() {
   }, [token, handleUnauthorized])
 
   const handleOpenAuth = (mode = 'login') => {
+    setSessionNotice('')
     setAuthMode(mode)
     setActiveTab('auth')
   }
 
   const handleAuthSuccess = (data) => {
+    setSessionNotice('')
     setStoredToken(data.access_token)
     setToken(data.access_token)
     setFarmer(data.farmer)
@@ -143,7 +151,10 @@ export default function App() {
     } catch {
       // Clear local session regardless.
     } finally {
-      handleUnauthorized()
+      setStoredToken('')
+      setToken('')
+      setFarmer(null)
+      setSessionNotice('')
       if (activeTab === 'dashboard' || activeTab === 'profile') {
         setActiveTab('advisory')
       }
@@ -231,9 +242,11 @@ export default function App() {
 
       {activeTab === 'auth' && (
         <AuthPanel
+          key={authMode}
           initialMode={authMode}
+          notice={sessionNotice}
           onAuthSuccess={handleAuthSuccess}
-          onCancel={() => setActiveTab('advisory')}
+          onCancel={() => { setSessionNotice(''); setActiveTab('advisory') }}
         />
       )}
 

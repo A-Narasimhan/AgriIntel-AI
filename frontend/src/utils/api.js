@@ -1,4 +1,4 @@
-export const API_BASE = import.meta.env.VITE_API_BASE || ''
+export const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE) || ''
 
 const TOKEN_STORAGE_KEY = 'agriintel_auth_token'
 
@@ -58,10 +58,11 @@ export async function apiRequest(path, { method = 'GET', body, token, onUnauthor
   }
 
   if (!res.ok) {
+    const message = parseApiError(data, res.status)
     if (res.status === 401 && typeof onUnauthorized === 'function') {
-      onUnauthorized()
+      onUnauthorized(message)
     }
-    const err = new Error(parseApiError(data, res.status))
+    const err = new Error(message)
     err.status = res.status
     err.data = data
     throw err

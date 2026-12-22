@@ -4,9 +4,10 @@ Authentication and farmer account API routes plus FastAPI auth dependencies.
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.core.config import settings
 from app.core.schemas import (
     AuthResponse,
     ChangePasswordRequest,
@@ -16,11 +17,32 @@ from app.core.schemas import (
     FarmerRegisterRequest,
     LogoutResponse,
 )
+from app.services.auth_rate_limiter import auth_rate_limiter
 from app.services.auth_service import AuthError, auth_service
 
 router = APIRouter(prefix="/auth", tags=["Farmer Authentication"])
 
 _bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def _client_key(request: Request) -> str:
+    """Resolve a stable client identifier for rate limiting."""
+    client_host = request.client.host if request.client and request.client.host else "unknown"
+    return client_host
+
+
+def _enforce_rate_limit(key: str, max_attempts: int, window_seconds: int, action: str) -> None:
+    allowed, retry_after = auth_rate_limiter.check(
+        key=key,
+        max_attempts=max_attempts,
+        window_seconds=window_seconds,
+    )
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many {action} attempts. Please try again in {retry_after} seconds.",
+            headers={"Retry-After": str(retry_after)},
+        )
 
 
 def get_current_farmer(
@@ -82,8 +104,14 @@ def get_raw_bearer_token(
 
 
 @router.post("/register", response_model=AuthResponse, status_code=201)
-def register_farmer(payload: FarmerRegisterRequest) -> AuthResponse:
+def register_farmer(payload: FarmerRegisterRequest, request: Request) -> AuthResponse:
     """Register a new farmer account and return an authentication token."""
+    _enforce_rate_limit(
+        key=f"register:{_client_key(request)}",
+        max_attempts=settings.auth_register_max_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+        action="registration",
+    )
     try:
         return auth_service.register(payload)
     except AuthError as exc:
@@ -91,8 +119,15 @@ def register_farmer(payload: FarmerRegisterRequest) -> AuthResponse:
 
 
 @router.post("/login", response_model=AuthResponse)
-def login_farmer(payload: FarmerLoginRequest) -> AuthResponse:
+def login_farmer(payload: FarmerLoginRequest, request: Request) -> AuthResponse:
     """Authenticate an existing farmer and issue a new bearer token."""
+    email_key = (payload.email or "").strip().lower()
+    _enforce_rate_limit(
+        key=f"login:{_client_key(request)}:{email_key}",
+        max_attempts=settings.auth_login_max_attempts,
+        window_seconds=settings.auth_rate_limit_window_seconds,
+        action="login",
+    )
     try:
         return auth_service.login(payload.email, payload.password)
     except AuthError as exc:

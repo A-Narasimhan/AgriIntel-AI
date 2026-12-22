@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     auth_token_ttl_hours: int = 24
     password_min_length: int = 8
     pbkdf2_iterations: int = 260_000
+    auth_rate_limit_window_seconds: int = 60
+    auth_login_max_attempts: int = 10
+    auth_register_max_attempts: int = 5
 
     # LLM Settings
     # Supported: mock, gemini, openai, groq, ollama

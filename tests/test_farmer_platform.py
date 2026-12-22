@@ -12,8 +12,10 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 import pytest
 
+from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext
 from app.main import app
+from app.services.auth_rate_limiter import auth_rate_limiter
 from app.services.auth_service import hash_password, hash_token, verify_password
 from app.services.dataset_service import dataset_service
 
@@ -24,6 +26,7 @@ client = TestClient(app)
 def isolate_db(tmp_path, monkeypatch):
     monkeypatch.setattr(dataset_service, "db_path", tmp_path / "test_platform.db")
     dataset_service._init_db()
+    auth_rate_limiter.reset()
 
 
 def _register_farmer(
@@ -163,6 +166,56 @@ def test_expired_token_is_rejected():
 
     resp = client.get("/auth/me", headers=_auth_header(token))
     assert resp.status_code == 401
+    assert client.get("/farmer/dashboard", headers=_auth_header(token)).status_code == 401
+    assert client.get("/farmer/profile", headers=_auth_header(token)).status_code == 401
+    assert client.get("/farmer/interactions", headers=_auth_header(token)).status_code == 401
+    assert client.post(
+        "/advisory",
+        headers=_auth_header(token),
+        json={"query": "How to identify blast disease in rice?", "crop": "rice"},
+    ).status_code == 401
+
+
+def test_login_and_register_rate_limiting(monkeypatch):
+    monkeypatch.setattr(settings, "auth_register_max_attempts", 2)
+    monkeypatch.setattr(settings, "auth_login_max_attempts", 3)
+    monkeypatch.setattr(settings, "auth_rate_limit_window_seconds", 60)
+
+    # First 2 registration attempts allowed; 3rd blocked with 429 + Retry-After
+    _register_farmer(email="rl1@example.com")
+    _register_farmer(email="rl2@example.com")
+    reg_blocked = client.post("/auth/register", json={
+        "email": "rl3@example.com",
+        "password": "ValidPassword1",
+        "full_name": "Blocked Farmer",
+    })
+    assert reg_blocked.status_code == 429
+    assert int(reg_blocked.headers["Retry-After"]) >= 1
+
+    # Login attempts: 3 allowed for same client+email; 4th blocked with 429 + Retry-After
+    for _ in range(3):
+        bad = client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"})
+        assert bad.status_code == 401
+    login_blocked = client.post("/auth/login", json={"email": "rl1@example.com", "password": "wrong"})
+    assert login_blocked.status_code == 429
+    assert int(login_blocked.headers["Retry-After"]) >= 1
+
+    # A different email is tracked independently on login
+    other_attempt = client.post("/auth/login", json={"email": "rl2@example.com", "password": "wrong"})
+    assert other_attempt.status_code == 401
+
+
+def test_logout_revokes_token_across_all_protected_endpoints():
+    reg = _register_farmer(email="revoke@example.com", password="RevokePass1")
+    tok = reg["access_token"]
+
+    assert client.post("/auth/logout", headers=_auth_header(tok)).status_code == 200
+    assert client.post("/auth/logout", headers=_auth_header(tok)).status_code == 401
+    assert client.get("/auth/me", headers=_auth_header(tok)).status_code == 401
+    assert client.get("/farmer/dashboard", headers=_auth_header(tok)).status_code == 401
+    assert client.get("/farmer/profile", headers=_auth_header(tok)).status_code == 401
+    assert client.put("/farmer/profile", headers=_auth_header(tok), json={"full_name": "Updated"}).status_code == 401
+    assert client.get("/farmer/interactions", headers=_auth_header(tok)).status_code == 401
 
 
 # ---------------------------------------------------------------------------

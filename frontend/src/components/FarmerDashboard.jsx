@@ -118,6 +118,15 @@ export default function FarmerDashboard({ token, farmer, onUnauthorized }) {
         <div className="inline-alert inline-alert-error" role="alert">
           <AlertTriangleIcon size={16} className="text-rose" />
           <span>{error}</span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ marginLeft: 'auto' }}
+            onClick={() => loadData()}
+            disabled={loading}
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -267,7 +276,7 @@ export default function FarmerDashboard({ token, farmer, onUnauthorized }) {
           </div>
         </div>
 
-        {loading && history.interactions.length === 0 ? (
+        {loading ? (
           <p className="text-muted">Loading your private history...</p>
         ) : history.interactions.length === 0 ? (
           <div className="empty-history">

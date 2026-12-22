@@ -16,6 +16,7 @@ All persistence reuses the existing SQLite database configured by `settings.sqli
 - Session tokens are generated with `secrets.token_urlsafe(32)` and stored only as SHA-256 hashes.
 - Logout immediately revokes the active token. Changing password revokes all other active tokens for the account.
 - Expired or invalid tokens return `401 Unauthorized` (including when sent to shared endpoints like `POST /advisory` or `POST /decision-support/irrigation`).
+- Sliding-window rate limiting protects `POST /auth/login` (keyed by client IP + normalized email) and `POST /auth/register` (keyed by client IP), returning `429 Too Many Requests` with a `Retry-After` header.
 - Cross-farmer isolation: every `/farmer/*` endpoint strictly filters by `current_farmer.farmer_id`. Accessing or deleting another farmer's `interaction_id` returns `404 Not Found`.
 - Public dataset endpoints (`GET /interactions`, `GET /interactions/export`) exclude private farmer-owned rows (`farmer_id IS NULL`).
 
@@ -50,9 +51,9 @@ Implemented in `app/services/weather_policy.py` and applied inside `POST /adviso
 Implemented in `app/services/irrigation_decision_service.py` and also embedded automatically in `POST /advisory` when intent includes `irrigation`.
 
 Outcomes (strictly one of):
-1. **`irrigation_recommended`** (`Irrigation recommended`) — Supported agronomic evidence + dry 3-day forecast (`< 2.0 mm`) + critical/moisture-sensitive stage. Always instructs farmer to verify root-zone soil moisture in the field.
-2. **`irrigation_can_be_deferred`** (`Irrigation can potentially be deferred`) — Supported evidence + active rain (`>= 2.0 mm`), significant 3-day forecast rain (`>= 10.0 mm`, or `>= 5.0 mm` at `>= 60%` peak probability), or maturity-stage withholding evidence.
-3. **`additional_information_required`** (`Additional information required`) — Missing growth stage, missing location, unavailable/incomplete weather forecast, missing agronomic evidence, or ambiguous rainfall forecast (`2.0–10.0 mm` without high probability).
+1. **`irrigation_recommended`** (`Irrigation recommended`) — Supported agronomic evidence + dry 3-day forecast (`< 2.0 mm`) + known current precipitation (`< 2.0 mm`) + critical/moisture-sensitive stage. Always instructs farmer to verify root-zone soil moisture in the field.
+2. **`irrigation_can_be_deferred`** (`Irrigation can potentially be deferred`) — Only when retrieved agronomic evidence explicitly supports deferral/withholding for that crop and growth stage, paired with either maturity-stage withholding guidance or active rain (`>= 2.0 mm`) / significant 3-day forecast rain (`>= 10.0 mm`, or `>= 5.0 mm` at `>= 60%` peak probability).
+3. **`additional_information_required`** (`Additional information required`) — Missing growth stage, missing location, unavailable/incomplete weather forecast, missing current precipitation (`None`, never treated as `0.0 mm`), missing agronomic evidence, rainfall observed/forecasted without crop- and stage-specific deferral evidence, or ambiguous rainfall forecast (`2.0–10.0 mm` without high probability).
 
 Safety invariants:
 - Never invents soil moisture percentages or sensor readings.

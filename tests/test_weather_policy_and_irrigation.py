@@ -79,6 +79,19 @@ def _cotton_irrigation_chunk(text: str = "Flowering and boll formation are criti
     )
 
 
+def _cotton_deferral_chunk(
+    text: str = "During flowering in cotton, defer or skip irrigation when rainfall is received or heavy rain is forecast to prevent waterlogging.",
+    crop: str = "cotton",
+) -> RetrievedChunk:
+    return RetrievedChunk(
+        text=text,
+        source="cotton_production_and_protection.pdf",
+        title="Cotton Production and Protection",
+        crop=crop,
+        page=19,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Part C: Intent-aware weather policy
 # ---------------------------------------------------------------------------
@@ -236,6 +249,7 @@ def test_irrigation_decision_never_recommends_from_weather_alone():
 
 def test_irrigation_decision_recommend_defer_and_ambiguous_outcomes():
     chunk = _cotton_irrigation_chunk()
+    deferral_chunk = _cotton_deferral_chunk()
 
     # Dry outlook + evidence + critical stage -> irrigation_recommended
     rec = irrigation_decision_service.evaluate(
@@ -251,26 +265,28 @@ def test_irrigation_decision_recommend_defer_and_ambiguous_outcomes():
     assert len(rec.sources) == 1
     assert "no field soil moisture sensor" in rec.soil_moisture_notice.lower()
 
-    # Active rain -> irrigation_can_be_deferred
+    # Active rain + crop/stage deferral evidence -> irrigation_can_be_deferred
     defer_active = irrigation_decision_service.evaluate(
         crop="cotton",
         crop_stage="flowering",
         location="Warangal",
         weather=_rainy_forecast_weather(current_rain=4.0, total_rain=6.0),
-        chunks=[chunk],
+        chunks=[deferral_chunk],
     )
     assert defer_active.outcome == "irrigation_can_be_deferred"
     assert defer_active.outcome_label == "Irrigation can potentially be deferred"
+    assert len(defer_active.sources) == 1
 
-    # High forecast rain -> irrigation_can_be_deferred
+    # High forecast rain + crop/stage deferral evidence -> irrigation_can_be_deferred
     defer_fcast = irrigation_decision_service.evaluate(
         crop="cotton",
         crop_stage="flowering",
         location="Warangal",
         weather=_rainy_forecast_weather(current_rain=0.0, total_rain=16.0, prob=85.0),
-        chunks=[chunk],
+        chunks=[deferral_chunk],
     )
     assert defer_fcast.outcome == "irrigation_can_be_deferred"
+    assert len(defer_fcast.sources) == 1
 
     # Moderate/uncertain forecast rain (4 mm, low prob) -> additional_information_required
     ambiguous = irrigation_decision_service.evaluate(
@@ -294,6 +310,116 @@ def test_irrigation_decision_recommend_defer_and_ambiguous_outcomes():
         chunks=[maturity_chunk],
     )
     assert defer_mat.outcome == "irrigation_can_be_deferred"
+
+
+def test_irrigation_deferral_rejected_without_crop_and_stage_deferral_evidence():
+    supplemental_only_chunk = _cotton_irrigation_chunk()
+
+    # Active rain with non-deferral evidence must NOT defer using generic threshold
+    active_no_defer_ev = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=_rainy_forecast_weather(current_rain=4.0, total_rain=6.0),
+        chunks=[supplemental_only_chunk],
+    )
+    assert active_no_defer_ev.outcome == "additional_information_required"
+    assert "deferral_evidence" in active_no_defer_ev.missing_inputs
+    assert any(
+        r.rule_id == "RULE_DEFERRAL_EVIDENCE" and r.status == "missing"
+        for r in active_no_defer_ev.rules_evaluated
+    )
+
+    # Heavy forecast rain with non-deferral evidence must NOT defer using generic threshold
+    fcast_no_defer_ev = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=_rainy_forecast_weather(current_rain=0.0, total_rain=16.0, prob=85.0),
+        chunks=[supplemental_only_chunk],
+    )
+    assert fcast_no_defer_ev.outcome == "additional_information_required"
+    assert "deferral_evidence" in fcast_no_defer_ev.missing_inputs
+
+    # Deferral evidence for a different growth stage (vegetative vs flowering) must NOT defer flowering
+    wrong_stage_defer = _cotton_deferral_chunk(
+        "During vegetative growth in cotton, skip irrigation when heavy rainfall is received."
+    )
+    res_wrong_stage = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=_rainy_forecast_weather(current_rain=4.0, total_rain=16.0, prob=85.0),
+        chunks=[supplemental_only_chunk, wrong_stage_defer],
+    )
+    assert res_wrong_stage.outcome == "additional_information_required"
+    assert "deferral_evidence" in res_wrong_stage.missing_inputs
+
+    # Deferral evidence for a different crop (soybean vs cotton) must NOT defer cotton
+    wrong_crop_defer = _cotton_deferral_chunk(crop="soybean")
+    res_wrong_crop = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=_rainy_forecast_weather(current_rain=4.0, total_rain=16.0, prob=85.0),
+        chunks=[supplemental_only_chunk, wrong_crop_defer],
+    )
+    assert res_wrong_crop.outcome == "additional_information_required"
+    assert "deferral_evidence" in res_wrong_crop.missing_inputs
+
+    # Generic drainage / "avoid waterlogging" without explicit irrigation-deferral wording must NOT defer
+    drainage_only_chunk = _cotton_irrigation_chunk(
+        "Flowering is critical in cotton. Provide supplemental irrigation during dry spells. "
+        "Avoid waterlogging by draining excess water."
+    )
+    res_drainage_only = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=_rainy_forecast_weather(current_rain=4.0, total_rain=16.0, prob=85.0),
+        chunks=[drainage_only_chunk],
+    )
+    assert res_drainage_only.outcome == "additional_information_required"
+    assert "deferral_evidence" in res_drainage_only.missing_inputs
+
+
+def test_missing_current_precipitation_not_treated_as_zero():
+    dry_unknown_precip = _dry_weather().model_copy(update={"precipitation": None})
+    res_dry = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=dry_unknown_precip,
+        chunks=[_cotton_irrigation_chunk()],
+    )
+    assert res_dry.outcome == "additional_information_required"
+    assert "current_precipitation" in res_dry.missing_inputs
+    assert any(
+        r.rule_id == "RULE_ACTIVE_RAIN" and r.status == "missing"
+        for r in res_dry.rules_evaluated
+    )
+    weather_rule = next(r for r in res_dry.rules_evaluated if r.rule_id == "RULE_WEATHER_DATA")
+    assert weather_rule.status == "missing"
+    assert "unknown" in weather_rule.detail.lower()
+    assert "current rain: 0.0 mm" not in weather_rule.detail.lower()
+
+    # Rainy forecast + deferral evidence still requires current precipitation when None
+    rainy_unknown_precip = _rainy_forecast_weather(total_rain=18.0, prob=90.0).model_copy(
+        update={"precipitation": None}
+    )
+    res_rainy = irrigation_decision_service.evaluate(
+        crop="cotton",
+        crop_stage="flowering",
+        location="Warangal",
+        weather=rainy_unknown_precip,
+        chunks=[_cotton_deferral_chunk()],
+    )
+    assert res_rainy.outcome == "additional_information_required"
+    assert "current_precipitation" in res_rainy.missing_inputs
+    assert all(
+        "observed precipitation is 0.0 mm" not in r.detail.lower()
+        for r in res_rainy.rules_evaluated
+    )
 
 
 def test_irrigation_decision_endpoint_and_advisory_integration():
@@ -349,3 +475,91 @@ def test_irrigation_decision_endpoint_and_advisory_integration():
     assert adv_body["weather_included"] is True
     assert adv_body["weather_policy"] == "included"
     assert adv_body["irrigation_decision"]["outcome"] == "irrigation_recommended"
+
+
+@pytest.mark.parametrize(
+    "query,crop,stage",
+    [
+        ("How to identify tikka disease spots on groundnut leaves?", "groundnut", "vegetative"),
+        ("What are the symptoms of blast disease in rice?", "rice", "tillering"),
+        ("How to recognize yellow mosaic virus in soybean?", "soybean", "vegetative"),
+    ],
+)
+def test_disease_queries_do_not_trigger_weather_requests(query, crop, stage):
+    chunk = RetrievedChunk(
+        text=f"{crop.capitalize()} disease symptom management guidance passage for testing.",
+        source=f"{crop}_guide.pdf",
+        title=f"{crop.capitalize()} Guide",
+        crop=crop,
+        page=4,
+    )
+    with patch("app.api.advisory.retrieval_service.retrieve", return_value=[chunk]), \
+         patch("app.api.advisory.weather_service.get_weather", AsyncMock()) as mock_weather:
+        resp = client.post(
+            "/advisory",
+            json={"query": query, "crop": crop, "crop_stage": stage, "location": "Warangal"},
+        )
+    assert resp.status_code == 200
+    body = resp.json()
+    mock_weather.assert_not_awaited()
+    assert body["weather_included"] is False
+    assert body["weather_policy"] == "skipped_not_relevant"
+
+
+@pytest.mark.parametrize(
+    "query,crop,stage",
+    [
+        ("What is the recommended irrigation schedule in cotton?", "cotton", "flowering"),
+        ("Can I plan rice harvesting tomorrow?", "rice", "maturity"),
+        ("Should I spray fungicide for rice blast today?", "rice", "tillering"),
+        ("When should I apply urea top dressing in maize?", "maize", "vegetative"),
+        ("Should I irrigate or spray pesticide in cotton today?", "cotton", "flowering"),
+    ],
+)
+def test_relevant_intents_trigger_at_most_one_weather_request(query, crop, stage):
+    chunk = _cotton_irrigation_chunk() if crop == "cotton" else RetrievedChunk(
+        text=f"{crop.capitalize()} agronomic management guidance for testing.",
+        source=f"{crop}_guide.pdf",
+        title=f"{crop.capitalize()} Guide",
+        crop=crop,
+        page=6,
+    )
+    with patch("app.api.advisory.retrieval_service.retrieve", return_value=[chunk]), \
+         patch("app.api.advisory.weather_service.get_weather", AsyncMock(return_value=_dry_weather())) as mock_weather:
+        resp = client.post(
+            "/advisory",
+            json={"query": query, "crop": crop, "crop_stage": stage, "location": "Warangal"},
+        )
+    assert resp.status_code == 200
+    assert mock_weather.await_count == 1
+    assert resp.json()["weather_included"] is True
+
+
+def test_weather_api_failure_does_not_break_advisory_generation():
+    chunk = _cotton_irrigation_chunk()
+    unavailable_weather = WeatherContext(
+        location="Warangal",
+        is_available=False,
+        weather_policy="unavailable",
+        note="Weather API request timed out. Proceeding with static agricultural evidence.",
+    )
+    with patch("app.api.advisory.retrieval_service.retrieve", return_value=[chunk]), \
+         patch("app.api.advisory.weather_service.get_weather", AsyncMock(return_value=unavailable_weather)) as mock_weather:
+        resp = client.post(
+            "/advisory",
+            json={
+                "query": "What is the recommended irrigation schedule during flowering in cotton?",
+                "crop": "cotton",
+                "crop_stage": "flowering",
+                "location": "Warangal",
+            },
+        )
+    assert resp.status_code == 200
+    mock_weather.assert_awaited_once()
+    body = resp.json()
+    assert body["weather_included"] is False
+    assert body["weather_policy"] == "unavailable"
+    assert isinstance(body["advisory"], str) and body["advisory"].strip()
+    assert len(body["sources"]) >= 1
+    assert body["irrigation_decision"]["outcome"] == "additional_information_required"
+    assert "weather_data" in body["irrigation_decision"]["missing_inputs"]

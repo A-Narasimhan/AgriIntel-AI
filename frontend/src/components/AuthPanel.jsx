@@ -4,7 +4,7 @@ import { ShieldCheckIcon, AlertTriangleIcon, SproutIcon } from './Icons'
 
 const SUPPORTED_CROPS = ['rice', 'cotton', 'maize', 'groundnut', 'soybean']
 
-export default function AuthPanel({ initialMode = 'login', onAuthSuccess, onCancel }) {
+export default function AuthPanel({ initialMode = 'login', notice = '', onAuthSuccess, onCancel }) {
   const [mode, setMode] = useState(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -96,6 +96,13 @@ export default function AuthPanel({ initialMode = 'login', onAuthSuccess, onCanc
             Register
           </button>
         </div>
+
+        {notice && !error && (
+          <div className="inline-alert inline-alert-warn" role="status">
+            <AlertTriangleIcon size={16} className="text-amber" />
+            <span>{notice}</span>
+          </div>
+        )}
 
         {error && (
           <div className="inline-alert inline-alert-error" role="alert">
