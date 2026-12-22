@@ -304,6 +304,11 @@ class QueryUnderstandingService:
             r"thresh(?:ed|ing)?)\b",
             q_lower,
         )
+        explicit_harvest = re.search(
+            r"\b(?:harvest(?:ed|ing)?|pick(?:ed|ing)?|maturity|mature|"
+            r"ripening|post[- ]?harvest|thresh(?:ed|ing)?)\b",
+            q_lower,
+        )
         if (
             "irrigation" in detected
             and "harvesting" in detected
@@ -311,6 +316,13 @@ class QueryUnderstandingService:
             and not explicit_irrigation
         ):
             detected.remove("irrigation")
+        elif (
+            "irrigation" in detected
+            and "harvesting" in detected
+            and explicit_irrigation
+            and not explicit_harvest
+        ):
+            detected.remove("harvesting")
         return detected or ["general"]
 
     @staticmethod
