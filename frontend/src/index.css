@@ -901,6 +901,162 @@ body {
   border-left: 3px solid var(--emerald-500);
 }
 
+.retrieval-trace {
+  margin: 1rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.retrieval-trace summary {
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  color: var(--emerald-500);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.retrieval-trace-content {
+  border-top: 1px solid var(--border-subtle);
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.trace-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.trace-stages > li {
+  padding-left: 0.35rem;
+}
+
+.trace-stages h4 {
+  margin: 0 0 0.55rem;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.trace-stages h5 {
+  margin: 0.25rem 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.trace-query {
+  margin: 0 0 0.45rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.trace-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.trace-facts span,
+.trace-muted {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.trace-facts span {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.22rem 0.48rem;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.trace-run {
+  margin-top: 0.55rem;
+  border-left: 2px solid var(--border-medium);
+  padding-left: 0.75rem;
+}
+
+.trace-empty {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin: 0.35rem 0;
+}
+
+.trace-candidate-list,
+.trace-decision-list {
+  margin: 0.45rem 0;
+  padding-left: 1.2rem;
+}
+
+.trace-candidate-list li,
+.trace-decision-list li {
+  margin: 0.35rem 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.trace-candidate-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trace-candidate-heading strong,
+.trace-candidate-heading span {
+  font-size: 0.76rem;
+}
+
+.trace-decision-stage {
+  margin: 0 0.35rem;
+  color: var(--emerald-500);
+  font-weight: 600;
+}
+
+.trace-outcome {
+  display: inline-block;
+  min-width: 4.8rem;
+  text-transform: uppercase;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.trace-outcome-retained {
+  color: var(--emerald-500);
+}
+
+.trace-outcome-rejected {
+  color: var(--amber-500);
+}
+
+.trace-outcome-not_applied {
+  color: var(--text-muted);
+}
+
+.trace-decision-list p {
+  margin: 0.15rem 0;
+}
+
+.trace-final-evidence blockquote {
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 2.5px solid var(--emerald-500);
+  background: rgba(16, 185, 129, 0.03);
+}
+
+.trace-final-evidence blockquote p {
+  margin: 0 0 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.trace-final-evidence blockquote footer {
+  color: var(--text-muted);
+  font-size: 0.71rem;
+}
+
 .advisory-meta-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1087,6 +1243,60 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.recommendation-priority {
+  align-self: flex-start;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.recommendation-priority-immediate {
+  color: var(--amber-500);
+  border-color: var(--amber-border);
+  background: var(--amber-bg);
+}
+
+.recommendation-priority-preventive {
+  color: var(--emerald-500);
+  border-color: var(--emerald-border);
+  background: var(--emerald-bg);
+}
+
+.recommendation-detail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.recommendation-evidence {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.recommendation-evidence summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.recommendation-evidence blockquote {
+  margin: 0.65rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--emerald-border);
+  line-height: 1.6;
+}
+
+.recommendation-evidence small {
+  display: block;
+  margin-top: 0.45rem;
 }
 
 .rec-text-body {

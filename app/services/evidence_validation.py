@@ -48,7 +48,10 @@ _STAGE_GROUPS = (
     ),
     ("pod formation", "pod development", "pod filling"),
     ("grain filling", "tasseling", "silking", "booting", "panicle"),
-    ("tillering", "seedling", "vegetative"),
+    (
+        "tillering", "seedling", "vegetative", "knee stage", "knee-high",
+        "knee high",
+    ),
     ("maturity", "ripening", "harvesting"),
 )
 
@@ -131,6 +134,7 @@ def has_irrigation_action(text: str) -> bool:
     """Require an agronomic action, schedule, or explicit timing recommendation."""
     content = " ".join((text or "").lower().split())
     patterns = (
+        r"\balternate wetting and drying\b.{0,80}\bfrom\s+\d+\s*das\b",
         r"\b(?:irrigation|watering|water management|water application)\b"
         r".{0,120}\b(?:should|must|recommended|necessary|required|important|"
         r"critical|crucial|essential|given|provided|scheduled|applied|managed)\b",
@@ -150,6 +154,15 @@ def has_harvest_evidence(text: str, query: str = "") -> bool:
     """Require a harvest action connected to a documented timing or maturity cue."""
     content = " ".join((text or "").lower().split())
     query_text = (query or "").lower()
+    requested_harvest_parts = re.findall(
+        r"\b(panicles?|grains?|bolls?|pods?|cobs?|ears?)\b",
+        query_text,
+    )
+    if requested_harvest_parts and not any(
+        re.search(rf"\b{re.escape(part.rstrip('s'))}s?\b", content)
+        for part in requested_harvest_parts
+    ):
+        return False
     if "fodder" in content or "forage" in content:
         if not re.search(r"\b(fodder|forage)\b", query_text):
             return False
@@ -160,7 +173,8 @@ def has_harvest_evidence(text: str, query: str = "") -> bool:
     signals = list(re.finditer(
         r"\b(?:matur(?:e|es|ed|ity)|ripe|ripen(?:s|ed|ing)?|"
         r"physiological maturity|golden yellow|straw[- ]colou?red|"
-        r"milk[- ]ripe|dough stage|open\s+bolls?|pod\s+colour\s+change)\b",
+        r"milk[- ]ripe|dough stage|open\s+bolls?|pod\s+colour\s+change|"
+        r"husk\s+turns?\s+brown|grains?\s+(?:become|turn)\s+hard\s+and\s+glossy)\b",
         content,
     ))
     signals.extend(re.finditer(
@@ -181,7 +195,7 @@ def irrigation_stage_matches(
 ) -> bool:
     """Check stage-specific water guidance against query and explicit stage."""
     stage_groups = _STAGE_GROUPS
-    content = text.lower()
+    content = " ".join((text or "").lower().split())
     query_text = query.lower()
     matching_explicit_groups = []
     requested_groups = [
@@ -216,6 +230,29 @@ def irrigation_stage_matches(
         ):
             return False
     return True
+
+
+def has_requested_irrigation_evidence(
+    text: str,
+    query: str,
+    crop_stage: Optional[str] = None,
+) -> bool:
+    """Require the requested irrigation method as well as actionable evidence."""
+    content = " ".join((text or "").split())
+    if re.search(
+        r"\b(?:alternate wetting and drying|awd)\b",
+        query,
+        re.IGNORECASE,
+    ) and not re.search(
+        r"\balternate wetting and drying\b",
+        content,
+        re.IGNORECASE,
+    ):
+        return False
+    return (
+        has_irrigation_action(content)
+        and irrigation_stage_matches(content, query, crop_stage)
+    )
 
 
 def agronomic_stage_matches(

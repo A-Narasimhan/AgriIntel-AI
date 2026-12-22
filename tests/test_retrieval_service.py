@@ -120,6 +120,241 @@ def test_hybrid_fuses_lexical_candidates_with_semantic_candidates():
     assert results[0].fusion_score is not None
 
 
+def test_retrieval_trace_captures_actual_semantic_lexical_and_rrf_values():
+    semantic = _chunk(
+        "Cotton irrigation should be scheduled during flowering.",
+        crop="cotton",
+        chunk_id="semantic-cotton",
+        page=9,
+        source="cotton_irrigation.pdf",
+    )
+    semantic.score = 0.8123
+    lexical = _chunk(
+        "Schedule cotton irrigation during flowering.",
+        crop="cotton",
+        chunk_id="lexical-cotton",
+        page=10,
+        source="cotton_schedule.pdf",
+    )
+    service, _ = _retrieval_service([semantic])
+    service._lexical_documents = [lexical]
+    service._lexical_terms = [Counter(service._tokens(lexical.text))]
+    service._lexical_document_frequency = Counter(service._tokens(lexical.text))
+    trace = {}
+
+    results = service.retrieve(
+        "Cotton irrigation schedule",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+        hybrid=True,
+        trace=trace,
+    )
+
+    assert trace["intent"] == "irrigation"
+    assert trace["semantic_candidates"][0]["chunk_id"] == "semantic-cotton"
+    assert trace["semantic_candidates"][0]["rank"] == 1
+    assert trace["semantic_candidates"][0]["score"] == 0.8123
+    assert trace["lexical_candidates"][0]["chunk_id"] == "lexical-cotton"
+    assert trace["lexical_candidates"][0]["rank"] == 1
+    assert trace["lexical_candidates"][0]["score_kind"] == "bm25"
+    assert trace["rrf_k"] == 60
+    assert trace["fusion_candidates"]
+    for candidate in trace["fusion_candidates"]:
+        assert candidate["fusion_score"] is not None
+        assert candidate["final_rank"] is None
+    assert trace["final_candidates"]
+    assert trace["final_candidates"][0]["text"]
+    assert results
+
+
+def test_retrieval_trace_records_evidence_rejection_and_missing_metadata():
+    rejected = _chunk(
+        "Pest control for cotton can be monitored.",
+        crop="maize",
+        chunk_id="maize-pest",
+        page=None,
+        source="unknown",
+    )
+    rejected.title = "Agricultural Advisory Document"
+    service, _ = _retrieval_service([rejected])
+    service._lexical_documents = []
+    service._lexical_terms = []
+    service._lexical_document_frequency = Counter()
+    trace = {}
+
+    results = service.retrieve(
+        "Cotton irrigation schedule",
+        crop="cotton",
+        top_k=2,
+        intent="irrigation",
+        hybrid=True,
+        trace=trace,
+    )
+
+    assert results == []
+    assert any(
+        decision["outcome"] in ("rejected", "not_applied")
+        for decision in trace["filter_decisions"]
+    )
+    assert trace["semantic_candidates"][0]["page"] is None
+    assert trace["semantic_candidates"][0]["source"] is None
+    assert trace["semantic_candidates"][0]["title"] is None
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "When should cotton be harvested?",
+        "What are the signs of cotton boll maturity?",
+    ],
+)
+def test_cotton_harvest_retrieval_recovers_maturity_passage_before_later_heading(
+    query,
+):
+    passage = RetrievedChunk(
+        text=(
+            "Use plant growth regulators like NAA to minimize flower and boll "
+            "drop, if observed. Harvest mature, dry bolls; avoid harvesting "
+            "during or immediately after rain to prevent boll rotting."
+        ),
+        source="cotton_production_and_protection.pdf",
+        title="Cotton Production and Protection",
+        crop="cotton",
+        page=26,
+        chunk_id="cotton_production_and_protection_p26_c3_40474887",
+    )
+    service, _ = _retrieval_service([passage])
+    service._lexical_documents = [passage]
+    service._lexical_terms = [Counter(service._tokens(passage.text))]
+    service._lexical_document_frequency = Counter(
+        service._tokens(passage.text)
+    )
+    service._section_crop_for_chunk = lambda chunk: "pulse crops"
+    crop, intent, stage = query_service.extract_context(query)
+    trace = {}
+
+    results = service.retrieve(
+        query=query,
+        crop=crop,
+        top_k=4,
+        intent=intent,
+        intents=[intent],
+        growth_stage=stage,
+        trace=trace,
+    )
+    validated = LLMService._validated_evidence_sentences(
+        query, results[0], intent, crop, stage
+    ) if results else []
+
+    assert crop == "cotton"
+    assert intent == "harvesting"
+    assert "open bolls" in service.embedding.queries[0]
+    assert results == [passage]
+    assert any("Harvest mature, dry bolls" in sentence for sentence in validated)
+    assert trace["final_candidates"][0]["source"] == (
+        "cotton_production_and_protection.pdf"
+    )
+    assert trace["final_candidates"][0]["page"] == 26
+    assert any(
+        decision["stage"] == "crop_context"
+        and decision["outcome"] == "retained"
+        and "inherited pulse heading follows it" in decision["reason"]
+        for decision in trace["filter_decisions"]
+    )
+
+
+def test_cotton_harvest_section_exception_does_not_accept_pulse_passage():
+    pulse_passage = _chunk(
+        "PULSE CROPS: Harvest mature pods after ripening.",
+        crop="cotton",
+        chunk_id="pulse-harvest",
+    )
+
+    assert not RetrievalService._matches_crop_context(
+        pulse_passage,
+        "cotton",
+        "When should cotton be harvested?",
+        section_crop="pulse crops",
+    )
+    cotton_harvest_passage = _chunk(
+        "Harvest mature, dry bolls.",
+        crop="cotton",
+        chunk_id="cotton-harvest",
+    )
+    assert not RetrievalService._matches_crop_context(
+        cotton_harvest_passage,
+        "cotton",
+        "When should cotton be harvested?",
+        section_crop="maize",
+    )
+
+
+def test_cotton_flowering_irrigation_passage_matches_explicit_stage():
+    passage = _chunk(
+        "Provide protective \nirrigation during long dry spells, particularly "
+        "during flowering and boll \ndevelopment. Apply Pendimethalin @ 1.0 kg "
+        "a.i./ha as pre-emergence herbicide; 157",
+        crop="cotton",
+        chunk_id="cotton-flowering-irrigation",
+    )
+    query = "When should I irrigate cotton during flowering and boll development?"
+
+    assert RetrievalService._matches_any_intent(
+        passage,
+        query,
+        ["irrigation"],
+        "flowering / reproductive",
+    )
+
+
+@pytest.mark.parametrize(
+    "query, crop, passage",
+    [
+        (
+            "What should I do about brown planthopper in my paddy?",
+            "rice",
+            (
+                "Regularly monitor rice fields for brown plant hopper "
+                "infestations. If the pest population exceeds the economic "
+                "threshold level, apply the documented control."
+            ),
+        ),
+        (
+            "How can aphids be managed in groundnut?",
+            "groundnut",
+            (
+                "Application of Imidacloprid or Dimethoate effectively controls "
+                "sucking pests like jassids, aphids, and whitefly."
+            ),
+        ),
+        (
+            "What should I do about girdle beetle in soybean?",
+            "soybean",
+            "Manage Girdle Beetle with Novaluron or Quinalphos spray.",
+        ),
+    ],
+)
+def test_plural_or_compound_pest_names_retain_matching_management_passages(
+    query, crop, passage
+):
+    chunk = _chunk(passage, crop=crop, chunk_id="named-pest-evidence")
+
+    assert "pest" in query_service.extract_intents(query)
+    assert RetrievalService._named_pest_terms(query) == LLMService._named_pest_terms(query)
+    assert RetrievalService._matches_any_intent(
+        chunk,
+        query,
+        ["pest"],
+    )
+    assert LLMService._has_relevant_evidence(
+        query,
+        [chunk],
+        intent="pest",
+        crop=crop,
+    )
+
+
 def test_rrf_keeps_the_union_available_for_later_filtering():
     semantic = [
         _chunk(f"Cotton irrigation evidence {index}.", chunk_id=f"semantic-{index}")
@@ -1484,6 +1719,33 @@ def test_ymv_query_expands_to_soybean_whitefly_and_vector_terms():
     assert "bemisia tabaci" in expanded
 
 
+def test_aphid_query_expands_to_indexed_sucking_pest_terminology():
+    expanded = RetrievalService._intent_search_query(
+        "How can aphids be managed in groundnut?",
+        crop="groundnut",
+        location=None,
+        growth_stage=None,
+        intent="pest",
+    )
+
+    assert "sucking pests" in expanded
+    assert "aphids" in expanded
+
+
+def test_maize_harvest_query_expands_to_indexed_drying_cues():
+    expanded = RetrievalService._intent_search_query(
+        "How should I dry maize after harvest?",
+        crop="maize",
+        location=None,
+        growth_stage=None,
+        intent="harvesting",
+    )
+
+    assert "dry cobs" in expanded
+    assert "grain moisture" in expanded
+    assert "safe storage" in expanded
+
+
 def test_ymv_disease_retrieval_excludes_blackgram_heading():
     soybean_evidence = _chunk(
         "Soybean yellow mosaic disease (YMD) caused by MYMIV results in "
@@ -1584,3 +1846,92 @@ def test_maize_nutrient_retrieval_rejects_rice_panicle_guidance():
 
     assert maize_nutrients in results
     assert rice_nutrients not in results
+
+
+def test_rice_disease_retrieval_rejects_ridge_gourd_even_with_leaf_spot_match():
+    ridge_gourd = _chunk(
+        "Powdery Mildew in cucurbits use Hexaconazole 5% EC @1 ml/L as Foliar spray at "
+        "disease onset. To control leaf spot in ridge gourd, spray 3.5 ml Indofil M-45 in 1 L water.",
+        crop="rice",
+        page=38,
+        chunk_id="rice_production_and_protection_p38_c6_d13a1251",
+    )
+    rice_blast = _chunk(
+        "Rice blast and brown leaf spot should be monitored and managed with field sanitation.",
+        crop="rice",
+        page=32,
+        chunk_id="rice-leaf-spot-valid",
+    )
+    service, _ = _retrieval_service([ridge_gourd, rice_blast])
+
+    results = service.retrieve(
+        "How do I manage leaf spot in rice?",
+        crop="rice",
+        top_k=2,
+        intent="disease",
+    )
+
+    assert rice_blast in results
+    assert ridge_gourd not in results
+
+
+def test_cotton_retrieval_rejects_mixed_sesame_section_and_keeps_cotton():
+    sesame_heading = _chunk(
+        "Sesame\nRecommended varieties include Gujarat Til 1 and Gujarat Til 2.",
+        source="cotton_production_and_protection.pdf",
+        crop="cotton",
+        page=11,
+        chunk_id="cotton_production_and_protection_p11_c4_sesame",
+    )
+    sesame_leaf_spot = _chunk(
+        "To manage diseases like Alternaria leaf spot or Phyllody, infected plants "
+        "should be removed and, if necessary, Mancozeb 0.2% should be applied.",
+        source="cotton_production_and_protection.pdf",
+        crop="cotton",
+        page=11,
+        chunk_id="cotton_production_and_protection_p11_c5_c72ddf73",
+    )
+    cotton_valid = _chunk(
+        "Cotton\nFor cotton leaf spot management, monitor affected leaves and remove severely infected plants.",
+        source="cotton_production_and_protection.pdf",
+        crop="cotton",
+        page=11,
+        chunk_id="cotton_production_and_protection_p11_c6_cotton",
+    )
+    service, _ = _retrieval_service([sesame_heading, sesame_leaf_spot, cotton_valid])
+
+    results = service.retrieve(
+        "How do I manage leaf spot in cotton?",
+        crop="cotton",
+        top_k=3,
+        intent="disease",
+    )
+
+    assert cotton_valid in results
+    assert sesame_leaf_spot not in results
+
+
+def test_maize_retrieval_rejects_paddy_panicle_context():
+    paddy_chunk = _chunk(
+        "Paddy crops require irrigation during tillering, panicle initiation, and grain filling.",
+        crop="maize",
+        page=27,
+        chunk_id="maize_production_and_protection_p27_paddy",
+    )
+    maize_chunk = _chunk(
+        "Maize irrigation should be provided during tasseling and silking stages.",
+        crop="maize",
+        page=27,
+        chunk_id="maize_production_and_protection_p27_maize",
+    )
+    service, _ = _retrieval_service([paddy_chunk, maize_chunk])
+
+    results = service.retrieve(
+        "When should I irrigate maize?",
+        crop="maize",
+        top_k=2,
+        intent="irrigation",
+    )
+
+    assert maize_chunk in results
+    assert paddy_chunk not in results

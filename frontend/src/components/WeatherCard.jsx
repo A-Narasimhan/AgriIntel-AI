@@ -102,6 +102,9 @@ export default function WeatherCard({ weather }) {
       </div>
 
       <div className="weather-footer">
+        <p className="field-hint">
+          Live weather context is separate from the agricultural knowledge-base evidence and does not create crop recommendations.
+        </p>
         {weather.condition && (
           <div className="weather-condition-pill">
             <SunIcon size={14} className="condition-icon text-amber" />

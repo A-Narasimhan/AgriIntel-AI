@@ -9,7 +9,7 @@ Chunking requirements:
 """
 
 import re
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 CROP_ALIASES: Dict[str, List[str]] = {
     "rice": ["rice", "paddy", "oryza"],
@@ -23,13 +23,19 @@ CROP_ALIASES: Dict[str, List[str]] = {
 def is_chunk_relevant_to_crop(text: str, target_crop: Optional[str]) -> bool:
     """
     Determine if chunk text is relevant to the target crop.
-    Rejects chunks that discuss other target crops while having no mention of the target crop,
-    preventing cross-crop contamination from multi-crop publications.
+    Rejects chunks that discuss other crops or conflicting crop-specific stages
+    while having no mention of the target crop, preventing cross-crop
+    contamination from multi-crop publications.
     """
     if not target_crop or not text:
         return True
 
-    from app.rag.metadata import normalize_crop_name
+    from app.rag.metadata import (
+        has_conflicting_crop_context,
+        has_conflicting_crop_heading,
+        has_other_crop_mention,
+        normalize_crop_name,
+    )
     norm_crop = normalize_crop_name(target_crop)
     if not norm_crop or norm_crop not in CROP_ALIASES:
         return True
@@ -38,19 +44,48 @@ def is_chunk_relevant_to_crop(text: str, target_crop: Optional[str]) -> bool:
     target_kws = CROP_ALIASES.get(norm_crop, [norm_crop])
     has_target = any(re.search(rf"\b{re.escape(kw)}\b", text_lower) for kw in target_kws)
 
-    # Check for presence of other supported crops
-    other_kws = []
-    for c, kws in CROP_ALIASES.items():
-        if c != norm_crop:
-            other_kws.extend(kws)
-    has_other = any(re.search(rf"\b{re.escape(kw)}\b", text_lower) for kw in other_kws)
+    if has_conflicting_crop_heading(text, norm_crop):
+        return False
 
-    # If the chunk explicitly discusses another supported crop and lacks any mention of target crop,
+    # If the chunk explicitly discusses another crop (supported or non-supported)
+    # or crop-specific stage/structure and lacks any mention of the target crop,
     # it is contaminated cross-crop content.
-    if has_other and not has_target:
+    if not has_target and (
+        has_other_crop_mention(text_lower, norm_crop)
+        or has_conflicting_crop_context(text_lower, norm_crop)
+    ):
         return False
 
     return True
+
+
+def split_page_by_crop_sections(text: str) -> List[Tuple[Optional[str], str]]:
+    """Split a page into (section_crop, section_text) pairs at standalone headings."""
+    from app.rag.metadata import standalone_crop_heading_from_line
+
+    sections: List[Tuple[Optional[str], str]] = []
+    current_section: Optional[str] = None
+    buffer: List[str] = []
+
+    for line in text.splitlines():
+        heading = standalone_crop_heading_from_line(line)
+        if heading:
+            if buffer:
+                section_text = "\n".join(buffer).strip()
+                if section_text:
+                    sections.append((current_section, section_text))
+                buffer = []
+            current_section = heading
+            buffer.append(line)
+        else:
+            buffer.append(line)
+
+    if buffer:
+        section_text = "\n".join(buffer).strip()
+        if section_text:
+            sections.append((current_section, section_text))
+
+    return sections or [(None, text)]
 
 
 def clean_text(text: str) -> str:
@@ -82,42 +117,58 @@ def _overlap_from_sentence_boundary(text: str, overlap: int) -> str:
     return tail[boundary + 1:].strip() if boundary >= 0 else ""
 
 
-def chunk_page_text(
-    text: str,
+def _annotate_and_filter_chunks(
+    chunks: List[Dict[str, Any]],
+    base_metadata: Dict[str, Any],
+    section_crop: Optional[str],
+    filter_crop: bool,
+) -> List[Dict[str, Any]]:
+    from app.rag.metadata import resolve_section_crop_attribution
+
+    target_crop = base_metadata.get("crop")
+    result: List[Dict[str, Any]] = []
+    for chunk in chunks:
+        if target_crop:
+            attribution = resolve_section_crop_attribution(
+                chunk["text"],
+                target_crop,
+                section_crop=section_crop,
+            )
+            if attribution["section_crop"]:
+                chunk["metadata"]["section_crop"] = attribution["section_crop"]
+            chunk["metadata"]["crop_attribution_status"] = attribution[
+                "crop_attribution_status"
+            ]
+            if filter_crop and (
+                attribution["crop_attribution_status"] == "other_crop"
+                or not is_chunk_relevant_to_crop(chunk["text"], target_crop)
+            ):
+                continue
+        result.append(chunk)
+    return result
+
+
+def _chunk_single_section(
+    cleaned: str,
     page_number: int,
     base_metadata: Dict[str, Any],
-    chunk_size: int = 300,
-    chunk_overlap: int = 50,
-    min_chunk_length: int = 40,
-    filter_crop: bool = True,
+    chunk_size: int,
+    chunk_overlap: int,
+    min_chunk_length: int,
 ) -> List[Dict[str, Any]]:
-    """
-    Split text from a single page into overlapping chunks.
-    Preserves page boundaries so every chunk can be cited to its exact page.
-    Optionally applies crop-specific filtering to eliminate cross-crop contamination.
-    """
-    cleaned = clean_text(text)
     if len(cleaned) < min_chunk_length:
         return []
 
-    # If the whole page text is within chunk_size, keep it as one chunk
     if len(cleaned) <= chunk_size:
-        single_chunk = [{
+        return [{
             "text": cleaned,
             "metadata": {
                 **base_metadata,
                 "page": page_number,
                 "chunk_index": 0,
-            }
+            },
         }]
-        if filter_crop and base_metadata.get("crop"):
-            return [
-                c for c in single_chunk
-                if is_chunk_relevant_to_crop(c["text"], base_metadata.get("crop"))
-            ]
-        return single_chunk
 
-    # Paragraph-aware chunking
     paragraphs = cleaned.split("\n\n")
     chunks: List[Dict[str, Any]] = []
     current_chunk = ""
@@ -138,14 +189,12 @@ def chunk_page_text(
                         **base_metadata,
                         "page": page_number,
                         "chunk_index": chunk_idx,
-                    }
+                    },
                 })
                 chunk_idx += 1
-                # Overlap: keep tail of current_chunk
                 overlap_text = _overlap_from_sentence_boundary(current_chunk, chunk_overlap)
                 current_chunk = f"{overlap_text}\n\n{para}".strip()
             else:
-                # If a single paragraph exceeds chunk_size, split by sentences
                 sentences = re.split(r"(?<=[.!?])\s+", para)
                 sub_chunk = ""
                 for sent in sentences:
@@ -159,21 +208,19 @@ def chunk_page_text(
                                     **base_metadata,
                                     "page": page_number,
                                     "chunk_index": chunk_idx,
-                                }
+                                },
                             })
                             chunk_idx += 1
                             overlap_text = _overlap_from_sentence_boundary(sub_chunk, chunk_overlap)
                             sub_chunk = f"{overlap_text} {sent}".strip()
                         else:
-                            # Preserve an unusually long sentence instead of
-                            # creating a citation fragment that starts mid-sentence.
                             chunks.append({
                                 "text": sent,
                                 "metadata": {
                                     **base_metadata,
                                     "page": page_number,
                                     "chunk_index": chunk_idx,
-                                }
+                                },
                             })
                             chunk_idx += 1
                             sub_chunk = ""
@@ -186,15 +233,51 @@ def chunk_page_text(
                 **base_metadata,
                 "page": page_number,
                 "chunk_index": chunk_idx,
-            }
+            },
         })
-
-    if filter_crop and base_metadata.get("crop"):
-        chunks = [
-            c for c in chunks
-            if is_chunk_relevant_to_crop(c["text"], base_metadata.get("crop"))
-        ]
-        for idx, c in enumerate(chunks):
-            c["metadata"]["chunk_index"] = idx
-
     return chunks
+
+
+def chunk_page_text(
+    text: str,
+    page_number: int,
+    base_metadata: Dict[str, Any],
+    chunk_size: int = 300,
+    chunk_overlap: int = 50,
+    min_chunk_length: int = 40,
+    filter_crop: bool = True,
+) -> List[Dict[str, Any]]:
+    """
+    Split text from a single page into overlapping chunks.
+    Preserves page boundaries so every chunk can be cited to its exact page.
+    Tracks standalone crop/category headings per section and optionally
+    applies crop-specific filtering to eliminate cross-crop contamination.
+    """
+    cleaned = clean_text(text)
+    if len(cleaned) < min_chunk_length:
+        return []
+
+    sections = split_page_by_crop_sections(cleaned)
+    all_chunks: List[Dict[str, Any]] = []
+    for section_crop, section_text in sections:
+        section_chunks = _chunk_single_section(
+            cleaned=section_text,
+            page_number=page_number,
+            base_metadata=base_metadata,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            min_chunk_length=min_chunk_length,
+        )
+        all_chunks.extend(
+            _annotate_and_filter_chunks(
+                section_chunks,
+                base_metadata=base_metadata,
+                section_crop=section_crop,
+                filter_crop=filter_crop,
+            )
+        )
+
+    for idx, chunk in enumerate(all_chunks):
+        chunk["metadata"]["chunk_index"] = idx
+
+    return all_chunks

@@ -7,13 +7,19 @@ without hardcoding API keys or dependencies.
 """
 
 import re
-from typing import List, Optional, Tuple
+import unicodedata
+from typing import Any, Dict, List, Optional, Tuple
 import json
 import logging
 import httpx
 
 from app.core.config import settings
-from app.core.schemas import RetrievedChunk, WeatherContext, SourceReference
+from app.core.schemas import (
+    ActionableRecommendation,
+    RetrievedChunk,
+    WeatherContext,
+    SourceReference,
+)
 from app.rag.metadata import (
     has_conflicting_crop_context,
     has_conflicting_crop_heading,
@@ -24,7 +30,7 @@ from app.services.evidence_validation import (
     agronomic_stage_matches,
     has_harvest_evidence,
     has_irrigation_action,
-    irrigation_stage_matches,
+    has_requested_irrigation_evidence,
     is_non_advisory_structure,
 )
 from app.services.query_service import query_service
@@ -32,13 +38,35 @@ from app.services.query_service import query_service
 logger = logging.getLogger(__name__)
 
 
-class GroqUnavailableError(RuntimeError):
+class LLMProviderUnavailableError(RuntimeError):
+    """Raised when a configured provider cannot return a usable response."""
+
+
+class GroqUnavailableError(LLMProviderUnavailableError):
     """Raised when Groq cannot provide a usable advisory response."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: Optional[int] = None,
+        response_headers: Optional[Dict[str, str]] = None,
+        response_error: Optional[Dict[str, str]] = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.response_headers = response_headers or {}
+        self.response_error = response_error or {}
 
 
 class LLMService:
     """Manages prompt engineering, evidence grounding, and LLM calls."""
 
+    _PROVIDER_CITATION_PATTERN = re.compile(
+        r"[\[【〔](?:source|citation)(?:\s+\d+)?\s*:\s*"
+        r"(?P<reference>[^\]】〕]+)[\]】〕]",
+        re.IGNORECASE,
+    )
     _CHEMICAL_DOSE_PATTERN = re.compile(
         r"\b\d+(?:\.\d+)?\s*(?:%|(?:kg|g|mg|ml|l)\s*"
         r"(?:/\s*(?:ha|acre|hectares?|acres?|l|litres?|liters?|kg|seed)|"
@@ -57,11 +85,35 @@ class LLMService:
         re.IGNORECASE,
     )
     _CHEMICAL_APPLICATION_PATTERN = re.compile(
-        r"\b(seed\s+treatment|treat(?:ed|ing)?|spray(?:ed|ing)?|"
+        r"\b(seed\s+treatment|treat(?:ed|ing)?|spray(?:s|ed|ing)?|"
         r"apply|applied|application|"
         r"foliar(?:ly)?|drench(?:ed|ing)?|dust(?:ed|ing)?|"
         r"broadcast(?:ed|ing)?|dip(?:ped|ping)?)\b",
         re.IGNORECASE,
+    )
+    _GROUNDING_STOP_WORDS = {
+        "a", "an", "the", "is", "are", "was", "were", "be", "been",
+        "being", "of", "to", "for", "and", "or", "with", "by", "in",
+        "on", "at", "from", "as",
+    }
+    _GROUNDING_NEGATIONS = {"no", "not", "never", "without"}
+    _GROUNDING_CONDITIONS = {
+        "rainfed", "irrigated", "if", "when", "before", "after", "during",
+        "unless", "only",
+    }
+    _GROUNDING_STAGES = {
+        "flowering", "blooming", "tillering",
+        "tasseling", "silking", "pegging", "boll", "pod", "seedling",
+        "nursery", "maturity", "mature", "knee", "das",
+    }
+    _GROQ_DIAGNOSTIC_HEADERS = (
+        "retry-after",
+        "x-ratelimit-limit-requests",
+        "x-ratelimit-limit-tokens",
+        "x-ratelimit-remaining-requests",
+        "x-ratelimit-remaining-tokens",
+        "x-ratelimit-reset-requests",
+        "x-ratelimit-reset-tokens",
     )
     _CHEMICAL_CLAIM_BOUNDARY_PATTERN = re.compile(
         r"\s+(?:and|or)\s+(?=(?:seed\s+treatment|treat(?:ed|ing)?|"
@@ -172,11 +224,16 @@ class LLMService:
             "You are an expert Agricultural Advisory Assistant for Indian farming conditions.\n"
             "CRITICAL INSTRUCTIONS:\n"
             "1. Answer ONLY using the provided Agricultural Evidence Chunks and supplied Weather Context.\n"
+            "1a. Quote validated evidence verbatim when practical. A paraphrase is allowed only "
+            "when it preserves the evidence meaning; every quantity, unit, crop, disease or pest, "
+            "product, application method, negation, growth stage, timing, and condition must remain "
+            "supported by the same validated passage. Do not combine separate passages into one claim.\n"
             "2. DO NOT invent chemical doses, fertilizer quantities, or pesticide spray schedules not explicitly stated in the evidence.\n"
             "3. DO NOT invent ungrounded agricultural facts or irrigation thresholds.\n"
             "4. If the retrieved evidence does not contain sufficient information to answer the question, explicitly state: "
             "'Reliable supporting information was not found in the curated ICAR knowledge base for this query.'\n"
-            "5. Cite the source document, institution, and page number for every specific recommendation made.\n"
+            "5. Cite every recommendation using the exact source document and page from its evidence header, "
+            "in the form [Source: filename.pdf, Page N]. Never invent or alter a citation.\n"
             "6. Clearly distinguish dynamic weather observations from static agricultural best practices.\n"
             "7. Organize disease and pest answers into identification/symptoms, prevention, "
             "and treatment/management only when the evidence supports those categories; "
@@ -186,7 +243,11 @@ class LLMService:
             "or active ingredient, formulation, dosage, and application context. If any element "
             "is absent, state that the evidence is insufficient and do not give a dose.\n"
             "9. Do not infer or invent missing product, formulation, dosage, or application details.\n"
-            "10. Keep the advisory practical, clear, and actionable for farmers."
+            "10. Output only concise, supported claim sentences and their evidence citations. "
+            "Put each citation on the same line as the claim it supports. Use one independently "
+            "checkable claim per sentence. Omit greetings, introductions, query restatements, "
+            "unsupported summaries, and generic recommendations.\n"
+            "11. Keep the advisory practical, clear, and actionable for farmers."
         )
 
         # Format retrieved evidence
@@ -241,6 +302,7 @@ class LLMService:
         if not chunks:
             return False
 
+        query = query_service.normalize_query_terms(query)
         query_lower = query.lower()
 
         # Each group represents a different kind of evidence required.
@@ -327,7 +389,7 @@ class LLMService:
                     "application", "deficiency", "dose",
                     "recommendation", "management", "apply",
                     "schedule", "basal", "top dressing", "kg/ha", "kg / ha",
-                    "split",
+                    "split", "advised", "foliar", "spray",
                 ),
             ],
             "weed": [
@@ -435,8 +497,25 @@ class LLMService:
             )):
                 detected_intent = "weather"
             else:
-                # Do not claim evidence is relevant when the intent is unknown.
-                return False
+                detected_intent = "general"
+
+        if detected_intent == "general":
+            query_crop = normalize_crop_name(
+                crop or query_service.extract_query_crop(query) or ""
+            )
+            return any(
+                not is_non_advisory_structure(chunk.text)
+                and (
+                    not query_crop
+                    or LLMService._matches_crop_context(
+                        chunk, query_crop, query
+                    )
+                )
+                and LLMService._general_query_matches_chunk(
+                    query, chunk.text, query_crop
+                )
+                for chunk in chunks
+            )
 
         groups = intent_groups[detected_intent]
         known_subject_terms = (
@@ -452,7 +531,12 @@ class LLMService:
             "prevent", "prevention", "symptom", "symptoms", "disease",
             "diseases", "pest", "pests", "insect", "insects",
             "identify", "identification", "recognize", "recognise",
-            "integrated",
+            "integrated", "possible", "available", "related", "advisory",
+            "advisories", "information", "types",
+            "plant", "plants", "leaf", "leaves", "field", "fields",
+            "problem", "problems", "issue", "issues", "affect", "affects",
+            "affected", "affecting", "appearance", "damage", "lesion",
+            "lesions", "bug", "bugs",
             normalize_crop_name(crop or ""),
         }
         unknown_subject_terms = [
@@ -514,7 +598,17 @@ class LLMService:
                     and re.search(r"\bsemiloopers?\b", query_lower)
                     and re.search(r"\b(?:defoliators?|semiloopers?)\b", content)
                 )
-                if not named_pest_terms or not (
+                if not named_pest_terms:
+                    if (
+                        query_service.is_broad_advisory_query(query)
+                        and all(
+                            any(term in content for term in group)
+                            for group in groups
+                        )
+                    ):
+                        return True
+                    continue
+                if not (
                     matched_named_pest or soybean_defoliator_alias
                 ):
                     continue
@@ -595,6 +689,13 @@ class LLMService:
                 for chunk in chunks
                 if not is_non_advisory_structure(chunk.text)
                 if (not crop or normalize_crop_name(chunk.crop) == normalize_crop_name(crop))
+                and re.search(
+                    r"\b(?:diseases?|blights?|blasts?|rusts?|wilts?|rots?|"
+                    r"mildews?|mosaics?|viruses?|viral|anthracnose|smut|"
+                    r"tikka|leaf\s+spots?)\b",
+                    chunk.text,
+                    re.IGNORECASE,
+                )
                 and (
                     not named_disease_terms
                     or LLMService._matches_named_disease(chunk.text, named_disease_terms)
@@ -612,17 +713,117 @@ class LLMService:
         return False
 
     @staticmethod
+    def _general_query_matches_chunk(
+        query: str,
+        evidence: str,
+        crop: Optional[str],
+    ) -> bool:
+        """Require meaningful farmer-query terms to occur in crop-compatible evidence."""
+        stop_words = {
+            "a", "an", "the", "is", "are", "was", "were", "be", "been",
+            "being", "of", "to", "for", "and", "or", "with", "by", "in",
+            "on", "at", "from", "as", "what", "which", "who", "where",
+            "when", "why", "how", "do", "does", "did", "can", "could",
+            "would", "should", "will", "may", "might", "i", "me", "my",
+            "we", "our", "you", "your", "it", "this", "that", "these",
+            "those", "any", "some", "more", "please", "tell", "about",
+            "advice", "advisory", "advisories", "guide", "guidance",
+            "recommendation", "recommendations", "help", "need", "needed",
+            "crop", "crops", "farm", "farming", "agriculture", "agricultural",
+        }
+        crop_aliases = {
+            "rice": {"rice", "paddy", "dhan"},
+            "cotton": {"cotton", "cotten", "kapas", "patti"},
+            "maize": {"maize", "maiz", "corn", "makkai", "makka"},
+            "groundnut": {"groundnut", "ground", "nut", "peanut", "mungphali"},
+            "soybean": {"soybean", "soybeans", "soya", "soy"},
+        }
+        query_crop = normalize_crop_name(
+            crop or query_service.extract_query_crop(query) or ""
+        )
+        aliases = crop_aliases.get(
+            query_crop,
+            {query_crop} if query_crop else set(),
+        )
+        canonical_plural = {
+            "bolls": "boll",
+            "cobs": "cob",
+            "diseases": "disease",
+            "grains": "grain",
+            "kernels": "kernel",
+            "leaves": "leaf",
+            "pods": "pod",
+            "seeds": "seed",
+            "varieties": "variety",
+        }
+
+        def terms(text: str) -> set[str]:
+            return {
+                canonical_plural.get(token, token)
+                for token in re.findall(
+                    r"[a-z]+",
+                    query_service.normalize_query_terms(text).lower(),
+                )
+                if token not in stop_words and token not in aliases
+            }
+
+        requested_terms = terms(query)
+        if not requested_terms:
+            return False
+        evidence_terms = terms(evidence)
+        return bool(requested_terms & evidence_terms)
+
+    @staticmethod
     def _has_requested_irrigation_evidence(
         content: str,
         query: str,
         crop_stage: Optional[str] = None,
     ) -> bool:
         """Require an agronomic irrigation action and matching stage evidence."""
-        return (
-            not is_non_advisory_structure(content)
-            and has_irrigation_action(content)
-            and irrigation_stage_matches(content, query, crop_stage)
+        normalized_content = " ".join((content or "").split())
+        if (
+            is_non_advisory_structure(normalized_content)
+            or not has_requested_irrigation_evidence(
+                normalized_content, query, crop_stage
+            )
+        ):
+            return False
+
+        direct_action = re.search(
+            r"\b(?:alternate\s+wetting\s+and\s+drying|AWD)\b"
+            r".{0,100}\b(?:from|at|during|until|before|after)\b"
+            r"|"
+            r"\b(?:provide|give|schedule|irrigate|apply|maintain|manage|"
+            r"ensure|increase|reduce|use|supply|withhold|drain)\b"
+            r".{0,80}\b(?:irrigation|watering|water application|water levels?|"
+            r"soil moisture|water supply|water stress|moisture stress|"
+            r"waterlogging|water stagnation|standing water|drainage)\b"
+            r"|\b(?:irrigation|watering|water management|water application)\b"
+            r".{0,80}\b(?:should|must|recommended|necessary|required|important|"
+            r"critical|crucial|essential|given|provided|scheduled|applied|"
+            r"managed|can be given|can be provided)\b"
+            r"|\b(?:avoid|prevent)\s+(?:excessive\s+)?"
+            r"(?:irrigation|flooding|waterlogging|water stagnation|standing water)\b",
+            normalized_content,
+            re.IGNORECASE,
         )
+        if not direct_action:
+            return False
+
+        query_requests_dry_spell_advice = re.search(
+            r"\b(?:dry\s+spells?|dry\s+periods?|drought|water\s+stress|"
+            r"moisture\s+stress)\b",
+            query,
+            re.IGNORECASE,
+        )
+        if query_requests_dry_spell_advice and not re.search(
+            r"\b(?:dry\s+spells?|dry\s+periods?|drought|water\s+stress|"
+            r"moisture\s+stress)\b",
+            normalized_content,
+            re.IGNORECASE,
+        ):
+            return False
+        return True
 
     @classmethod
     def _validated_evidence_sentences(
@@ -634,6 +835,7 @@ class LLMService:
         crop_stage: Optional[str],
     ) -> List[str]:
         """Return only sentences that independently support validated chunk evidence."""
+        query = query_service.normalize_query_terms(query)
         if not cls._has_relevant_evidence(
             query,
             [chunk],
@@ -724,6 +926,17 @@ class LLMService:
                 )
             ):
                 sentence_context = previous_sentence[-180:] + " " + sentence
+            if (
+                supported_intent == "nutrient_management"
+                and previous_sentence
+                and re.search(
+                    r"\b(?:fertiliz(?:er|ers|ation)|fertilis(?:er|ers|ation)|"
+                    r"nutrients?|nitrogen|urea|NPK)\b",
+                    previous_sentence,
+                    re.IGNORECASE,
+                )
+            ):
+                sentence_context = previous_sentence[-180:] + " " + sentence
             pest_terms = cls._named_pest_terms(query)
             if (
                 previous_sentence
@@ -747,6 +960,18 @@ class LLMService:
             for claim in cls._split_chemical_recommendations(
                 sentence, query=query, crop=crop
             ):
+                if (
+                    sentence_end == len(normalized_chunk_text)
+                    and not re.search(r"[.!?]\s*$", normalized_chunk_text)
+                    and re.search(r"\b\d{2,4}\s*$", claim)
+                    and not re.search(
+                        r"\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|litres?|liters?|"
+                        r"cm|mm|ha|acres?|days?|weeks?|DAS|%)\s*$",
+                        claim,
+                        re.IGNORECASE,
+                    )
+                ):
+                    continue
                 claim_chunk = chunk.model_copy(update={"text": claim})
                 if (
                     is_non_advisory_structure(claim)
@@ -801,25 +1026,68 @@ class LLMService:
                         claim,
                         re.IGNORECASE,
                     ))
-                    supported = named_pest and (
-                        (
-                            asks_identification
-                            and identification_evidence
+                    broad_pest_evidence = bool(
+                        not pest_terms
+                        and query_service.is_broad_advisory_query(query)
+                        and re.search(
+                            r"\b(?:pests?|insects?|aphids?|whitefl(?:y|ies)|"
+                            r"bollworms?|borers?|thrips?|jassids?|mites?)\b",
+                            sentence_context,
+                            re.IGNORECASE,
                         )
-                        or (
-                            asks_management
-                            and management_evidence
+                    )
+                    supported = (
+                        broad_pest_evidence and management_evidence
+                    ) or (
+                        named_pest and (
+                            (
+                                asks_identification
+                                and identification_evidence
+                            )
+                            or (
+                                asks_management
+                                and management_evidence
+                            )
+                            or not (asks_identification or asks_management)
                         )
-                        or not (asks_identification or asks_management)
+                    )
+                elif supported_intent == "harvesting":
+                    asks_post_harvest = bool(re.search(
+                        r"\b(?:post[- ]?harvest|storage|storing|drying|"
+                        r"threshing|threshed)\b",
+                        query,
+                        re.IGNORECASE,
+                    ))
+                    supported = has_harvest_evidence(claim, query) or (
+                        asks_post_harvest
+                        and bool(re.search(
+                            r"\b(?:dry|drying|storage|store|thresh(?:ed|ing)?)\b",
+                            claim,
+                            re.IGNORECASE,
+                        ))
+                        and cls._is_actionable_recommendation(claim)
                     )
                 else:
+                    evidence_chunk = (
+                        chunk.model_copy(update={"text": sentence_context})
+                        if supported_intent == "nutrient_management"
+                        else claim_chunk
+                    )
                     supported = cls._has_relevant_evidence(
                         query,
-                        [claim_chunk],
+                        [evidence_chunk],
                         intent=supported_intent,
                         crop=crop,
                         crop_stage=crop_stage,
                     )
+                    if (
+                        supported
+                        and supported_intent == "nutrient_management"
+                        and crop_stage
+                    ):
+                        supported = cls._nutrient_evidence_matches_stage(
+                            sentence_context, crop_stage
+                        )
                 has_unquantified_per_volume_rate = bool(re.search(
                     r"\bper\s+(?:litres?|liters?)\b",
                     claim,
@@ -855,29 +1123,7 @@ class LLMService:
 
     @staticmethod
     def _named_pest_terms(query: str) -> List[str]:
-        pest_terms = (
-            "bollworm", "whitefly", "aphid", "thrips", "jassid", "armyworm",
-            "stem borer", "borer", "leafhopper", "leaf folder", "caterpillar",
-            "mealybug", "mite", "weevil", "beetle", "planthopper", "hopper",
-            "bug", "grub", "pink bollworm", "semilooper", "semiloopers",
-            "defoliator", "defoliators", "defoliating caterpillar",
-            "defoliating caterpillars",
-            "tobacco caterpillar", "spodoptera", "gram pod borer",
-        )
-        query_lower = query.lower()
-        matched = [
-            term for term in pest_terms
-            if re.search(rf"\b{re.escape(term)}\b", query_lower)
-        ]
-        normalized_aliases = set(matched)
-        if re.search(r"\bsemiloopers?\b", query_lower):
-            normalized_aliases.update(("semilooper", "semiloopers"))
-        if re.search(r"\bdefoliat(?:or|ors|ing)\b|\bdefoliating\s+caterpillars?\b", query_lower):
-            normalized_aliases.update(
-                ("defoliator", "defoliators", "defoliating caterpillar",
-                 "defoliating caterpillars")
-            )
-        return list(dict.fromkeys(normalized_aliases))
+        return query_service.extract_pest_terms(query)
 
     @staticmethod
     def _regional_scope(text: str) -> Optional[str]:
@@ -1098,6 +1344,25 @@ class LLMService:
         crop: Optional[str] = None,
     ) -> List[str]:
         """Split coordinated application actions without losing their shared context."""
+        conditional_chemical = re.search(
+            r"(?:,\s*)?(?:and\s*,?\s*)?"
+            r"(if\s+(?:necessary|needed),?\s*)",
+            text,
+            re.IGNORECASE,
+        )
+        if (
+            conditional_chemical
+            and cls._has_chemical_quantity(text[conditional_chemical.end():])
+        ):
+            supported_action = text[:conditional_chemical.start()].strip(" ,;")
+            conditional_action = (
+                conditional_chemical.group(1).strip()
+                + " "
+                + text[conditional_chemical.end():].strip(" ,;")
+            ).strip()
+            if supported_action and conditional_action:
+                return [supported_action, conditional_action]
+
         boundaries = [
             (match.start(), match.end(), "action")
             for match in cls._CHEMICAL_CLAIM_BOUNDARY_PATTERN.finditer(text)
@@ -1295,6 +1560,744 @@ class LLMService:
             sanitized_lines.append(" ".join(sanitized))
         return "\n".join(sanitized_lines)
 
+    @classmethod
+    def _provider_response_claims(cls, advisory: str) -> List[str]:
+        """Split provider prose into independently checkable claim fragments."""
+        without_citations = re.sub(
+            r"[\[【〔](?:source|citation)(?:\s+\d+)?\s*:[^\]】〕]*[\]】〕]",
+            " ",
+            advisory,
+            flags=re.IGNORECASE,
+        )
+        claims = []
+        action_start = (
+            r"(?:apply|avoid|control|dry|harvest|inspect|irrigate|maintain|"
+            r"manage|monitor|provide|remove|spray|treat|use|ensure|check|"
+            r"farmers?\s+should|you\s+should)"
+        )
+        headings = {
+            "identification", "identification symptoms", "symptoms",
+            "prevention", "preventive measures", "treatment management",
+            "management", "irrigation", "irrigation water management",
+            "nutrient management", "pest management", "disease management",
+            "harvest management", "sources", "weather context", "when to act",
+            "split the application as follows",
+        }
+        for raw_line in without_citations.splitlines():
+            if re.match(r"^\s*#{1,6}\s+", raw_line):
+                continue
+            line = re.sub(r"^\s*(?:[-*>•]+\s*)+", "", raw_line)
+            line = re.sub(r"[*_`]", "", line).strip(" \t↳")
+            if re.match(
+                r"^(?:query|crop|location|growth stage|observed crop growth stage)\s*:",
+                line,
+                re.IGNORECASE,
+            ):
+                continue
+            heading_key = re.sub(r"[^a-z0-9 ]+", " ", line.casefold())
+            heading_key = " ".join(heading_key.split()).rstrip(":")
+            if not line or heading_key in headings:
+                continue
+            if heading_key in {
+                "based on the evidence",
+                "based on the curated evidence",
+                "based on the provided evidence",
+                "based on the retrieved evidence",
+                "the evidence supports the following recommendations",
+                "here is the advisory",
+                "here are the recommendations",
+            }:
+                continue
+            sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9])", line)
+            for sentence in sentences:
+                fragments = re.split(
+                    rf"\s+(?:and|but|while)\s+(?={action_start}\b)",
+                    sentence,
+                    flags=re.IGNORECASE,
+                )
+                claims.extend(fragment.strip(" \t-*") for fragment in fragments if fragment.strip(" \t-*"))
+        return claims
+
+    @classmethod
+    def _provider_response_claims_with_citations(
+        cls, advisory: str
+    ) -> Tuple[List[Dict[str, Any]], List[str]]:
+        claims: List[Dict[str, Any]] = []
+        orphaned_citations: List[str] = []
+        preceding_uncited_claim_indexes: List[int] = []
+        for line in advisory.splitlines():
+            citation_matches = list(cls._PROVIDER_CITATION_PATTERN.finditer(line))
+            if citation_matches and not cls._PROVIDER_CITATION_PATTERN.sub(
+                "", line
+            ).strip():
+                references = [
+                    match.group("reference").strip()
+                    for match in citation_matches
+                ]
+                if len(preceding_uncited_claim_indexes) == 1:
+                    claim_index = preceding_uncited_claim_indexes[0]
+                    claims[claim_index]["citations"].extend(references)
+                else:
+                    orphaned_citations.extend(references)
+                preceding_uncited_claim_indexes = []
+                continue
+
+            preceding_uncited_claim_indexes = []
+            line_start = len(claims)
+            pending_claim_indexes: List[int] = []
+            previous_cited_indexes: List[int] = []
+            cursor = 0
+            for match in citation_matches:
+                segment = line[cursor:match.start()]
+                for claim in cls._provider_response_claims(segment):
+                    claims.append({"claim": claim, "citations": []})
+                    pending_claim_indexes.append(len(claims) - 1)
+
+                reference = match.group("reference").strip()
+                targets = pending_claim_indexes or previous_cited_indexes
+                if not targets:
+                    orphaned_citations.append(reference)
+                else:
+                    for index in targets:
+                        claims[index]["citations"].append(reference)
+                    previous_cited_indexes = list(targets)
+                    pending_claim_indexes = []
+                cursor = match.end()
+
+            for claim in cls._provider_response_claims(line[cursor:]):
+                claims.append({"claim": claim, "citations": []})
+            uncited_claim_indexes = [
+                index
+                for index in range(line_start, len(claims))
+                if not claims[index]["citations"]
+            ]
+            if len(uncited_claim_indexes) == 1:
+                preceding_uncited_claim_indexes = uncited_claim_indexes
+        return claims, orphaned_citations
+
+    @staticmethod
+    def _provider_grounding_tokens(text: str) -> List[str]:
+        normalized = unicodedata.normalize("NFKC", text).casefold()
+        normalized = re.sub(r"[‐‑‒–—−]", "-", normalized)
+        tokens = re.findall(r"[a-z]+|\d+(?:\.\d+)?", normalized)
+        equivalents = {
+            "advised": "recommend",
+            "advise": "recommend",
+            "suggest": "recommend",
+            "suggests": "recommend",
+            "suggested": "recommend",
+            "recommends": "recommend",
+            "recommended": "recommend",
+            "recommendation": "recommend",
+            "recommendations": "recommend",
+            "sprays": "spray",
+            "sprayed": "spray",
+            "spraying": "spray",
+            "applies": "apply",
+            "applied": "apply",
+            "applying": "apply",
+            "harvests": "harvest",
+            "harvested": "harvest",
+            "harvesting": "harvest",
+            "irrigations": "irrigation",
+            "irrigated": "irrigate",
+            "irrigates": "irrigate",
+            "grains": "grain",
+            "bolls": "boll",
+            "pods": "pod",
+            "traps": "trap",
+            "days": "day",
+            "turns": "turn",
+            "turned": "turn",
+            "leads": "lead",
+            "increases": "increase",
+            "matures": "mature",
+            "diseases": "disease",
+            "symptoms": "symptom",
+            "bloom": "flowering",
+            "blooms": "flowering",
+            "blooming": "flowering",
+            "cultivar": "variety",
+            "cultivars": "variety",
+            "varieties": "variety",
+            "fertiliser": "fertilizer",
+            "fertilisers": "fertilizer",
+        }
+        return [equivalents.get(token, token) for token in tokens]
+
+    @classmethod
+    def _provider_numeric_tokens(cls, text: str) -> List[str]:
+        number_words = {
+            "zero": "0", "one": "1", "two": "2", "three": "3",
+            "four": "4", "five": "5", "six": "6", "seven": "7",
+            "eight": "8", "nine": "9", "ten": "10", "eleven": "11",
+            "twelve": "12", "thirteen": "13", "fourteen": "14",
+            "fifteen": "15", "sixteen": "16", "seventeen": "17",
+            "eighteen": "18", "nineteen": "19", "twenty": "20",
+            "thirty": "30", "forty": "40", "fifty": "50",
+            "sixty": "60", "seventy": "70", "eighty": "80",
+            "ninety": "90",
+        }
+        tokens = cls._provider_grounding_tokens(text)
+        return [number_words.get(token, token) for token in tokens if (
+            token[0].isdigit() or token in number_words
+        )]
+
+    @classmethod
+    def _provider_dosage_contexts(
+        cls,
+        text: str,
+        allowed_metadata_tokens: Optional[set[str]] = None,
+    ) -> List[Dict[str, Any]]:
+        dose_matches = list(cls._CHEMICAL_DOSE_PATTERN.finditer(text))
+        dose_matches.extend(
+            match
+            for match in cls._CHEMICAL_REPORTED_QUANTITY_PATTERN.finditer(text)
+            if not any(
+                existing.start() <= match.start()
+                and match.end() <= existing.end()
+                for existing in dose_matches
+            )
+        )
+        dose_matches.sort(key=lambda match: match.start())
+
+        contexts = []
+        excluded_products = (
+            cls._GROUNDING_STOP_WORDS
+            | cls._GROUNDING_CONDITIONS
+            | cls._GROUNDING_STAGES
+            | cls._CHEMICAL_PRODUCT_TERMS
+            | {
+                "advised", "recommend", "recommended", "recommends",
+                "farmer", "farmers", "crop", "stage",
+            }
+            | (allowed_metadata_tokens or set())
+        )
+        for index, match in enumerate(dose_matches):
+            next_dose_start = (
+                dose_matches[index + 1].start()
+                if index + 1 < len(dose_matches)
+                else len(text)
+            )
+            after_dose = text[match.end():next_dose_start]
+            after_dose = re.split(
+                r"\b(?:and|or)\b",
+                after_dose,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )[0]
+            following_tokens = [
+                token
+                for token in cls._provider_grounding_tokens(after_dose)
+                if token not in excluded_products and not token[0].isdigit()
+            ]
+            previous_dose_end = (
+                dose_matches[index - 1].end() if index else 0
+            )
+            segment_start = previous_dose_end
+            preceding_connectors = list(re.finditer(
+                r"\b(?:and|or)\b",
+                text[previous_dose_end:match.start()],
+                re.IGNORECASE,
+            ))
+            if preceding_connectors:
+                segment_start += preceding_connectors[-1].end()
+            before_dose = text[max(segment_start, match.start() - 55):match.start()]
+            preceding_tokens = [
+                token
+                for token in cls._provider_grounding_tokens(before_dose)
+                if token not in excluded_products and not token[0].isdigit()
+            ]
+            product_tokens = following_tokens or preceding_tokens
+
+            stage_matches = [
+                stage_match
+                for stage_match in re.finditer(
+                    r"\b(?:" + "|".join(
+                        re.escape(stage)
+                        for stage in sorted(cls._GROUNDING_STAGES, key=len, reverse=True)
+                    ) + r")\b",
+                    after_dose,
+                    re.IGNORECASE,
+                )
+            ]
+            stage = stage_matches[0].group(0).casefold() if stage_matches else None
+            method_context = (
+                text[max(segment_start, match.start() - 55):match.end() + 24]
+            )
+            method_context = re.split(
+                r"\b(?:and|or)\b",
+                method_context,
+                maxsplit=1,
+                flags=re.IGNORECASE,
+            )[0]
+            application_matches = list(
+                cls._CHEMICAL_APPLICATION_PATTERN.finditer(method_context)
+            )
+            application_method = None
+            if application_matches:
+                methods = {
+                    item.group(0).casefold()
+                    for item in application_matches
+                }
+                if "foliar" in methods and any(
+                    method.startswith("spray") for method in methods
+                ):
+                    application_method = "foliar_spray"
+                else:
+                    application_method = next(
+                        (
+                            method for method in (
+                                "seed treatment", "spray", "treat", "apply",
+                                "application", "drench", "dust", "broadcast", "dip",
+                                "foliar",
+                            )
+                            if any(
+                                value == method or value.startswith(method)
+                                for value in methods
+                            )
+                        ),
+                        None,
+                    )
+            if product_tokens:
+                contexts.append({
+                    "dose": re.sub(
+                        r"\s+",
+                        "",
+                        unicodedata.normalize("NFKC", match.group(0)).casefold(),
+                    ),
+                    "products": set(product_tokens),
+                    "stage": stage,
+                    "application_method": application_method,
+                })
+        return contexts
+
+    @classmethod
+    def _provider_application_methods(cls, text: str) -> set[str]:
+        matches = [
+            match.group(0).casefold()
+            for match in cls._CHEMICAL_APPLICATION_PATTERN.finditer(text)
+        ]
+        if "foliar" in matches and any(
+            method.startswith("spray") for method in matches
+        ):
+            return {"foliar_spray"}
+        aliases = {
+            "seed treatment": "seed_treatment",
+            "spray": "spray",
+            "treat": "treat",
+            "apply": "apply",
+            "application": "apply",
+            "drench": "drench",
+            "dust": "dust",
+            "broadcast": "broadcast",
+            "dip": "dip",
+            "foliar": "foliar",
+        }
+        return {
+            normalized
+            for match in matches
+            for method, normalized in aliases.items()
+            if match == method or match.startswith(method)
+        }
+
+    @classmethod
+    def _provider_claim_match_reasons(
+        cls,
+        claim: str,
+        evidence_claim: str,
+        allowed_metadata_tokens: Optional[set[str]] = None,
+    ) -> List[str]:
+        normalize = lambda value: re.sub(
+            r"[^a-z0-9]+",
+            " ",
+            unicodedata.normalize("NFKC", value)
+            .casefold()
+            .replace("‐", "-")
+            .replace("‑", "-")
+            .replace("‒", "-")
+            .replace("–", "-")
+            .replace("—", "-")
+            .replace("−", "-"),
+        ).strip()
+        normalized_claim = normalize(claim)
+        normalized_evidence = normalize(evidence_claim)
+        claim_tokens = cls._provider_grounding_tokens(claim)
+        evidence_tokens = cls._provider_grounding_tokens(evidence_claim)
+        evidence_set = set(evidence_tokens)
+        content_tokens = [
+            token for token in claim_tokens
+            if token not in cls._GROUNDING_STOP_WORDS
+            and token not in (allowed_metadata_tokens or set())
+        ]
+        reasons = []
+        claim_numbers = cls._provider_numeric_tokens(claim)
+        evidence_numbers = cls._provider_numeric_tokens(evidence_claim)
+        if not set(claim_numbers).issubset(set(evidence_numbers)):
+            reasons.append("claim_numeric_values_or_units_do_not_match_evidence")
+        normalize_hyphens = lambda value: re.sub(
+            r"[‐‑‒–—−]", "-", unicodedata.normalize("NFKC", value)
+        )
+        claim_ranges = re.findall(
+            r"\b(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\b",
+            normalize_hyphens(claim),
+        )
+        evidence_ranges = re.findall(
+            r"\b(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\b",
+            normalize_hyphens(evidence_claim),
+        )
+        if any(value not in evidence_ranges for value in claim_ranges):
+            reasons.append("claim_numeric_values_or_units_do_not_match_evidence")
+        claim_negations = set(claim_tokens) & cls._GROUNDING_NEGATIONS
+        evidence_negations = set(evidence_tokens) & cls._GROUNDING_NEGATIONS
+        if claim_negations != evidence_negations:
+            reasons.append("claim_changes_or_omits_evidence_polarity")
+        evidence_conditions = set(evidence_tokens) & cls._GROUNDING_CONDITIONS
+        claim_conditions = set(claim_tokens) & cls._GROUNDING_CONDITIONS
+        if not evidence_conditions.issubset(claim_conditions):
+            reasons.append("claim_omits_a_stage_or_condition_qualifier")
+        evidence_stages = set(evidence_tokens) & cls._GROUNDING_STAGES
+        claim_stages = set(claim_tokens) & cls._GROUNDING_STAGES
+        if evidence_stages and not evidence_stages.intersection(claim_stages):
+            reasons.append("claim_omits_a_stage_or_condition_qualifier")
+        evidence_methods = cls._provider_application_methods(evidence_claim)
+        claim_methods = cls._provider_application_methods(claim)
+        specific_claim_methods = claim_methods - {"apply"}
+        compatible_evidence_methods = evidence_methods | (
+            {"spray"} if "foliar_spray" in evidence_methods else set()
+        )
+        if specific_claim_methods and not specific_claim_methods.issubset(
+            compatible_evidence_methods
+        ):
+            reasons.append("claim_application_method_mismatch")
+
+        claim_contexts = cls._provider_dosage_contexts(
+            claim, allowed_metadata_tokens
+        )
+        evidence_contexts = cls._provider_dosage_contexts(
+            evidence_claim, allowed_metadata_tokens
+        )
+        for claim_context in claim_contexts:
+            same_product_evidence = [
+                evidence_context
+                for evidence_context in evidence_contexts
+                if evidence_context["products"] & claim_context["products"]
+            ]
+            if not same_product_evidence:
+                continue
+            related_evidence = [
+                evidence_context
+                for evidence_context in same_product_evidence
+                if evidence_context["dose"] == claim_context["dose"]
+            ]
+            if not related_evidence:
+                reasons.append("claim_dosage_mismatched_to_product")
+                continue
+            if (
+                claim_context["stage"]
+                and all(
+                    evidence_context["stage"] != claim_context["stage"]
+                    for evidence_context in related_evidence
+                )
+            ):
+                reasons.append("claim_growth_stage_mismatched_to_product")
+            claim_method = claim_context["application_method"]
+            evidence_methods = {
+                evidence_context["application_method"]
+                for evidence_context in related_evidence
+                if evidence_context["application_method"]
+            }
+            if claim_method and evidence_methods and not (
+                claim_method in evidence_methods
+                or (
+                    claim_method == "spray"
+                    and "foliar_spray" in evidence_methods
+                )
+            ):
+                reasons.append("claim_application_method_mismatched_to_product")
+        if reasons:
+            return reasons
+        if normalized_claim and normalized_claim in normalized_evidence:
+            return []
+        if not content_tokens or not set(content_tokens).issubset(evidence_set):
+            reasons.append("claim_contains_terms_not_in_a_single_validated_evidence_passage")
+        return reasons
+
+    @classmethod
+    def _citation_matches_evidence(
+        cls,
+        citation: str,
+        evidence: Dict[str, Any],
+    ) -> bool:
+        page_match = re.search(
+            r"\b(?:page|p\.?)\s*(\d+)\b", citation, re.IGNORECASE
+        )
+        if not page_match:
+            return False
+        try:
+            citation_page = int(page_match.group(1))
+            evidence_page = int(evidence.get("page"))
+        except (TypeError, ValueError):
+            return False
+        if citation_page != evidence_page:
+            return False
+
+        filename_match = re.search(r"[\w.-]+\.pdf\b", citation, re.IGNORECASE)
+        citation_name = (
+            filename_match.group(0)
+            if filename_match
+            else re.sub(
+                r"[,;]?\s*\b(?:page|p\.?)\s*\d+\b",
+                "",
+                citation,
+                flags=re.IGNORECASE,
+            ).strip(" ,;")
+        )
+        normalize_name = lambda value: re.sub(r"[^a-z0-9]+", "", value.casefold())
+        normalized_citation = normalize_name(citation_name)
+        source_names = [
+            str(evidence.get("source_id") or evidence.get("source") or ""),
+        ]
+        if not filename_match:
+            source_names.append(str(evidence.get("title") or ""))
+        return bool(normalized_citation) and any(
+            normalized_citation == normalize_name(name)
+            for name in source_names
+            if name
+        )
+
+    @classmethod
+    def _provider_response_diagnostics(
+        cls,
+        advisory: str,
+        evidence_claims: List[Any],
+        source_references: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        """Explain grounding decisions without changing the evidence-validation set."""
+        if not evidence_claims:
+            return {
+                "accepted": False,
+                "claims": [],
+                "citation_rejections": [],
+                "response_rejection_reason": "no_validated_evidence_available",
+            }
+        if not advisory.strip():
+            return {
+                "accepted": False,
+                "claims": [],
+                "citation_rejections": [],
+                "response_rejection_reason": "provider_response_empty",
+            }
+
+        references = source_references or []
+        crop_aliases = {
+            "rice": {"rice", "paddy", "dhan"},
+            "cotton": {"cotton", "kapas"},
+            "maize": {"maize", "corn", "makkai", "makka"},
+            "groundnut": {"groundnut", "peanut", "mungphali"},
+            "soybean": {"soybean", "soya"},
+        }
+        evidence_entries = [
+            (
+                {
+                    "text": item,
+                    "source_id": None,
+                    "title": None,
+                    "page": None,
+                    "crop": None,
+                }
+                if isinstance(item, str)
+                else {
+                    "text": item.get("text") or item.get("claim") or "",
+                    "source_id": item.get("source_id") or item.get("source"),
+                    "title": item.get("title"),
+                    "page": item.get("page"),
+                    "crop": item.get("crop"),
+                }
+            )
+            for item in evidence_claims
+        ]
+        for evidence in evidence_entries:
+            if evidence.get("crop"):
+                continue
+            evidence["crop"] = next(
+                (
+                    reference.get("crop")
+                    for reference in references
+                    if reference.get("crop")
+                    and reference.get("page") == evidence.get("page")
+                    and (
+                        reference.get("source_id") or reference.get("source")
+                    ) == evidence.get("source_id")
+                ),
+                None,
+            )
+
+        claim_records, orphaned_citations = (
+            cls._provider_response_claims_with_citations(advisory)
+        )
+        citation_rejections = [
+            {
+                "citation": citation,
+                "reason": "citation_not_associated_with_a_claim",
+            }
+            for citation in orphaned_citations
+        ]
+
+        claim_results = []
+        for claim_record in claim_records:
+            claim = claim_record["claim"]
+            if not claim:
+                continue
+            citations = claim_record["citations"]
+            matching_evidence = []
+            reasons_by_evidence = []
+            evidence_checks = []
+            for evidence in evidence_entries:
+                crop = str(evidence.get("crop") or "").casefold()
+                allowed_metadata_tokens = crop_aliases.get(
+                    crop, {crop} if crop else set()
+                )
+                reasons = cls._provider_claim_match_reasons(
+                    claim,
+                    evidence["text"],
+                    allowed_metadata_tokens,
+                )
+                evidence_checks.append({
+                    "source_id": evidence.get("source_id"),
+                    "page": evidence.get("page"),
+                    "matched": not reasons,
+                    "rejection_reasons": reasons,
+                })
+                if not reasons:
+                    matching_evidence.append(evidence)
+                else:
+                    reasons_by_evidence.append(reasons)
+
+            supported_matches = matching_evidence
+            claim_citation_failed = False
+            if citations:
+                supported_matches = []
+                for citation in citations:
+                    cited_evidence = [
+                        evidence
+                        for evidence in evidence_entries
+                        if cls._citation_matches_evidence(citation, evidence)
+                        and (
+                            not references
+                            or any(
+                                cls._citation_matches_evidence(citation, reference)
+                                and reference.get("page") == evidence.get("page")
+                                and (
+                                    reference.get("source_id")
+                                    or reference.get("source")
+                                ) == evidence.get("source_id")
+                                for reference in references
+                            )
+                        )
+                    ]
+                    if not cited_evidence:
+                        reason = (
+                            "citation_missing_page"
+                            if not re.search(
+                                r"\b(?:page|p\.?)\s*\d+\b",
+                                citation,
+                                re.IGNORECASE,
+                            )
+                            else "source_or_page_not_in_validated_evidence"
+                        )
+                        citation_rejections.append({
+                            "citation": citation,
+                            "reason": reason,
+                        })
+                        claim_citation_failed = True
+                        continue
+                    cited_matches = [
+                        evidence
+                        for evidence in cited_evidence
+                        if evidence in matching_evidence
+                    ]
+                    if not cited_matches:
+                        citation_rejections.append({
+                            "citation": citation,
+                            "reason": "citation_does_not_support_claim",
+                        })
+                        claim_citation_failed = True
+                        continue
+                    supported_matches.extend(cited_matches)
+
+            supported_matches = list({
+                (
+                    item.get("source_id"),
+                    item.get("page"),
+                    item.get("text"),
+                ): item
+                for item in supported_matches
+            }.values())
+            reason_set = (
+                min(reasons_by_evidence, key=len)
+                if reasons_by_evidence else []
+            )
+            reason_set = sorted(set(reason_set))
+            if claim_citation_failed:
+                reason_set = ["claim_citation_mismatch"]
+            elif citations and len(supported_matches) == 0:
+                reason_set = ["claim_citation_mismatch"]
+                claim_citation_failed = True
+            if not supported_matches and not reason_set:
+                reason_set = ["claim_not_supported_by_validated_evidence"]
+            accepted = bool(supported_matches) and not claim_citation_failed
+            claim_results.append({
+                "claim": claim,
+                "citations": citations,
+                "matched_evidence": (
+                    supported_matches[0]["text"] if supported_matches else None
+                ),
+                "matched_source": (
+                    supported_matches[0]["source_id"]
+                    if supported_matches else None
+                ),
+                "matched_page": (
+                    supported_matches[0]["page"]
+                    if supported_matches else None
+                ),
+                "matched_evidence_passages": [
+                    {
+                        "source_id": evidence.get("source_id"),
+                        "page": evidence.get("page"),
+                        "text": evidence["text"],
+                    }
+                    for evidence in supported_matches
+                ],
+                "evidence_checks": evidence_checks,
+                "rejection_reasons": [] if accepted else reason_set,
+            })
+
+        return {
+            "accepted": bool(claim_results)
+            and all(not item["rejection_reasons"] for item in claim_results)
+            and not citation_rejections,
+            "claims": claim_results,
+            "citation_rejections": citation_rejections,
+            "response_rejection_reason": (
+                None
+                if claim_results
+                else "no_agricultural_claims_found_in_provider_response"
+            ),
+        }
+
+    @classmethod
+    def _provider_response_is_grounded(
+        cls,
+        advisory: str,
+        evidence_claims: List[str],
+        source_references: Optional[List[Dict[str, Any]]] = None,
+    ) -> bool:
+        """Accept only claims lexically entailed by one validated passage."""
+        return cls._provider_response_diagnostics(
+            advisory, evidence_claims, source_references
+        )["accepted"]
+
     @staticmethod
     def _has_requested_disease_evidence(content: str, query: str) -> bool:
         """Require evidence for every disease task explicitly requested."""
@@ -1375,6 +2378,9 @@ class LLMService:
     def _matches_crop_context(chunk: RetrievedChunk, crop: str, query: str) -> bool:
         """Keep generic-metadata passages when their text supports the requested subject."""
         chunk_crop = normalize_crop_name(chunk.crop)
+        target_crop = normalize_crop_name(crop)
+        if chunk_crop not in (None, "", "general", target_crop):
+            return False
         content = chunk.text.lower()
         crop_terms = {
             "rice": ("rice", "paddy", "dhan"),
@@ -1387,6 +2393,11 @@ class LLMService:
             re.search(rf"\b{re.escape(term)}\b", content)
             for term in crop_terms
         )
+        if (
+            re.search(r"\b(?:ridge\s+gourd|cucurbits?)\b", content)
+            and not has_target_crop
+        ):
+            return False
         if has_conflicting_crop_heading(content, crop):
             return False
         if has_conflicting_crop_context(content, crop):
@@ -1396,12 +2407,8 @@ class LLMService:
             + LLMService._named_pest_terms(query)
         )
         if has_other_crop_mention(content, crop) and not has_target_crop:
-            if chunk_crop != normalize_crop_name(crop) or not any(
-                re.search(rf"\b{re.escape(term)}\b", content)
-                for term in named_terms
-            ):
-                return False
-        if chunk_crop == normalize_crop_name(crop):
+            return False
+        if chunk_crop == target_crop:
             return True
         if has_target_crop:
             return True
@@ -1491,7 +2498,181 @@ class LLMService:
                 query, crop, chunks, crop_stage, requested_intents
             )
         )
+        unsupported.extend(
+            self._uncovered_harvest_aspects(
+                query, crop, chunks, crop_stage, requested_intents
+            )
+        )
         return supported, unsupported
+
+    @staticmethod
+    def _recommendation_priority(text: str) -> str:
+        normalized = text.lower()
+        if re.search(r"\b(?:monitor|scout|inspect|observe|check regularly)\b", normalized):
+            return "monitoring"
+        if re.search(
+            r"\b(?:prevent|prevention|avoid|seed treatment|crop rotation|"
+            r"sanitation|before sowing)\b",
+            normalized,
+        ):
+            return "preventive"
+        if re.search(
+            r"\b(?:if necessary|when .*?(?:reach|exceed|appear)|"
+            r"at first sign|immediately|remove infected|drain excess)\b",
+            normalized,
+        ):
+            return "immediate"
+        return "planned"
+
+    @staticmethod
+    def _is_actionable_recommendation(text: str) -> bool:
+        """Do not label descriptive evidence as an action for the farmer."""
+        return bool(re.search(
+            r"\b(?:should|must|need to|required to|recommended to|advised|"
+            r"apply|irrigate|sow|harvest|pick|avoid|remove|drain|spray|use|"
+            r"provide|maintain|monitor|scout|inspect|observe|check|ensure|dry|"
+            r"install|place|set up|treat|control|manage|prevent|practice|adopt|follow|collect|"
+            r"destroy|rotate|select|plant|incorporate|keep|perform|conduct|"
+            r"carry out|is required|are required|can be managed by|"
+            r"can be controlled by)\b",
+            text,
+            re.IGNORECASE,
+        ))
+
+    @staticmethod
+    def _nutrient_evidence_matches_stage(
+        text: str,
+        crop_stage: Optional[str],
+    ) -> bool:
+        if not crop_stage:
+            return True
+
+        stage_signals = {
+            "seedling": r"\b(?:seedling|nursery|germination|emergence)\b",
+            "vegetative": (
+                r"\b(?:vegetative|tillering|branching|knee[- ]high|"
+                r"knee\s+stage|3[- ]?4\s+leaf\s+stage)\b"
+            ),
+            "flowering": r"\b(?:flowering|bloom(?:ing)?|anthesis)\b",
+            "boll / pod / grain formation": (
+                r"\b(?:boll|pod|grain)\s+(?:formation|development|filling)\b"
+            ),
+            "maturity / harvesting": (
+                r"\b(?:matur(?:e|es|ed|ity)|ripening|harvesting)\b"
+            ),
+        }
+        for stage, pattern in stage_signals.items():
+            if stage in crop_stage.lower():
+                return bool(re.search(pattern, text, re.IGNORECASE))
+        return True
+
+    @staticmethod
+    def _recommendation_timing(text: str) -> Optional[str]:
+        matches = re.findall(
+            r"\b(?:during|before|after|at|when|if|from|within|once|until|"
+            r"upon|as soon as)\b[^,;.!?]*",
+            text,
+            re.IGNORECASE,
+        )
+        unique_matches = list(dict.fromkeys(match.strip() for match in matches))
+        return "; ".join(unique_matches) or None
+
+    def build_actionable_recommendations(
+        self,
+        query: str,
+        crop: str,
+        location: Optional[str],
+        chunks: List[RetrievedChunk],
+        crop_stage: Optional[str],
+        intents: List[str],
+        sources: List[SourceReference],
+    ) -> List[ActionableRecommendation]:
+        """Build recommendations only from individually validated evidence sentences."""
+        if not chunks or not intents:
+            return []
+
+        applicable_by_intent, _ = self._intent_evidence_by_applicability(
+            query, crop, location, chunks, crop_stage, intents
+        )
+        source_by_key = {
+            (source.source_id, source.page): source
+            for source in sources
+        }
+        priority_order = {
+            "immediate": 0,
+            "preventive": 1,
+            "monitoring": 2,
+            "planned": 3,
+        }
+        recommendations: List[ActionableRecommendation] = []
+        seen_evidence = set()
+
+        for requested_intent in intents:
+            for chunk in applicable_by_intent.get(requested_intent, []):
+                sentences = self._validated_evidence_sentences(
+                    query, chunk, requested_intent, crop, crop_stage
+                )
+                for sentence in sentences:
+                    normalized = " ".join(sentence.split()).casefold()
+                    if (
+                        normalized in seen_evidence
+                        or not self._is_actionable_recommendation(sentence)
+                    ):
+                        continue
+                    seen_evidence.add(normalized)
+                    if self._has_chemical_quantity(sentence):
+                        if self._requires_chemical_safety_check(sentence, query):
+                            if self._chemical_recommendation_details(
+                                sentence, query, crop, chunk
+                            ) is None:
+                                continue
+                        elif re.search(
+                            r"\bper\s+(?:litres?|liters?)\b",
+                            sentence,
+                            re.IGNORECASE,
+                        ) and not self._CHEMICAL_DOSE_PATTERN.search(sentence):
+                            continue
+
+                    source = source_by_key.get((chunk.source, chunk.page))
+                    if source is None:
+                        registry_entry = self._source_registry_entry(chunk.source)
+                        source = SourceReference(
+                            source_id=chunk.source,
+                            title=chunk.title,
+                            crop=chunk.crop,
+                            institution=registry_entry.get("institution"),
+                            source_url=registry_entry.get("source_url"),
+                            page=chunk.page,
+                            year=chunk.year,
+                            excerpt=sentence,
+                            regional_scope=(
+                                chunk.regional_scope
+                                or self._regional_scope(chunk.text)
+                            ),
+                        )
+                    else:
+                        source = source.model_copy(update={"excerpt": sentence})
+                    rationale = re.search(
+                        r"\b(?:because|thereby|so that|which helps|"
+                        r"to\s+(?:prevent|avoid|reduce|control|maintain|"
+                        r"improve|ensure))\b.*$",
+                        sentence,
+                        re.IGNORECASE,
+                    )
+                    recommendations.append(
+                        ActionableRecommendation(
+                            priority=self._recommendation_priority(sentence),
+                            action=sentence,
+                            explanation=rationale.group(0) if rationale else None,
+                            timing_or_conditions=self._recommendation_timing(
+                                sentence
+                            ),
+                            supporting_evidence=source,
+                        )
+                    )
+
+        recommendations.sort(key=lambda item: priority_order[item.priority])
+        return recommendations
 
     def _uncovered_disease_aspects(
         self,
@@ -1549,6 +2730,36 @@ class LLMService:
             unsupported.append("disease_symptoms")
         return unsupported
 
+    def _uncovered_harvest_aspects(
+        self,
+        query: str,
+        crop: str,
+        chunks: List[RetrievedChunk],
+        crop_stage: Optional[str],
+        intents: List[str],
+    ) -> List[str]:
+        if "harvesting" not in intents or not re.search(
+            r"\b(?:post[- ]?harvest|storage|storing|drying|threshing|threshed)\b",
+            query,
+            re.IGNORECASE,
+        ):
+            return []
+
+        supported_sentences = [
+            sentence
+            for chunk in chunks
+            for sentence in self._validated_evidence_sentences(
+                query, chunk, "harvesting", crop, crop_stage
+            )
+        ]
+        if any(re.search(
+            r"\b(?:dry|drying|storage|store|thresh(?:ed|ing)?)\b",
+            sentence,
+            re.IGNORECASE,
+        ) for sentence in supported_sentences):
+            return []
+        return ["harvest_post_harvest"]
+
     async def generate_advisory(
         self,
         query: str,
@@ -1559,6 +2770,7 @@ class LLMService:
         crop_stage: Optional[str] = None,
         intent: Optional[str] = None,
         intents: Optional[List[str]] = None,
+        trace: Optional[Dict[str, Any]] = None,
     ) -> Tuple[str, List[SourceReference], bool]:
         """
         Generate grounded advisory.
@@ -1572,7 +2784,31 @@ class LLMService:
         if not requested_intents and intent:
             requested_intents = [intent]
 
-        if "pest" in requested_intents and not self._named_pest_terms(query):
+        if trace is not None:
+            trace["advisory_generation"] = {
+                "configured_provider": self.provider,
+                "method": "offline_grounded_synthesis",
+                "fallback_reason": None,
+            }
+
+        if (
+            "pest" in requested_intents
+            and not self._named_pest_terms(query)
+            and not query_service.is_broad_advisory_query(query)
+        ):
+            if trace is not None:
+                trace["evidence_validation"] = {
+                    "status": "insufficient",
+                    "supported_intents": [],
+                    "unsupported_intents": requested_intents,
+                    "decisions": [{
+                        "stage": "evidence_validation",
+                        "outcome": "rejected",
+                        "reason": "A specific pest was not named, so evidence cannot be validated for this query.",
+                    }],
+                    "final_evidence": [],
+                }
+                trace["advisory_generation"]["method"] = "safe_clarification"
             advisory = (
                 f"Please identify the specific {crop.capitalize()} pest you are "
                 "observing, such as a named insect or symptom, so that the "
@@ -1608,6 +2844,86 @@ class LLMService:
             crop_stage,
             validation_intents,
         )
+        missing_aspects.extend(
+            self._uncovered_harvest_aspects(
+                query,
+                crop,
+                relevant_chunks,
+                crop_stage,
+                validation_intents,
+            )
+        )
+        supported_intents = [
+            requested_intent
+            for requested_intent, evidence in applicable_by_intent.items()
+            if evidence
+        ]
+        trace_status = (
+            "partial"
+            if (missing_intents or missing_aspects) and supported_intents
+            else "insufficient"
+            if missing_intents or missing_aspects
+            else "supported"
+        )
+        if trace is not None:
+            validation_decisions = []
+            for requested_intent in validation_intents:
+                for chunk in chunks:
+                    if chunk in applicable_by_intent.get(requested_intent, []):
+                        outcome = "retained"
+                        reason = (
+                            "At least one passage passed the existing evidence "
+                            f"checks for the {requested_intent} intent and location."
+                        )
+                    else:
+                        regional_scopes = [
+                            scope
+                            for regional_chunk, scope
+                            in regional_by_intent.get(requested_intent, [])
+                            if regional_chunk is chunk
+                        ]
+                        outcome = "rejected"
+                        reason = (
+                            "Evidence was limited to "
+                            + ", ".join(sorted(set(regional_scopes)))
+                            + " and did not match the requested location."
+                            if regional_scopes
+                            else (
+                                "No passage from this candidate passed the "
+                                f"existing {requested_intent} evidence checks."
+                            )
+                        )
+                    validation_decisions.append({
+                        "stage": "evidence_validation",
+                        "outcome": outcome,
+                        "reason": reason,
+                        "chunk_id": chunk.chunk_id,
+                        "source": (
+                            chunk.source
+                            if chunk.source not in ("", "unknown")
+                            else None
+                        ),
+                        "page": chunk.page,
+                        "crop_metadata": (
+                            chunk.crop
+                            if chunk.crop not in ("", "general")
+                            else None
+                        ),
+                        "intent": requested_intent,
+                    })
+            if not chunks:
+                validation_decisions.append({
+                    "stage": "evidence_validation",
+                    "outcome": "rejected",
+                    "reason": "No retrieval candidates were available for evidence validation.",
+                })
+            trace["evidence_validation"] = {
+                "status": trace_status,
+                "supported_intents": supported_intents,
+                "unsupported_intents": missing_intents + missing_aspects,
+                "decisions": validation_decisions,
+                "final_evidence": [],
+            }
 
         def intent_limit_message(requested_intent: str) -> str:
             regional_evidence = regional_by_intent.get(requested_intent, [])
@@ -1624,6 +2940,8 @@ class LLMService:
             )
 
         if not relevant_chunks:
+            if trace is not None:
+                trace["advisory_generation"]["method"] = "safe_abstention"
             advisory = (
                 f"Reliable supporting information was not found in the curated "
                 f"knowledge base for this {crop.capitalize()} query. "
@@ -1640,17 +2958,10 @@ class LLMService:
             )
             return advisory, [], False
 
-        system_prompt, user_prompt = self.build_grounded_prompt(
-            query=query,
-            crop=crop,
-            location=location,
-            weather=weather,
-            chunks=relevant_chunks,
-            crop_stage=crop_stage,
-        )
-
         # Collect source references strictly for evidence actually used
         sources: List[SourceReference] = []
+        validated_evidence_claims = []
+        validated_prompt_chunks = []
         for c in relevant_chunks:
             validated_sentences = []
             for requested_intent in validation_intents:
@@ -1682,7 +2993,18 @@ class LLMService:
                         continue
                     if claim not in citation_claims:
                         citation_claims.append(claim)
+                        validated_evidence_claims.append({
+                            "text": claim,
+                            "source_id": c.source,
+                            "title": c.title,
+                            "crop": c.crop,
+                            "page": c.page,
+                        })
             excerpt = " ".join(citation_claims)
+            if excerpt:
+                validated_prompt_chunks.append(
+                    c.model_copy(update={"text": excerpt})
+                )
             source_entry = self._source_registry_entry(c.source)
             sources.append(
                 SourceReference(
@@ -1697,10 +3019,47 @@ class LLMService:
                     regional_scope=c.regional_scope or self._regional_scope(c.text),
                 )
             )
+        system_prompt, user_prompt = self.build_grounded_prompt(
+            query=query,
+            crop=crop,
+            location=location,
+            weather=weather,
+            chunks=validated_prompt_chunks,
+            crop_stage=crop_stage,
+        )
+        if trace is not None:
+            trace["evidence_validation"]["final_evidence"] = [
+                {
+                    "rank": rank,
+                    "source": (
+                        source.source_id
+                        if source.source_id not in ("", "unknown")
+                        else None
+                    ),
+                    "title": (
+                        source.title
+                        if source.title != "Agricultural Advisory Document"
+                        else None
+                    ),
+                    "crop": source.crop if source.crop != "general" else None,
+                    "page": source.page,
+                    "text": source.excerpt,
+                }
+                for rank, source in enumerate(
+                    (source for source in sources if source.excerpt),
+                    1,
+                )
+            ]
+
+        provider_response = False
 
         # Multi-intent answers use isolated, evidence-only sections so evidence
         # retrieved for one task cannot be reused for another.
         if len(validation_intents) > 1:
+            if trace is not None:
+                trace["advisory_generation"]["fallback_reason"] = (
+                    "Multiple intents use isolated deterministic synthesis."
+                )
             advisory = self._generate_grounded_synthesis(
                 query=query,
                 crop=crop,
@@ -1711,14 +3070,89 @@ class LLMService:
                 intents=requested_intents,
             )
         elif self.provider == "gemini" and settings.gemini_api_key:
-            advisory = await self._call_gemini(system_prompt, user_prompt)
+            try:
+                advisory = await self._call_gemini(system_prompt, user_prompt)
+                provider_response = True
+                if trace is not None:
+                    trace["advisory_generation"]["method"] = "gemini"
+            except LLMProviderUnavailableError as exc:
+                logger.warning("Gemini unavailable; using grounded offline fallback: %s", exc)
+                if trace is not None:
+                    trace["advisory_generation"]["fallback_reason"] = (
+                        "Configured provider failed or returned an invalid response."
+                    )
+                advisory = self._generate_grounded_synthesis(
+                    query=query,
+                    crop=crop,
+                    location=location,
+                    weather=weather,
+                    chunks=relevant_chunks,
+                    crop_stage=crop_stage,
+                    intents=requested_intents,
+                )
         elif self.provider == "openai" and settings.openai_api_key:
-            advisory = await self._call_openai(system_prompt, user_prompt)
+            try:
+                advisory = await self._call_openai(system_prompt, user_prompt)
+                provider_response = True
+                if trace is not None:
+                    trace["advisory_generation"]["method"] = "openai"
+            except LLMProviderUnavailableError as exc:
+                logger.warning("OpenAI-compatible provider unavailable; using grounded offline fallback: %s", exc)
+                if trace is not None:
+                    trace["advisory_generation"]["fallback_reason"] = (
+                        "Configured provider failed or returned an invalid response."
+                    )
+                advisory = self._generate_grounded_synthesis(
+                    query=query,
+                    crop=crop,
+                    location=location,
+                    weather=weather,
+                    chunks=relevant_chunks,
+                    crop_stage=crop_stage,
+                    intents=requested_intents,
+                )
         elif self.provider == "groq" and settings.groq_api_key:
             try:
                 advisory = await self._call_groq(system_prompt, user_prompt)
-            except GroqUnavailableError as exc:
-                logger.warning("Groq unavailable; using grounded offline fallback: %s", exc)
+                provider_response = True
+                if trace is not None:
+                    trace["advisory_generation"]["method"] = "groq"
+            except LLMProviderUnavailableError as exc:
+                response_metadata = getattr(exc, "response_headers", {})
+                status_code = getattr(exc, "status_code", None)
+                logger.warning(
+                    "Groq unavailable; using grounded offline fallback: %s "
+                    "(status=%s, rate_limit_headers=%s, provider_error=%s)",
+                    exc,
+                    status_code,
+                    response_metadata,
+                    getattr(exc, "response_error", {}),
+                )
+                if trace is not None:
+                    trace["advisory_generation"]["fallback_reason"] = (
+                        "Configured provider failed or returned an invalid response."
+                    )
+                advisory = self._generate_grounded_synthesis(
+                    query=query,
+                    crop=crop,
+                    location=location,
+                    weather=weather,
+                    chunks=relevant_chunks,
+                    crop_stage=crop_stage,
+                    intents=requested_intents,
+                )
+        elif self.provider == "ollama":
+            try:
+                advisory = await self._call_ollama(system_prompt, user_prompt)
+                provider_response = True
+                if trace is not None:
+                    trace["advisory_generation"]["method"] = "ollama"
+            except LLMProviderUnavailableError as exc:
+                logger.warning("Ollama unavailable; using grounded offline fallback: %s", exc)
+                if trace is not None:
+                    trace["advisory_generation"]["fallback_reason"] = (
+                        "Configured provider failed or returned an invalid response."
+                    )
                 advisory = self._generate_grounded_synthesis(
                     query=query,
                     crop=crop,
@@ -1730,6 +3164,61 @@ class LLMService:
                 )
         else:
             # Deterministic, rule-grounded synthesis directly using relevant retrieved chunks
+            if (
+                trace is not None
+                and self.provider not in ("mock", "gemini", "openai", "groq", "ollama")
+            ):
+                trace["advisory_generation"]["fallback_reason"] = (
+                    "Provider is not supported; deterministic synthesis was used."
+                )
+            elif trace is not None and self.provider != "mock":
+                trace["advisory_generation"]["fallback_reason"] = (
+                    "Provider credentials or configuration are unavailable."
+                )
+            advisory = self._generate_grounded_synthesis(
+                query=query,
+                crop=crop,
+                location=location,
+                weather=weather,
+                chunks=relevant_chunks,
+                crop_stage=crop_stage,
+                intents=requested_intents,
+            )
+
+        provider_source_references = [
+            {
+                "source_id": source.source_id,
+                "title": source.title,
+                "crop": source.crop,
+                "page": source.page,
+            }
+            for source in sources
+            if source.excerpt
+        ]
+        provider_grounding_diagnostics = self._provider_response_diagnostics(
+            advisory,
+            validated_evidence_claims,
+            provider_source_references,
+        ) if provider_response else None
+        if provider_response and not provider_grounding_diagnostics["accepted"]:
+            logger.warning(
+                "%s response contained claims outside validated evidence; "
+                "using grounded offline fallback (rejected_claims=%d, "
+                "citation_rejections=%d)",
+                self.provider,
+                sum(
+                    bool(claim["rejection_reasons"])
+                    for claim in provider_grounding_diagnostics["claims"]
+                ),
+                len(provider_grounding_diagnostics["citation_rejections"]),
+            )
+            if trace is not None:
+                trace["advisory_generation"]["method"] = (
+                    "offline_grounded_synthesis"
+                )
+                trace["advisory_generation"]["fallback_reason"] = (
+                    "Provider response contained claims outside validated evidence."
+                )
             advisory = self._generate_grounded_synthesis(
                 query=query,
                 crop=crop,
@@ -1743,6 +3232,30 @@ class LLMService:
         advisory = self._sanitize_chemical_doses(
             advisory, query, crop, relevant_chunks
         )
+        if (
+            "irrigation" in validation_intents
+            and re.search(
+                r"\b(?:schedule|frequency|how\s+often|interval)\b",
+                query,
+                re.IGNORECASE,
+            )
+            and not any(
+                re.search(
+                    r"\b(?:every\s+\d+\s*(?:days?|weeks?)|"
+                    r"\d+\s*[-–]\s*\d+\s*days?\s+(?:after|before|of)|"
+                    r"(?:daily|weekly|fortnightly)|"
+                    r"once\s+(?:a|every)\s+\w+|"
+                    r"at\s+an?\s+interval\s+of\s+\d+)\b",
+                    claim["text"],
+                    re.IGNORECASE,
+                )
+                for claim in validated_evidence_claims
+            )
+        ):
+            advisory += (
+                "\n\nThe cited evidence does not specify a fixed irrigation "
+                "interval."
+            )
         if missing_intents or missing_aspects:
             advisory += "\n\n" + " ".join(
                 intent_limit_message(requested_intent)
@@ -1790,14 +3303,27 @@ class LLMService:
                 f"Current: {weather.temperature}°C, {weather.humidity}% humidity, {weather.condition}.\n"
                 f"{weather.forecast_summary}"
             )
-            if weather.precipitation and weather.precipitation > 2.0:
-                lines.append("⚠️ *Weather Alert*: Rain detected. Postpone foliar spraying and chemical applications.")
 
-        lines.append("\n**Curated Agricultural Recommendations**:")
         requested_intents = [
             value for value in (intents or query_service.extract_intents(query))
             if value and value != "general"
         ] or ["general"]
+        disease_listing_query = (
+            "disease" in requested_intents
+            and not self._named_disease_terms(query)
+            and not re.search(
+                r"\b(?:symptoms?|signs?|identify|identification|recognize|"
+                r"recognise|control|manage|management|treat|treatment|"
+                r"prevent|prevention|spray|fungicide|remedy)\b",
+                query,
+                re.IGNORECASE,
+            )
+        )
+        lines.append(
+            "\n**Disease Evidence from Retrieved Sources**:"
+            if disease_listing_query and requested_intents == ["disease"]
+            else "\n**Curated Agricultural Recommendations**:"
+        )
         intent_labels = {
             "disease": "Disease Management",
             "weed": "Weed Management",
@@ -1817,7 +3343,9 @@ class LLMService:
                 requested_intent.replace("_", " ").title(),
             )
             disease_terms = self._named_disease_terms(query)
-            if requested_intent == "disease" and any(
+            if requested_intent == "disease" and disease_listing_query:
+                label = "Diseases Mentioned in Sources"
+            elif requested_intent == "disease" and any(
                 term in disease_terms for term in ("ymv", "ymd", "mymiv", "mymv")
             ):
                 label = "Yellow Mosaic Virus"
@@ -1832,6 +3360,11 @@ class LLMService:
                 label = "Fall Armyworm Management"
             intent_recommendations = 0
             lines.append(f"\n### {crop.capitalize()} {label}")
+            if requested_intent == "disease" and disease_listing_query:
+                lines.append(
+                    "These are disease mentions in retrieved sources, not a "
+                    "diagnosis or a comprehensive list."
+                )
             for chunk in chunks:
                 sentences = self._validated_evidence_sentences(
                     query,
@@ -1898,7 +3431,9 @@ class LLMService:
                     sentence.rstrip(".!?") for sentence in verified_sentences
                 ) + "."
                 summary_lower = summary_sentences.lower()
-                if any(term in summary_lower for term in (
+                if requested_intent == "disease" and disease_listing_query:
+                    category = "Disease Mentioned in Source"
+                elif any(term in summary_lower for term in (
                     "symptom", "lesion", "signs", "identify", "patches", "spots",
                 )):
                     category = "Identification / Symptoms"
@@ -1947,6 +3482,8 @@ class LLMService:
 
     async def _call_gemini(self, system_prompt: str, user_prompt: str) -> str:
         """Call Google Gemini REST API using httpx."""
+        if not settings.gemini_api_key:
+            raise LLMProviderUnavailableError("Gemini API key is not configured")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent?key={settings.gemini_api_key}"
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
@@ -1956,19 +3493,34 @@ class LLMService:
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 res = await client.post(url, json=payload)
-                if res.status_code == 200:
-                    data = res.json()
-                    candidates = data.get("candidates", [])
-                    if candidates:
-                        parts = candidates[0].get("content", {}).get("parts", [])
-                        if parts:
-                            return parts[0].get("text", "")
-                return f"Gemini API returned status {res.status_code}: {res.text[:200]}"
-        except Exception as e:
-            return f"Error contacting Gemini service: {e}"
+                if res.status_code != 200:
+                    raise LLMProviderUnavailableError(
+                        f"Gemini API returned status {res.status_code}"
+                    )
+                data = res.json()
+                candidates = data.get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    if parts:
+                        content = parts[0].get("text")
+                        if isinstance(content, str) and content.strip():
+                            return content
+                raise LLMProviderUnavailableError(
+                    "Gemini returned an empty or invalid response"
+                )
+        except LLMProviderUnavailableError:
+            raise
+        except Exception as exc:
+            raise LLMProviderUnavailableError(
+                "Gemini request failed or returned an invalid response"
+            ) from exc
 
     async def _call_openai(self, system_prompt: str, user_prompt: str) -> str:
         """Call OpenAI-compatible endpoint using httpx."""
+        if not settings.openai_api_key:
+            raise LLMProviderUnavailableError(
+                "OpenAI-compatible API key is not configured"
+            )
         base_url = settings.openai_base_url or "https://api.openai.com/v1"
         url = f"{base_url.rstrip('/')}/chat/completions"
         headers = {
@@ -1986,12 +3538,23 @@ class LLMService:
         try:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 res = await client.post(url, headers=headers, json=payload)
-                if res.status_code == 200:
-                    data = res.json()
-                    return data["choices"][0]["message"]["content"]
-                return f"OpenAI API returned status {res.status_code}: {res.text[:200]}"
-        except Exception as e:
-            return f"Error contacting OpenAI service: {e}"
+                if res.status_code != 200:
+                    raise LLMProviderUnavailableError(
+                        f"OpenAI-compatible API returned status {res.status_code}"
+                    )
+                data = res.json()
+                content = data["choices"][0]["message"]["content"]
+                if isinstance(content, str) and content.strip():
+                    return content
+                raise LLMProviderUnavailableError(
+                    "OpenAI-compatible provider returned an empty or invalid response"
+                )
+        except LLMProviderUnavailableError:
+            raise
+        except Exception as exc:
+            raise LLMProviderUnavailableError(
+                "OpenAI-compatible request failed or returned an invalid response"
+            ) from exc
 
     async def _call_groq(self, system_prompt: str, user_prompt: str) -> str:
         """Call Groq API using httpx."""
@@ -2024,17 +3587,80 @@ class LLMService:
                     if not isinstance(content, str) or not content.strip():
                         raise GroqUnavailableError("Groq returned an empty response")
                     return content
+                rate_limit_headers = {
+                    name: res.headers[name]
+                    for name in self._GROQ_DIAGNOSTIC_HEADERS
+                    if name in res.headers
+                }
+                response_error = {}
+                try:
+                    error_body = res.json().get("error", {})
+                    if isinstance(error_body, dict):
+                        for field in ("code", "type", "message"):
+                            value = error_body.get(field)
+                            if isinstance(value, str) and value.strip():
+                                response_error[field] = value.strip()[:300]
+                    elif isinstance(error_body, str) and error_body.strip():
+                        response_error["message"] = error_body.strip()[:300]
+                except (ValueError, AttributeError):
+                    pass
                 if res.status_code in (401, 403):
-                    raise GroqUnavailableError("Groq authentication failed")
+                    raise GroqUnavailableError(
+                        "Groq authentication failed",
+                        status_code=res.status_code,
+                        response_headers=rate_limit_headers,
+                        response_error=response_error,
+                    )
                 if res.status_code == 429:
-                    raise GroqUnavailableError("Groq quota or rate limit exceeded")
+                    raise GroqUnavailableError(
+                        "Groq quota or rate limit exceeded",
+                        status_code=res.status_code,
+                        response_headers=rate_limit_headers,
+                        response_error=response_error,
+                    )
                 raise GroqUnavailableError(
-                    f"Groq API returned status {res.status_code}"
+                    f"Groq API returned status {res.status_code}",
+                    status_code=res.status_code,
+                    response_headers=rate_limit_headers,
+                    response_error=response_error,
                 )
         except httpx.TimeoutException as exc:
             raise GroqUnavailableError("Groq request timed out") from exc
         except httpx.HTTPError as exc:
             raise GroqUnavailableError("Groq request failed") from exc
+
+    async def _call_ollama(self, system_prompt: str, user_prompt: str) -> str:
+        """Call Ollama's native chat API."""
+        url = f"{settings.ollama_base_url.rstrip('/')}/api/chat"
+        payload = {
+            "model": settings.ollama_model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "stream": False,
+            "options": {"temperature": 0.2},
+        }
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                response = await client.post(url, json=payload)
+                if response.status_code != 200:
+                    raise LLMProviderUnavailableError(
+                        f"Ollama API returned status {response.status_code}"
+                    )
+                data = response.json()
+                content = data["message"]["content"]
+                if isinstance(content, str) and content.strip():
+                    return content
+                raise LLMProviderUnavailableError(
+                    "Ollama returned an empty or invalid response"
+                )
+        except LLMProviderUnavailableError:
+            raise
+        except Exception as exc:
+            raise LLMProviderUnavailableError(
+                "Ollama request failed or returned an invalid response"
+            ) from exc
 
 
 # Global instance

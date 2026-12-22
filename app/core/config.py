@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     groq_api_key: Optional[str] = None
     groq_model: str = "openai/gpt-oss-120b"
     groq_timeout_seconds: float = 30.0
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.2"
 
     model_config = SettingsConfigDict(
         env_file=".env",

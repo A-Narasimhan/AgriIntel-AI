@@ -185,9 +185,9 @@ LLM_PROVIDER=groq
 GEMINI_API_KEY=your-api-key-here
 ```
 
-Supported values for `LLM_PROVIDER`: `mock`, `gemini`, `openai`, `groq`
+Supported values for `LLM_PROVIDER`: `mock`, `gemini`, `openai`, `groq`, `ollama`
 
-With `LLM_PROVIDER=groq`, the system calls Groq for natural advisory synthesis and falls back to offline grounded synthesis when Groq is unavailable. Set `GROQ_API_KEY` in `.env`; if it is missing or Groq returns an authentication, quota, timeout or API error, the existing mock/offline mode remains active.
+The `gemini`, `openai`, and `groq` providers use their configured API keys; Ollama uses `OLLAMA_BASE_URL` and `OLLAMA_MODEL`. These providers fall back to offline grounded synthesis if a request fails or returns an unusable response. OpenAI-compatible endpoints can be selected with `OPENAI_BASE_URL`. Provider claims are accepted only when they match validated evidence excerpts; otherwise the offline synthesis is used.
 
 ---
 
@@ -195,8 +195,9 @@ With `LLM_PROVIDER=groq`, the system calls Groq for natural advisory synthesis a
 
 The system is architecturally designed to prevent hallucination:
 
-- Advisory text is generated **only** from retrieved ICAR/authorized document chunks.
+- Advisory recommendations are generated only from retrieved ICAR/authorized document chunks that pass crop, intent, stage, and regional validation.
 - The LLM prompt explicitly prohibits inventing chemical doses, fertilizer quantities, or disease treatment schedules not found in retrieved evidence.
+- Provider responses with claims that do not exactly match validated evidence excerpts are replaced with deterministic grounded synthesis.
 - If evidence is insufficient, the system explicitly states that rather than generating ungrounded information.
 - Every recommendation cites the source document, institution, and page number.
 

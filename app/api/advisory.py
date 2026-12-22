@@ -5,6 +5,7 @@ Agricultural advisory, weather, and interaction dataset API routes.
 from fastapi import APIRouter, HTTPException, Query, Response
 from datetime import datetime, timezone
 from typing import Optional
+import re
 import uuid
 
 from app.core.config import settings
@@ -13,8 +14,10 @@ from app.rag.vector_store import vector_store
 from app.core.schemas import (
     AdvisoryRequest,
     AdvisoryResponse,
+    RetrievedChunk,
     WeatherContext,
     InteractionListResponse,
+    RetrievalAlgorithmTrace,
 )
 from app.services.query_service import query_service
 from app.services.retrieval_service import retrieval_service
@@ -24,6 +27,46 @@ from app.services.dataset_service import dataset_service
 
 router = APIRouter(tags=["Advisory & Intelligence"])
 
+_BROAD_ADVISORY_INTENTS = (
+    "disease",
+    "pest",
+    "irrigation",
+    "nutrient_management",
+    "weed",
+    "cultivation",
+    "harvesting",
+)
+
+
+def _is_broad_advisory_query(query: str) -> bool:
+    return query_service.is_broad_advisory_query(query)
+
+
+def _weather_is_relevant(query: str, intents: list[str]) -> bool:
+    """Only attach live weather when the question has an agricultural use for it."""
+    if "irrigation" in intents or "weather" in intents:
+        return True
+
+    query_lower = query.lower()
+    weather_terms = re.search(
+        r"\b(?:rain(?:fall|y|ing)?|weather|windy?|humid(?:ity)?|temperature|forecast|"
+        r"dry|wet|today|tomorrow|conditions?)\b",
+        query_lower,
+    )
+    spraying = re.search(
+        r"\b(?:spray(?:s|ed|ing)?|foliar\s+application)\b",
+        query_lower,
+    )
+    harvesting = "harvesting" in intents
+    spray_timing = re.search(
+        r"\b(?:when|time|timing|best\s+time)\b",
+        query_lower,
+    )
+    return bool(
+        (spraying and (weather_terms or spray_timing))
+        or (harvesting and weather_terms)
+    )
+
 
 @router.post("/advisory", response_model=AdvisoryResponse)
 async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
@@ -31,7 +74,7 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
     Main Agricultural Advisory pipeline:
     1. Validate query and extract crop, intent, crop stage
     2. Retrieve grounded agricultural evidence chunks (RAG)
-    3. Retrieve real-time weather and forecast (Open-Meteo)
+    3. Retrieve real-time weather only when relevant to the query
     4. Generate grounded LLM advisory adhering to anti-hallucination rules
     5. Persist interaction into SQLite interaction dataset
     """
@@ -42,6 +85,15 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         explicit_stage=request.crop_stage,
     )
     detected_intents = query_service.extract_intents(request.query)
+    broad_advisory_query = (
+        detected_intents == ["general"]
+        and _is_broad_advisory_query(request.query)
+    )
+    retrieval_intents = (
+        list(_BROAD_ADVISORY_INTENTS)
+        if broad_advisory_query
+        else detected_intents
+    )
 
     requested_crop = normalize_crop_name(request.crop)
     if requested_crop and requested_crop not in settings.supported_crops:
@@ -64,7 +116,16 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
             ),
         )
 
-    query_crop = query_service.extract_query_crop(request.query)
+    query_crops = query_service.extract_query_crops(request.query)
+    if len(query_crops) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "The question mentions multiple supported crops "
+                f"({', '.join(query_crops)}). Please submit one crop per advisory."
+            ),
+        )
+    query_crop = query_crops[0] if query_crops else None
     if request.crop and query_crop and query_crop != detected_crop:
         raise HTTPException(
             status_code=400,
@@ -84,36 +145,146 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
             ),
         )
 
+    detected_location = (
+        request.location.strip()
+        if request.location and request.location.strip()
+        else query_service.extract_location(request.query)
+    )
+    detected_disease_terms = query_service.extract_disease_terms(request.query)
+    detected_pest_terms = query_service.extract_pest_terms(request.query)
+    detected_topics = query_service.extract_topics(request.query)
+
     # 2. Retrieve agricultural evidence chunks from ChromaDB
-    chunks = retrieval_service.retrieve(
-    query=request.query,
-    crop=detected_crop,
-    top_k=settings.default_top_k,
-    intent=intent,
-    intents=detected_intents,
-    growth_stage=detected_stage,
-    location=request.location,
-)
+    requested_coverage_intents = retrieval_intents or [intent]
+    initial_top_k = min(
+        20,
+        max(
+            settings.default_top_k,
+            20 if broad_advisory_query else 3 * len(requested_coverage_intents),
+            8,
+        ),
+    )
+    retrieval_runs = []
+
+    def retrieve_attempt(
+        retrieval_query: str,
+        attempt_intents: list[str],
+        top_k: int,
+    ) -> list[RetrievedChunk]:
+        execution = {}
+        found = retrieval_service.retrieve(
+            query=retrieval_query,
+            crop=detected_crop,
+            top_k=top_k,
+            intent=attempt_intents[0] if attempt_intents else intent,
+            intents=attempt_intents,
+            growth_stage=detected_stage,
+            location=detected_location,
+            trace=execution,
+        )
+        actual_runs = execution.get("retrieval_runs")
+        if actual_runs is None and execution:
+            actual_runs = [execution]
+        for run in actual_runs or []:
+            run["query_variant"] = retrieval_query
+            retrieval_runs.append(run)
+        return found
+
+    def merge_chunks(
+        current: list[RetrievedChunk],
+        additional: list[RetrievedChunk],
+    ) -> list[RetrievedChunk]:
+        merged = list(current)
+        seen = {
+            chunk.chunk_id
+            if chunk.chunk_id
+            else (chunk.source, chunk.page, chunk.text)
+            for chunk in current
+        }
+        for chunk in additional:
+            key = (
+                chunk.chunk_id
+                if chunk.chunk_id
+                else (chunk.source, chunk.page, chunk.text)
+            )
+            if key not in seen:
+                merged.append(chunk)
+                seen.add(key)
+        return merged
+
+    trace_data = {
+        "query": request.query,
+        "crop": detected_crop,
+        "intent": intent,
+        "crop_stage": detected_stage,
+        "location": detected_location,
+        "disease_terms": detected_disease_terms,
+        "pest_terms": detected_pest_terms,
+        "topics": detected_topics,
+    }
+    chunks = retrieve_attempt(
+        request.query,
+        requested_coverage_intents,
+        initial_top_k,
+    )
+    _, initially_unsupported = llm_service.intent_coverage(
+        query=request.query,
+        crop=detected_crop,
+        location=detected_location,
+        chunks=chunks,
+        crop_stage=detected_stage,
+        intents=requested_coverage_intents,
+    )
+    if initially_unsupported:
+        retry_intents = [
+            requested_intent
+            for requested_intent in requested_coverage_intents
+            if any(
+                missing == requested_intent
+                or missing.startswith(f"{requested_intent}_")
+                for missing in initially_unsupported
+            )
+        ] or requested_coverage_intents
+        expanded_query = query_service.expanded_retrieval_query(
+            request.query,
+            detected_crop,
+            retry_intents,
+        )
+        if expanded_query.casefold() != request.query.casefold():
+            additional_chunks = retrieve_attempt(
+                expanded_query,
+                retry_intents,
+                20,
+            )
+            chunks = merge_chunks(chunks, additional_chunks)
+    trace_data["retrieval_runs"] = retrieval_runs
 
     # 3. Retrieve real-time dynamic weather context
-    weather_ctx = await weather_service.get_weather(request.location)
+    weather_ctx = (
+        await weather_service.get_weather(detected_location)
+        if _weather_is_relevant(request.query, detected_intents)
+        else None
+    )
 
     # 4. Generate grounded advisory via LLM service
+    generation_intents = requested_coverage_intents
+    advisory_trace = {}
     advisory_text, sources, is_grounded = await llm_service.generate_advisory(
         query=request.query,
         crop=detected_crop,
-        location=request.location,
+        location=detected_location,
         weather=weather_ctx,
         chunks=chunks,
         crop_stage=detected_stage,
         intent=intent,
-        intents=detected_intents,
+        intents=generation_intents,
+        trace=advisory_trace,
     )
-    coverage_intents = detected_intents or [intent]
+    coverage_intents = requested_coverage_intents
     supported_intents, unsupported_intents = llm_service.intent_coverage(
         query=request.query,
         crop=detected_crop,
-        location=request.location,
+        location=detected_location,
         chunks=chunks,
         crop_stage=detected_stage,
         intents=coverage_intents,
@@ -124,12 +295,40 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         evidence_status = "insufficient"
     else:
         evidence_status = "supported"
-    if is_grounded and supported_intents:
+    evidence_grounded = is_grounded and not unsupported_intents
+    if evidence_grounded and supported_intents:
         advisory_state = "evidence_supported"
     elif supported_intents or sources:
         advisory_state = "limited_evidence_precaution"
     else:
         advisory_state = "no_safe_recommendation"
+
+    evidence_trace = advisory_trace.get(
+        "evidence_validation",
+        {
+            "status": evidence_status,
+            "supported_intents": supported_intents,
+            "unsupported_intents": unsupported_intents,
+            "decisions": [],
+            "final_evidence": [],
+        },
+    )
+    evidence_trace["status"] = evidence_status
+    evidence_trace["supported_intents"] = supported_intents
+    evidence_trace["unsupported_intents"] = unsupported_intents
+    trace_data["evidence_validation"] = evidence_trace
+    trace_data["advisory_generation"] = advisory_trace.get(
+        "advisory_generation", {}
+    )
+    recommendations = llm_service.build_actionable_recommendations(
+        query=request.query,
+        crop=detected_crop,
+        location=detected_location,
+        chunks=chunks,
+        crop_stage=detected_stage,
+        intents=supported_intents,
+        sources=sources,
+    )
 
     # 5. Persist interaction
     interaction_id = str(uuid.uuid4())
@@ -141,12 +340,12 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
             timestamp=timestamp,
             query=request.query,
             crop=detected_crop,
-            location=request.location,
+            location=detected_location,
             intent=intent,
             crop_stage=detected_stage,
             weather=weather_ctx,
             advisory=advisory_text,
-            evidence_grounded=is_grounded,
+            evidence_grounded=evidence_grounded,
             sources=sources,
         )
     except Exception as e:
@@ -157,7 +356,7 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         timestamp=timestamp,
         query=request.query,
         crop=detected_crop,
-        location=request.location,
+        location=detected_location,
         intent=intent,
         intents=detected_intents,
         supported_intents=supported_intents,
@@ -167,8 +366,10 @@ async def generate_advisory(request: AdvisoryRequest) -> AdvisoryResponse:
         crop_stage=detected_stage,
         weather=weather_ctx,
         advisory=advisory_text,
+        recommendations=recommendations,
         sources=sources,
-        evidence_grounded=is_grounded,
+        retrieval_trace=RetrievalAlgorithmTrace.model_validate(trace_data),
+        evidence_grounded=evidence_grounded,
     )
 
 

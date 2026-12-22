@@ -99,6 +99,93 @@ class SourceReference(BaseModel):
     regional_scope: Optional[str] = None
 
 
+class ActionableRecommendation(BaseModel):
+    """One recommendation traced to an independently validated evidence excerpt."""
+    priority: Literal["immediate", "preventive", "monitoring", "planned"] = "planned"
+    action: str
+    explanation: Optional[str] = None
+    timing_or_conditions: Optional[str] = None
+    supporting_evidence: Optional[SourceReference] = None
+
+
+class RetrievalTraceCandidate(BaseModel):
+    """A candidate and its observed score/rank at one retrieval stage."""
+    rank: Optional[int] = None
+    final_rank: Optional[int] = None
+    chunk_id: Optional[str] = None
+    source: Optional[str] = None
+    title: Optional[str] = None
+    crop: Optional[str] = None
+    page: Optional[int] = None
+    text: Optional[str] = None
+    score: Optional[float] = None
+    score_kind: Optional[str] = None
+    fusion_score: Optional[float] = None
+    rerank_score: Optional[float] = None
+    retrieval_pass: Optional[str] = None
+
+
+class RetrievalTraceDecision(BaseModel):
+    """Observed decision for a candidate at a retrieval or validation stage."""
+    stage: str
+    outcome: Literal["retained", "rejected", "not_applied"]
+    reason: str
+    chunk_id: Optional[str] = None
+    source: Optional[str] = None
+    page: Optional[int] = None
+    crop_metadata: Optional[str] = None
+    intent: Optional[str] = None
+
+
+class RetrievalTraceRun(BaseModel):
+    """One actual semantic/lexical retrieval run for a requested intent."""
+    intent: Optional[str] = None
+    query_variant: Optional[str] = None
+    retrieval_mode: str
+    metadata_filter: Dict[str, Any] = Field(default_factory=dict)
+    semantic_candidates: List[RetrievalTraceCandidate] = Field(default_factory=list)
+    lexical_candidates: List[RetrievalTraceCandidate] = Field(default_factory=list)
+    fusion_candidates: List[RetrievalTraceCandidate] = Field(default_factory=list)
+    filter_decisions: List[RetrievalTraceDecision] = Field(default_factory=list)
+    final_candidates: List[RetrievalTraceCandidate] = Field(default_factory=list)
+    rrf_k: Optional[int] = None
+
+
+class EvidenceValidationTrace(BaseModel):
+    """Intent-level evidence validation decisions for retrieved candidates."""
+    status: Literal["supported", "partial", "insufficient"] = "insufficient"
+    supported_intents: List[str] = Field(default_factory=list)
+    unsupported_intents: List[str] = Field(default_factory=list)
+    decisions: List[RetrievalTraceDecision] = Field(default_factory=list)
+    final_evidence: List[RetrievalTraceCandidate] = Field(default_factory=list)
+
+
+class AdvisoryGenerationTrace(BaseModel):
+    """Safe, non-sensitive summary of the advisory-generation path."""
+    configured_provider: Optional[str] = None
+    method: Optional[str] = None
+    fallback_reason: Optional[str] = None
+
+
+class RetrievalAlgorithmTrace(BaseModel):
+    """Structured, user-visible trace of one advisory retrieval pipeline."""
+    query: str
+    crop: Optional[str] = None
+    intent: Optional[str] = None
+    crop_stage: Optional[str] = None
+    location: Optional[str] = None
+    disease_terms: List[str] = Field(default_factory=list)
+    pest_terms: List[str] = Field(default_factory=list)
+    topics: List[str] = Field(default_factory=list)
+    retrieval_runs: List[RetrievalTraceRun] = Field(default_factory=list)
+    evidence_validation: EvidenceValidationTrace = Field(
+        default_factory=EvidenceValidationTrace
+    )
+    advisory_generation: AdvisoryGenerationTrace = Field(
+        default_factory=AdvisoryGenerationTrace
+    )
+
+
 class AdvisoryResponse(BaseModel):
     """Grounded agricultural advisory response with citations and weather."""
     interaction_id: str
@@ -137,7 +224,15 @@ class AdvisoryResponse(BaseModel):
     crop_stage: Optional[str] = None
     weather: Optional[WeatherContext] = None
     advisory: str
+    recommendations: List[ActionableRecommendation] = Field(
+        default_factory=list,
+        description="Individually validated actionable excerpts with provenance.",
+    )
     sources: List[SourceReference]
+    retrieval_trace: Optional[RetrievalAlgorithmTrace] = Field(
+        default=None,
+        description="Execution trace for query understanding, retrieval, and evidence validation.",
+    )
     evidence_grounded: bool = Field(
         ...,
         description=(

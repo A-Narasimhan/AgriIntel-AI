@@ -8,13 +8,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext
 from app.services.evidence_validation import (
+    has_harvest_evidence,
     has_irrigation_action,
     is_non_advisory_structure,
 )
 from app.services.dataset_service import dataset_service
 from app.services.llm_service import LLMService
+from app.services.retrieval_service import RetrievalService
 
 client = TestClient(app)
 
@@ -75,6 +78,668 @@ def test_advisory_pipeline_with_explicit_crop():
     assert dataset_service.count_interactions() == 1
 
 
+def test_cotton_possible_diseases_uses_only_cotton_disease_evidence(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    cotton_disease = RetrievedChunk(
+        text=(
+            "Cotton\nDisease management: Sterility mosaic virus can be "
+            "controlled by using resistant varieties and removing infected "
+            "plants early to limit virus spread. For vector control, spray "
+            "Neem oil (5 ml/litre) or NSKE 5% every 15 days."
+        ),
+        source="cotton_production_and_protection.pdf",
+        title="Cotton Production and Protection",
+        crop="cotton",
+        page=12,
+    )
+    cotton_diagnostic = RetrievedChunk(
+        text=(
+            "Development of a LAMP tool for rapid diagnosis of cotton leaf "
+            "curl viral disease."
+        ),
+        source="cotton_cicr_technologies.pdf",
+        title="ICAR Certified Technologies of CICR",
+        crop="cotton",
+        page=2,
+    )
+    cotton_weed = RetrievedChunk(
+        text=(
+            "Cotton weed management: first weeding at 20-25 DAS and "
+            "second weeding at 30-45 DAS."
+        ),
+        source="cotton_weed_guide.pdf",
+        title="Cotton Weed Guide",
+        crop="cotton",
+        page=36,
+    )
+    wrong_crop = RetrievedChunk(
+        text=(
+            "Cotton bacterial blight management: use resistant cotton "
+            "varieties and remove infected plants."
+        ),
+        source="rice_disease_guide.pdf",
+        title="Rice Disease Guide",
+        crop="rice",
+        page=4,
+    )
+
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[cotton_disease, cotton_diagnostic, cotton_weed, wrong_crop],
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": "What are the possible diseases?", "crop": "cotton"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == "cotton"
+    assert data["supported_intents"] == ["disease"]
+    assert "sterility mosaic virus" in data["advisory"].lower()
+    assert "cotton leaf curl viral disease" in data["advisory"].lower()
+    assert "not a diagnosis or a comprehensive list" in data["advisory"].lower()
+    assert "5 ml/litre" not in data["advisory"]
+    assert all(source["crop"] == "cotton" for source in data["sources"])
+    assert "cotton_weed_guide.pdf" not in {
+        source["source_id"] for source in data["sources"]
+    }
+    assert "rice_disease_guide.pdf" not in {
+        source["source_id"] for source in data["sources"]
+    }
+
+
+def test_cotton_dry_spell_irrigation_excludes_unrelated_mentions(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    dry_spell_evidence = RetrievedChunk(
+        text=(
+            "Provide protective irrigation during long dry spells, "
+            "particularly during flowering and boll development."
+        ),
+        source="cotton_irrigation_guide.pdf",
+        title="Cotton Irrigation Guide",
+        crop="cotton",
+        page=25,
+    )
+    soil_selection = RetrievedChunk(
+        text="Avoid light red soils without irrigation facilities.",
+        source="cotton_soil_guide.pdf",
+        title="Cotton Soil Guide",
+        crop="cotton",
+        page=6,
+    )
+    sowing_schedule = RetrievedChunk(
+        text=(
+            "Light irrigation within 3-4 days of sowing if no rainfall. "
+            "First full irrigation can be given around 20-30 days after "
+            "sowing."
+        ),
+        source="cotton_sowing_guide.pdf",
+        title="Cotton Sowing Guide",
+        crop="cotton",
+        page=37,
+    )
+
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[dry_spell_evidence, soil_selection, sowing_schedule],
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        new=AsyncMock(return_value=None),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": (
+                    "What is the recommended irrigation schedule during dry spells?"
+                ),
+                "crop": "cotton",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == "cotton"
+    assert data["supported_intents"] == ["irrigation"]
+    assert [source["page"] for source in data["sources"]] == [25]
+    assert "protective irrigation during long dry spells" in data["advisory"].lower()
+    assert "does not specify a fixed irrigation interval" in data["advisory"].lower()
+    assert "20-30 days after sowing" not in data["advisory"]
+    assert "light red soils" not in data["advisory"].lower()
+
+
+def test_evidence_validation_drops_truncated_numeric_tail():
+    chunk = RetrievedChunk(
+        text=(
+            "Cotton fertilizer management: Apply 50 kg muriate of potash and "
+            "25 kg zinc sulphate (21%). Apply 16.25 kg zinc 196"
+        ),
+        source="cotton_nutrient_guide.pdf",
+        title="Cotton Nutrient Guide",
+        crop="cotton",
+        page=32,
+    )
+
+    validated = LLMService._validated_evidence_sentences(
+        "What are the available advisories related to cotton?",
+        chunk,
+        "nutrient_management",
+        "cotton",
+        None,
+    )
+
+    assert any("50 kg muriate of potash" in sentence for sentence in validated)
+    assert not any(sentence.endswith("zinc 196") for sentence in validated)
+
+
+def test_broad_cotton_advisory_searches_available_categories(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    chunks = [
+        RetrievedChunk(
+            text=(
+                "Cotton disease management: Sterility mosaic virus can be "
+                "controlled by using resistant varieties and removing infected "
+                "plants early to limit virus spread."
+            ),
+            source="cotton_disease_guide.pdf",
+            title="Cotton Disease Guide",
+            crop="cotton",
+            page=12,
+        ),
+        RetrievedChunk(
+            text=(
+                "Provide protective irrigation during long dry spells, "
+                "particularly during flowering and boll development."
+            ),
+            source="cotton_irrigation_guide.pdf",
+            title="Cotton Irrigation Guide",
+            crop="cotton",
+            page=25,
+        ),
+        RetrievedChunk(
+            text=(
+                "Recommended fertilizer dose of 120:60:60 kg NPK/ha should "
+                "be applied to rainfed cotton, with 40% N and complete P and K "
+                "as a basal dose at sowing."
+            ),
+            source="cotton_nutrient_guide.pdf",
+            title="Cotton Nutrient Guide",
+            crop="cotton",
+            page=22,
+        ),
+        RetrievedChunk(
+            text=(
+                "Cotton weed management: first weeding at 20-25 DAS and "
+                "second weeding at 30-45 DAS."
+            ),
+            source="cotton_weed_guide.pdf",
+            title="Cotton Weed Guide",
+            crop="cotton",
+            page=36,
+        ),
+    ]
+
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=chunks,
+    ) as retrieve, patch(
+        "app.api.advisory.weather_service.get_weather",
+        new=AsyncMock(return_value=None),
+    ) as weather:
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What are the available advisories related to cotton?",
+                "crop": "cotton",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["intent"] == "general"
+    assert retrieve.call_args_list[0].kwargs["top_k"] == 20
+    assert set(retrieve.call_args_list[0].kwargs["intents"]) == {
+        "disease",
+        "pest",
+        "irrigation",
+        "nutrient_management",
+        "weed",
+        "cultivation",
+        "harvesting",
+    }
+    assert {"disease", "nutrient_management", "weed"}.issubset(
+        data["supported_intents"]
+    )
+    assert data["evidence_status"] == "partial"
+    assert data["evidence_grounded"] is False
+    assert {"pest", "harvesting"}.issubset(
+        data["unsupported_intents"]
+    )
+    disease_section = data["advisory"].split(
+        "### Cotton Diseases Mentioned in Sources", 1
+    )[1].split("\n### Cotton ", 1)[0]
+    assert "cotton weed management" not in disease_section.lower()
+    assert len(data["sources"]) >= 3
+    assert all(source["crop"] == "cotton" for source in data["sources"])
+    assert all(
+        recommendation["supporting_evidence"]["crop"] == "cotton"
+        for recommendation in data["recommendations"]
+    )
+    weather.assert_not_awaited()
+
+
+def test_advisory_retries_expanded_query_for_farmer_synonym(monkeypatch, mock_weather):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    evidence = RetrievedChunk(
+        text=(
+            "For maize, apply nitrogen fertilizer at planting as a basal dose."
+        ),
+        source="maize_nutrient_guide.pdf",
+        title="Maize Nutrient Guide",
+        crop="maize",
+        page=18,
+        chunk_id="maize-nutrient-expansion",
+    )
+    results = iter([[], [evidence]])
+
+    def retrieve_with_trace(*, trace=None, **kwargs):
+        if trace is not None:
+            trace.update({
+                "retrieval_mode": "mock",
+                "intent": kwargs["intent"],
+                "final_candidates": [],
+            })
+        return next(results)
+
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        side_effect=retrieve_with_trace,
+    ) as retrieve, patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": "What crop food should I use for makka?"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == "maize"
+    assert data["intent"] == "nutrient_management"
+    assert data["evidence_status"] == "supported"
+    assert data["sources"][0]["source_id"] == evidence.source
+    assert data["sources"][0]["page"] == evidence.page
+    assert retrieve.call_count == 2
+    assert retrieve.call_args_list[0].kwargs["top_k"] == 8
+    assert retrieve.call_args_list[1].kwargs["top_k"] == 20
+    assert "fertilizer" in retrieve.call_args_list[1].kwargs["query"]
+    assert data["retrieval_trace"]["query"] == (
+        "What crop food should I use for makka?"
+    )
+    assert any(
+        "fertilizer" in run["query_variant"]
+        for run in data["retrieval_trace"]["retrieval_runs"]
+    )
+
+
+def test_advisory_unknown_intent_can_use_lexically_relevant_crop_evidence(
+    monkeypatch, mock_weather
+):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    evidence = RetrievedChunk(
+        text="Flowering is a critical growth stage for maize plants.",
+        source="maize_growth_guide.pdf",
+        title="Maize Growth Guide",
+        crop="maize",
+        page=7,
+        chunk_id="maize-general-flowering",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[evidence],
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What happens during maize flowering?",
+                "crop": "maize",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["intents"] == ["general"]
+    assert data["evidence_status"] == "supported"
+    assert data["evidence_grounded"] is True
+    assert data["sources"][0]["source_id"] == evidence.source
+
+
+def test_unknown_query_does_not_use_unrelated_retrieved_evidence(
+    monkeypatch, mock_weather
+):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    unrelated = RetrievedChunk(
+        text="Apply nitrogen fertilizer to rice at planting.",
+        source="rice_nutrient_guide.pdf",
+        title="Rice Nutrient Guide",
+        crop="rice",
+        page=5,
+        chunk_id="rice-unrelated-nutrient",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[unrelated],
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What are the local moon phases for rice?",
+                "crop": "rice",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["evidence_status"] == "insufficient"
+    assert data["evidence_grounded"] is False
+    assert data["sources"] == []
+    assert "Reliable supporting information was not found" in data["advisory"]
+
+
+@pytest.mark.parametrize(
+    "crop",
+    ["rice", "cotton", "maize", "groundnut", "soybean"],
+)
+@pytest.mark.parametrize(
+    "category",
+    [
+        "disease",
+        "pest",
+        "irrigation",
+        "nutrient_management",
+        "weed",
+        "cultivation",
+        "harvesting",
+        "weather",
+    ],
+)
+def test_offline_advisory_matrix_covers_five_crops_and_categories(
+    monkeypatch, mock_weather, crop, category
+):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    crop_parts = {
+        "rice": "panicles",
+        "cotton": "bolls",
+        "maize": "cobs",
+        "groundnut": "pods",
+        "soybean": "pods",
+    }
+    queries = {
+        "disease": f"How do I manage leaf spot in {crop}?",
+        "pest": f"How can aphids be managed in {crop}?",
+        "irrigation": f"How should {crop} be watered during flowering?",
+        "nutrient_management": f"What crop nutrition is advised for {crop}?",
+        "weed": f"What can I do about weeds in {crop}?",
+        "cultivation": f"How do I grow {crop}?",
+        "harvesting": f"When should {crop} be harvested?",
+        "weather": f"How does heavy rainfall affect {crop}?",
+    }
+    evidence_text = {
+        "disease": (
+            f"{crop} leaf spot disease management: Remove infected plants "
+            "and maintain field sanitation."
+        ),
+        "pest": (
+            f"{crop} pest management: Monitor aphids regularly and remove "
+            "infested plants."
+        ),
+        "irrigation": (
+            f"Irrigation for {crop} is recommended during flowering; maintain "
+            "soil moisture."
+        ),
+        "nutrient_management": (
+            f"Apply nitrogen fertilizer to {crop} as a basal dose at sowing."
+        ),
+        "weed": (
+            f"Control weeds in {crop} through hand weeding during early crop growth."
+        ),
+        "cultivation": (
+            f"Sowing method for {crop} is recommended: sow seeds in rows "
+            "at 30 cm spacing."
+        ),
+        "harvesting": (
+            f"Harvest {crop} when {crop_parts[crop]} are mature and turn brown."
+        ),
+        "weather": (
+            f"Weather advisory for {crop}: after heavy rainfall, drain excess "
+            "water from the field."
+        ),
+    }
+    evidence = RetrievedChunk(
+        text=evidence_text[category],
+        source=f"{crop}_{category}_guide.pdf",
+        title=f"{crop.title()} {category.replace('_', ' ').title()} Guide",
+        crop=crop,
+        page=11,
+        chunk_id=f"{crop}-{category}-matrix",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[evidence],
+    ) as retrieve, patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ) as weather:
+        response = client.post(
+            "/advisory",
+            json={"query": queries[category], "crop": crop},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == crop
+    assert category in data["intents"]
+    assert category in data["supported_intents"]
+    assert data["evidence_status"] == "supported"
+    assert data["evidence_grounded"] is True
+    assert data["sources"]
+    assert all(source["crop"] == crop for source in data["sources"])
+    assert retrieve.call_count == 1
+    if category in ("weather", "irrigation"):
+        weather.assert_awaited_once()
+    else:
+        weather.assert_not_awaited()
+
+
+@pytest.mark.parametrize("provider_failure", [True, False])
+def test_advisory_api_uses_grounded_fallback_for_provider_failures_or_claims(
+    monkeypatch, mock_weather, provider_failure
+):
+    from app.services.llm_service import LLMProviderUnavailableError
+
+    monkeypatch.setattr(settings, "llm_provider", "groq")
+    monkeypatch.setattr(settings, "groq_api_key", "test-only-key")
+    evidence = RetrievedChunk(
+        text=(
+            "Recommended sowing method for groundnut: sow in rows at 30 cm spacing."
+        ),
+        source="groundnut_guide.pdf",
+        title="Groundnut Guide",
+        crop="groundnut",
+        page=6,
+        chunk_id="groundnut-api-provider-fallback",
+    )
+    provider = AsyncMock(
+        side_effect=(
+            LLMProviderUnavailableError("mock provider failure")
+            if provider_failure
+            else None
+        )
+    )
+    if not provider_failure:
+        provider.return_value = (
+            "Apply atrazine at 1 kg/ha every week."
+        )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[evidence],
+    ), patch(
+        "app.api.advisory.llm_service._call_groq",
+        provider,
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What is the recommended sowing method for groundnut?",
+                "crop": "groundnut",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["evidence_status"] == "supported"
+    assert data["evidence_grounded"] is True
+    assert "30 cm spacing" in data["advisory"]
+    assert "mock provider failure" not in data["advisory"]
+    assert "atrazine" not in data["advisory"].casefold()
+    assert data["sources"][0]["source_id"] == evidence.source
+    assert data["sources"][0]["page"] == evidence.page
+    assert data["retrieval_trace"]["advisory_generation"]["method"] == (
+        "offline_grounded_synthesis"
+    )
+
+
+@pytest.mark.parametrize("other_crop", ["rice", "maize", "groundnut", "soybean"])
+def test_cotton_evidence_validation_rejects_other_crop_metadata(other_crop):
+    chunk = RetrievedChunk(
+        text=(
+            "Cotton irrigation: provide protective irrigation during dry "
+            "spells and flowering."
+        ),
+        source=f"{other_crop}_guide.pdf",
+        title=f"{other_crop.capitalize()} Guide",
+        crop=other_crop,
+        page=8,
+    )
+
+    assert not LLMService._matches_crop_context(
+        chunk,
+        "cotton",
+        "What is the recommended irrigation schedule during dry spells?",
+    )
+
+
+def test_target_crop_metadata_does_not_override_other_crop_passage():
+    chunk = RetrievedChunk(
+        text=(
+            "To control leaf spot in ridge gourd, spray 3.5 ml "
+            "Indofil M-45 in 1 L water."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=38,
+    )
+
+    assert not LLMService._matches_crop_context(
+        chunk,
+        "rice",
+        "How do I manage leaf spot in rice?",
+    )
+    assert LLMService._validated_evidence_sentences(
+        "How do I manage leaf spot in rice?",
+        chunk,
+        "disease",
+        "rice",
+        None,
+    ) == []
+
+
+def test_rice_advisory_does_not_use_ridge_gourd_evidence(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    contaminated_passage = RetrievedChunk(
+        text=(
+            "To control leaf spot in ridge gourd, spray 3.5 ml "
+            "Indofil M-45 in 1 L water."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=38,
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[contaminated_passage],
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "How do I manage leaf spot in rice?",
+                "crop": "rice",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["evidence_status"] == "insufficient"
+    assert data["advisory_state"] == "no_safe_recommendation"
+    assert data["sources"] == []
+    assert "Indofil" not in data["advisory"]
+
+
+def test_disease_validation_keeps_supported_action_separate_from_unsafe_dose():
+    chunk = RetrievedChunk(
+        text=(
+            "Cotton leaf spot management: infected plants should be removed and, "
+            "if necessary, Mancozeb 0.2% should be applied."
+        ),
+        source="synthetic_cotton_leaf_spot_fixture.pdf",
+        title="Synthetic Cotton Leaf Spot Fixture",
+        crop="cotton",
+        page=1,
+    )
+
+    validated = LLMService._validated_evidence_sentences(
+        "How do I manage leaf spot in cotton?",
+        chunk,
+        "disease",
+        "cotton",
+        None,
+    )
+
+    assert any("infected plants should be removed" in item for item in validated)
+    assert not any("Mancozeb" in item for item in validated)
+
+
+def test_cotton_disease_query_abstains_when_no_cotton_evidence(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[],
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": "What are the possible diseases?", "crop": "cotton"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["advisory_state"] == "no_safe_recommendation"
+    assert data["evidence_status"] == "insufficient"
+    assert data["sources"] == []
+    assert data["evidence_grounded"] is False
+
+
 def test_advisory_pipeline_infers_crop_from_query():
     payload = {
         "query": "How to manage stem rot disease in groundnut fields?",
@@ -86,6 +751,85 @@ def test_advisory_pipeline_infers_crop_from_query():
 
     assert data["crop"] == "groundnut"
     assert data["intent"] == "disease"
+
+
+def test_advisory_api_exposes_retrieval_trace_without_changing_advisory(monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "mock")
+    evidence = RetrievedChunk(
+        text="Cotton irrigation should be scheduled during flowering.",
+        source="cotton_irrigation.pdf",
+        title="Cotton Irrigation Guide",
+        crop="cotton",
+        page=9,
+        score=0.75,
+        fusion_score=0.032,
+        chunk_id="cotton-irrigation-page-9",
+    )
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[evidence],
+    ) as retrieve, patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=WeatherContext(
+            location="Warangal",
+            is_available=False,
+            note="Weather unavailable.",
+        )),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What is the cotton irrigation schedule at flowering?",
+                "crop": "cotton",
+                "location": "Warangal",
+                "crop_stage": "flowering",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert retrieve.call_count == 1
+    assert data["advisory"]
+    assert data["retrieval_trace"]["query"] == data["query"]
+    assert data["retrieval_trace"]["crop"] == "cotton"
+    assert data["retrieval_trace"]["intent"] == "irrigation"
+    assert data["retrieval_trace"]["crop_stage"] == "flowering / reproductive"
+    assert data["retrieval_trace"]["evidence_validation"]["status"] in {
+        "supported", "partial", "insufficient",
+    }
+    assert data["retrieval_trace"]["advisory_generation"]["configured_provider"]
+    assert len(data["recommendations"]) == 1
+    recommendation = data["recommendations"][0]
+    assert recommendation["action"] == evidence.text
+    assert recommendation["supporting_evidence"]["source_id"] == evidence.source
+    assert recommendation["supporting_evidence"]["page"] == evidence.page
+
+
+def test_advisory_api_trace_reflects_insufficient_evidence(mock_weather):
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve",
+        return_value=[],
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "What pesticide should control cotton root rot?",
+                "crop": "cotton",
+                "location": "Warangal",
+            },
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    validation = data["retrieval_trace"]["evidence_validation"]
+    assert validation["status"] == "insufficient"
+    assert validation["final_evidence"] == []
+    assert "evidence_validation" in [
+        decision["stage"] for decision in validation["decisions"]
+    ]
 
 
 def test_advisory_pipeline_requires_crop_if_unidentifiable():
@@ -112,6 +856,277 @@ def test_advisory_pipeline_rejects_selected_crop_conflict():
     retrieve.assert_not_called()
 
 
+def test_disease_advisory_omits_irrelevant_weather(mock_weather):
+    with patch(
+        "app.api.advisory.weather_service.get_weather", AsyncMock(return_value=mock_weather)
+    ) as weather, patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": "How do I manage blast disease in rice?", "crop": "rice"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["weather"] is None
+    weather.assert_not_awaited()
+
+
+def test_weather_intent_for_weather_dependent_disease_query(mock_weather):
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ) as weather, patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "Does high humidity increase bacterial blight risk in cotton?",
+                "crop": "cotton",
+                "location": "Warangal",
+            },
+        )
+
+    assert response.status_code == 200
+    assert {"disease", "weather"}.issubset(response.json()["intents"])
+    weather.assert_awaited_once_with("Warangal")
+
+
+def test_query_derived_location_and_stage_are_used_for_irrigation(mock_weather):
+    query = (
+        "Should I water cotten in the field near Guntur during flowering?"
+    )
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ) as weather, patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ) as retrieve:
+        response = client.post("/advisory", json={"query": query})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == "cotton"
+    assert data["location"] == "Guntur"
+    assert data["crop_stage"] == "flowering / reproductive"
+    assert data["retrieval_trace"]["location"] == "Guntur"
+    assert retrieve.call_args.kwargs["growth_stage"] == "flowering / reproductive"
+    weather.assert_awaited_once_with("Guntur")
+
+
+def test_recommendations_are_individually_validated_and_deduplicated():
+    chunk = RetrievedChunk(
+        text=(
+            "Monitor cotton plants for bollworm eggs and larvae. "
+            "Monitor cotton plants for bollworm eggs and larvae. "
+            "Remove affected cotton plant parts when bollworm infestations appear."
+        ),
+        source="cotton_pest_guide.pdf",
+        title="Cotton Pest Guide",
+        crop="cotton",
+        page=7,
+        chunk_id="cotton-bollworm-guidance",
+    )
+
+    recommendations = LLMService().build_actionable_recommendations(
+        query="How should bollworm be managed in cotton?",
+        crop="cotton",
+        location=None,
+        chunks=[chunk],
+        crop_stage=None,
+        intents=["pest"],
+        sources=[],
+    )
+
+    assert len(recommendations) == 2
+    assert recommendations[0].action.startswith("Remove affected")
+    assert recommendations[0].priority == "immediate"
+    assert recommendations[1].action.startswith("Monitor cotton plants")
+    assert recommendations[1].priority == "monitoring"
+    assert all(
+        recommendation.supporting_evidence.page == 7
+        for recommendation in recommendations
+    )
+
+
+def test_descriptive_evidence_is_not_presented_as_an_action():
+    chunk = RetrievedChunk(
+        text=(
+            "Pink bollworm larvae bore into cotton bolls. "
+            "Inspect cotton flowers for pink bollworm eggs."
+        ),
+        source="cotton_pest_guide.pdf",
+        title="Cotton Pest Guide",
+        crop="cotton",
+        page=8,
+        chunk_id="cotton-pink-bollworm-signs",
+    )
+
+    recommendations = LLMService().build_actionable_recommendations(
+        query="What are signs of pink bollworm on cotton?",
+        crop="cotton",
+        location=None,
+        chunks=[chunk],
+        crop_stage=None,
+        intents=["pest"],
+        sources=[],
+    )
+
+    assert len(recommendations) == 1
+    assert recommendations[0].action == "Inspect cotton flowers for pink bollworm eggs."
+
+
+def test_flowering_cotton_fertilizer_advice_is_returned_as_an_action():
+    chunk = RetrievedChunk(
+        text=(
+            "Foliar sprays of 2% urea (flowering) and 2% DAP "
+            "(boll stage) are advised. Drip fertigation involves staged "
+            "application: 10% at sowing, 20% at 20 DAS, 25% each at 40 and "
+            "60 DAS, and 20% at 80 DAS, with phosphorus applied as basal."
+        ),
+        source="cotton_production_and_protection.pdf",
+        title="Cotton Production and Protection",
+        crop="cotton",
+        page=21,
+    )
+    recommendations = LLMService().build_actionable_recommendations(
+        query="What fertiliser is recommended for cotton when flowering begins?",
+        crop="cotton",
+        location=None,
+        chunks=[chunk],
+        crop_stage="flowering / reproductive",
+        intents=["nutrient_management"],
+        sources=[],
+    )
+
+    assert len(recommendations) == 1
+    assert "2% urea (flowering)" in recommendations[0].action
+    assert recommendations[0].supporting_evidence.page == 21
+
+
+def test_stage_specific_nutrient_advice_rejects_an_unstaged_dose():
+    chunk = RetrievedChunk(
+        text=(
+            "Nutrient Management: Apply 90-120 kg of nitrogen and 40 kg of "
+            "phosphorus per ha under irrigated conditions."
+        ),
+        source="maize_production_and_protection.pdf",
+        title="Maize Production and Protection",
+        crop="maize",
+        page=57,
+    )
+
+    assert LLMService._validated_evidence_sentences(
+        "Should nitrogen be top-dressed to maize at knee-high stage?",
+        chunk,
+        "nutrient_management",
+        "maize",
+        "vegetative",
+    ) == []
+
+    staged_passage = RetrievedChunk(
+        text=(
+            "Fertilizer application: Apply NPK to maize as recommended. "
+            "The remaining nitrogen should be applied in three equal splits "
+            "at the 3-4 leaf stage, knee stage and flowering time."
+        ),
+        source="maize_production_and_protection.pdf",
+        title="Maize Production and Protection",
+        crop="maize",
+        page=71,
+    )
+    validated = LLMService._validated_evidence_sentences(
+        "Should nitrogen be top-dressed to maize at knee-high stage?",
+        staged_passage,
+        "nutrient_management",
+        "maize",
+        "vegetative",
+    )
+    assert any("knee stage" in sentence for sentence in validated)
+
+
+def test_nonchemical_pest_monitoring_action_is_returned():
+    chunk = RetrievedChunk(
+        text=(
+            "For Fall Armyworm control in maize, install pheromone traps "
+            "at the rate of 12 traps/ha during the 3rd to 4th week of May."
+        ),
+        source="maize_production_and_protection.pdf",
+        title="Maize Production and Protection",
+        crop="maize",
+        page=46,
+        chunk_id="maize-faw-pheromone-traps",
+    )
+
+    recommendations = LLMService().build_actionable_recommendations(
+        query="How can fall armyworm be monitored in maize?",
+        crop="maize",
+        location=None,
+        chunks=[chunk],
+        crop_stage=None,
+        intents=["pest"],
+        sources=[],
+    )
+
+    assert len(recommendations) == 1
+    assert "install pheromone traps" in recommendations[0].action.lower()
+    assert "12 traps/ha" in recommendations[0].action
+    assert recommendations[0].supporting_evidence.page == 46
+
+
+def test_irrigation_advisory_includes_weather(mock_weather):
+    with patch(
+        "app.api.advisory.weather_service.get_weather", AsyncMock(return_value=mock_weather)
+    ) as weather, patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ):
+        response = client.post(
+            "/advisory",
+            json={
+                "query": "How should I irrigate rice?",
+                "crop": "rice",
+                "location": "Warangal",
+            },
+        )
+
+    assert response.status_code == 200
+    assert response.json()["weather"]["location"] == "Indore"
+    weather.assert_awaited_once_with("Warangal")
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_weather"),
+    [
+        ("When should cotton be harvested?", False),
+        ("Will rain delay cotton harvest?", True),
+        ("How should I spray cotton for bollworm?", False),
+        ("When should I spray cotton before rain?", True),
+    ],
+)
+def test_harvesting_and_spraying_weather_is_query_relevant(
+    query, expected_weather, mock_weather
+):
+    with patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ) as weather, patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ):
+        response = client.post(
+            "/advisory",
+            json={"query": query, "crop": "cotton", "location": "Warangal"},
+        )
+
+    assert response.status_code == 200
+    if expected_weather:
+        weather.assert_awaited_once_with("Warangal")
+        assert response.json()["weather"] is not None
+    else:
+        weather.assert_not_awaited()
+        assert response.json()["weather"] is None
+
+
 def test_unsupported_crop_is_rejected_without_retrieval_or_weather():
     with patch("app.api.advisory.weather_service.get_weather", AsyncMock()) as weather, \
          patch("app.api.advisory.retrieval_service.retrieve") as retrieve:
@@ -124,6 +1139,40 @@ def test_unsupported_crop_is_rejected_without_retrieval_or_weather():
     assert "outside AgriIntel's supported crop scope" in response.json()["detail"]
     weather.assert_not_awaited()
     retrieve.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_crop", "expected_intent"),
+    [
+        ("How should I irrigate paddy between dry spells?", "rice", "irrigation"),
+        ("Can I stop pink bollworm on cotton?", "cotton", "pest"),
+        ("How can fall armyworm be managed in maize?", "maize", "pest"),
+        ("How should Tikka be managed in peanut?", "groundnut", "disease"),
+        ("How do I control weeds in soya?", "soybean", "weed"),
+    ],
+)
+def test_independently_worded_queries_for_all_supported_crops(
+    query, expected_crop, expected_intent, mock_weather
+):
+    with patch(
+        "app.api.advisory.retrieval_service.retrieve", return_value=[]
+    ), patch(
+        "app.api.advisory.weather_service.get_weather",
+        AsyncMock(return_value=mock_weather),
+    ) as weather:
+        response = client.post("/advisory", json={"query": query})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["crop"] == expected_crop
+    assert expected_intent in data["intents"]
+    assert data["evidence_status"] == "insufficient"
+    assert data["recommendations"] == []
+    assert "Reliable supporting information was not found" in data["advisory"]
+    if expected_intent == "irrigation":
+        weather.assert_awaited_once_with(None)
+    else:
+        weather.assert_not_awaited()
 
 
 @pytest.mark.parametrize("crop", ["rice", "cotton", "maize", "groundnut", "soybean"])
@@ -1286,6 +2335,165 @@ def test_harvesting_evidence_requires_a_harvest_action_and_timing_indicator():
         crop="rice",
     )
 
+
+def test_rice_panicle_harvest_rejects_unrelated_green_fruit_guidance():
+    unrelated = RetrievedChunk(
+        text=(
+            "Different stages of harvesting. Green stage: Fully mature green "
+            "fruits are harvested to get more price of the produce at early stage."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=34,
+    )
+    query = "When are rice panicles ready to harvest?"
+
+    assert not has_harvest_evidence(unrelated.text, query)
+    assert not LLMService._has_relevant_evidence(
+        query,
+        [unrelated],
+        intent="harvesting",
+        crop="rice",
+    )
+
+    calendar_guidance = RetrievedChunk(
+        text=(
+            "Groundnut matures in about 120-130 days and should ideally be "
+            "sown in the first fortnight of July to ensure harvest by the end "
+            "of October."
+        ),
+        source="groundnut_guide.pdf",
+        title="Groundnut Guide",
+        crop="groundnut",
+        page=34,
+    )
+    assert not LLMService._has_relevant_evidence(
+        "How can I tell when groundnut pods are mature?",
+        [calendar_guidance],
+        intent="harvesting",
+        crop="groundnut",
+    )
+
+
+def test_rice_harvest_query_validates_postharvest_drying_and_reports_coverage():
+    query = (
+        "When are rice panicles ready to harvest, and what storage steps "
+        "follow threshing?"
+    )
+    complete_passage = RetrievedChunk(
+        text=(
+            "Harvest when about 80-85% of the grains on each panicle turn "
+            "golden yellow. Ensure the grain moisture content is around 20% "
+            "at the time of harvest to avoid damage during threshing. Dry the "
+            "harvested paddy to 13-14% moisture to prevent fungal growth in storage."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=86,
+    )
+    partial_passage = RetrievedChunk(
+        text=(
+            "Harvest when about 80-85% of the grains on each panicle turn "
+            "golden yellow."
+        ),
+        source="rice_guide.pdf",
+        title="Rice Guide",
+        crop="rice",
+        page=86,
+    )
+    service = LLMService()
+
+    validated = service._validated_evidence_sentences(
+        query, complete_passage, "harvesting", "rice", "maturity / harvesting"
+    )
+    assert any("Dry the harvested paddy" in sentence for sentence in validated)
+    assert service._uncovered_harvest_aspects(
+        query, "rice", [complete_passage], "maturity / harvesting", ["harvesting"]
+    ) == []
+    assert service._uncovered_harvest_aspects(
+        query, "rice", [partial_passage], "maturity / harvesting", ["harvesting"]
+    ) == ["harvest_post_harvest"]
+
+
+def test_maize_harvest_evidence_accepts_documented_husk_and_grain_cues():
+    passage = RetrievedChunk(
+        text=(
+            "Harvest when husk turns brown and grains become hard and glossy, "
+            "dry cobs properly before shelling; reduce grain moisture to 13-14% "
+            "for safe storage."
+        ),
+        source="maize_production_and_protection.pdf",
+        title="Maize Production and Protection",
+        crop="maize",
+        page=70,
+    )
+
+    assert has_harvest_evidence(
+        passage.text,
+        "How do I know when maize cobs are ready to harvest?",
+    )
+    assert LLMService._has_relevant_evidence(
+        "How do I know when maize cobs are ready to harvest?",
+        [passage],
+        intent="harvesting",
+        crop="maize",
+        crop_stage="maturity / harvesting",
+    )
+
+
+def test_alternate_wetting_drying_schedule_is_valid_irrigation_evidence():
+    passage = RetrievedChunk(
+        text=(
+            "Water management: Alternate Wetting and Drying from 21 DAS to "
+            "10 days before harvest."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=77,
+    )
+
+    assert has_irrigation_action(passage.text)
+    assert LLMService._has_relevant_evidence(
+        "How should I manage alternate wetting and drying in my rice field?",
+        [passage],
+        intent="irrigation",
+        crop="rice",
+        crop_stage="whole season",
+    )
+    assert not has_irrigation_action(
+        "Water management: alternate wetting and drying."
+    )
+
+    generic_irrigation = RetrievedChunk(
+        text=(
+            "Water Management: If irrigation is available, apply water during "
+            "critical growth stages: at tillering, flowering, and grain filling."
+        ),
+        source="rice_production_and_protection.pdf",
+        title="Rice Production and Protection",
+        crop="rice",
+        page=24,
+    )
+    awd_query = (
+        "How should I manage alternate wetting and drying in my rice field?"
+    )
+
+    assert not LLMService._has_relevant_evidence(
+        awd_query,
+        [generic_irrigation],
+        intent="irrigation",
+        crop="rice",
+        crop_stage="whole season",
+    )
+    assert not RetrievalService._matches_any_intent(
+        generic_irrigation,
+        awd_query,
+        ["irrigation"],
+        "whole season",
+    )
 
 def test_disease_validation_does_not_inherit_adjacent_pest_recommendations():
     mixed_passage = RetrievedChunk(

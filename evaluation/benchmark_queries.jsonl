@@ -1,0 +1,100 @@
+{"query_id":"RICE-001","crop":"rice","category":"irrigation","query":"How should I manage alternate wetting and drying in my rice field?","growth_stage":"whole season"}
+{"query_id":"RICE-002","crop":"rice","category":"irrigation","query":"How much standing water should I keep in rice around flowering?","growth_stage":"flowering / reproductive"}
+{"query_id":"RICE-003","crop":"rice","category":"irrigation","query":"When should I drain water from paddy before harvesting?","growth_stage":"maturity / harvesting"}
+{"query_id":"RICE-004","crop":"rice","category":"fertilizer","query":"When should I apply the top-dressing nitrogen to rice?","growth_stage":"tillering"}
+{"query_id":"RICE-005","crop":"rice","category":"fertilizer","query":"What fertilizer guidance is available for rice at panicle initiation?","growth_stage":"panicle initiation"}
+{"query_id":"RICE-006","crop":"rice","category":"fertilizer","query":"How can I tell whether my rice crop needs zinc?","growth_stage":"vegetative"}
+{"query_id":"RICE-007","crop":"rice","category":"disease","query":"What should I look for and do if my rice has blast disease?","growth_stage":"vegetative"}
+{"query_id":"RICE-008","crop":"rice","category":"disease","query":"How can bacterial leaf blight be managed in my rice crop?","growth_stage":"vegetative"}
+{"query_id":"RICE-009","crop":"rice","category":"disease","query":"What causes sheath blight in rice and how is it managed?","growth_stage":"tillering"}
+{"query_id":"RICE-010","crop":"rice","category":"disease","query":"How do I recognize false smut in rice?","growth_stage":"flowering / reproductive"}
+{"query_id":"RICE-011","crop":"rice","category":"pest","query":"How can I identify and manage stem borer in rice?","growth_stage":"vegetative"}
+{"query_id":"RICE-012","crop":"rice","category":"pest","query":"What should I do about brown planthopper in my paddy?","growth_stage":"tillering"}
+{"query_id":"RICE-013","crop":"rice","category":"pest","query":"How can rice leaf folder damage be managed?","growth_stage":"vegetative"}
+{"query_id":"RICE-014","crop":"rice","category":"harvesting","query":"How do I know when my rice crop is ready to harvest?","growth_stage":"maturity / harvesting"}
+{"query_id":"RICE-015","crop":"rice","category":"harvesting","query":"When should I harvest paddy to reduce grain shattering?","growth_stage":"maturity / harvesting"}
+{"query_id":"RICE-016","crop":"rice","category":"harvesting","query":"How should harvested rice be dried and stored safely?","growth_stage":"post-harvest"}
+{"query_id":"RICE-017","crop":"rice","category":"growth_stage","query":"What should I do for rice seedlings before transplanting?","growth_stage":"seedling / nursery"}
+{"query_id":"RICE-018","crop":"rice","category":"growth_stage","query":"What field practices are important for rice during tillering?","growth_stage":"tillering"}
+{"query_id":"RICE-019","crop":"rice","category":"growth_stage","query":"What care does rice need around panicle initiation?","growth_stage":"panicle initiation"}
+{"query_id":"RICE-020","crop":"rice","category":"growth_stage","query":"What should I watch for in rice during grain filling?","growth_stage":"grain filling"}
+{"query_id":"COTTON-001","crop":"cotton","category":"irrigation","query":"When should I irrigate cotton during flowering and boll development?","growth_stage":"flowering / reproductive"}
+{"query_id":"COTTON-002","crop":"cotton","category":"irrigation","query":"How should I manage cotton irrigation during a long dry spell?","growth_stage":"boll development"}
+{"query_id":"COTTON-003","crop":"cotton","category":"irrigation","query":"How much water does cotton need under drip irrigation?","growth_stage":"vegetative"}
+{"query_id":"COTTON-004","crop":"cotton","category":"fertilizer","query":"What fertilizer schedule is recommended for cotton during flowering?","growth_stage":"flowering / reproductive"}
+{"query_id":"COTTON-005","crop":"cotton","category":"fertilizer","query":"How should I correct zinc deficiency in cotton?","growth_stage":"vegetative"}
+{"query_id":"COTTON-006","crop":"cotton","category":"fertilizer","query":"When should I apply nitrogen to cotton during boll formation?","growth_stage":"boll formation"}
+{"query_id":"COTTON-007","crop":"cotton","category":"disease","query":"How can I identify and manage bacterial blight in cotton?","growth_stage":"vegetative"}
+{"query_id":"COTTON-008","crop":"cotton","category":"disease","query":"What are the symptoms of cotton leaf curl virus?","growth_stage":"vegetative"}
+{"query_id":"COTTON-009","crop":"cotton","category":"disease","query":"How can cotton root rot be managed?","growth_stage":"vegetative"}
+{"query_id":"COTTON-010","crop":"cotton","category":"disease","query":"What should I do about grey mildew on cotton leaves?","growth_stage":"boll development"}
+{"query_id":"COTTON-011","crop":"cotton","category":"pest","query":"How can I monitor and manage pink bollworm in cotton?","growth_stage":"boll development"}
+{"query_id":"COTTON-012","crop":"cotton","category":"pest","query":"How should I manage whitefly in my cotton field?","growth_stage":"vegetative"}
+{"query_id":"COTTON-013","crop":"cotton","category":"pest","query":"What signs of jassid damage should I look for in cotton?","growth_stage":"vegetative"}
+{"query_id":"COTTON-014","crop":"cotton","category":"harvesting","query":"When should I start picking cotton bolls?","growth_stage":"maturity / harvesting"}
+{"query_id":"COTTON-015","crop":"cotton","category":"harvesting","query":"What indicates that cotton bolls are mature enough to harvest?","growth_stage":"maturity / harvesting"}
+{"query_id":"COTTON-016","crop":"cotton","category":"harvesting","query":"Should I harvest cotton during or just after rain?","growth_stage":"maturity / harvesting"}
+{"query_id":"COTTON-017","crop":"cotton","category":"growth_stage","query":"How can I reduce flower and square shedding in cotton?","growth_stage":"squaring"}
+{"query_id":"COTTON-018","crop":"cotton","category":"growth_stage","query":"What should I consider when sowing cotton at the start of the season?","growth_stage":"seedling / nursery"}
+{"query_id":"COTTON-019","crop":"cotton","category":"growth_stage","query":"What should I monitor in cotton during boll formation?","growth_stage":"boll formation"}
+{"query_id":"COTTON-020","crop":"cotton","category":"growth_stage","query":"How should I manage cotton during the early vegetative stage?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-001","crop":"maize","category":"irrigation","query":"When should I irrigate maize around tasseling and silking?","growth_stage":"flowering / reproductive"}
+{"query_id":"MAIZE-002","crop":"maize","category":"irrigation","query":"How should I manage water for maize during grain filling?","growth_stage":"grain filling"}
+{"query_id":"MAIZE-003","crop":"maize","category":"irrigation","query":"What should I do if water is standing in my maize field?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-004","crop":"maize","category":"fertilizer","query":"When should I top-dress nitrogen on maize?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-005","crop":"maize","category":"fertilizer","query":"What fertilizer guidance is available for hybrid maize?","growth_stage":"sowing"}
+{"query_id":"MAIZE-006","crop":"maize","category":"fertilizer","query":"How can I recognize zinc deficiency in maize?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-007","crop":"maize","category":"disease","query":"How can I identify and manage Turcicum leaf blight in maize?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-008","crop":"maize","category":"disease","query":"What are the signs of downy mildew in maize?","growth_stage":"seedling / nursery"}
+{"query_id":"MAIZE-009","crop":"maize","category":"disease","query":"How should stalk rot in maize be managed?","growth_stage":"grain filling"}
+{"query_id":"MAIZE-010","crop":"maize","category":"disease","query":"What does maize rust look like and how is it managed?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-011","crop":"maize","category":"pest","query":"How can I identify and manage fall armyworm in maize whorls?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-012","crop":"maize","category":"pest","query":"What should I do about stem borer in my maize crop?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-013","crop":"maize","category":"pest","query":"How can aphids be managed in maize?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-014","crop":"maize","category":"harvesting","query":"How do I know when maize cobs are ready to harvest?","growth_stage":"maturity / harvesting"}
+{"query_id":"MAIZE-015","crop":"maize","category":"harvesting","query":"When should I harvest maize grain for drying and storage?","growth_stage":"maturity / harvesting"}
+{"query_id":"MAIZE-016","crop":"maize","category":"harvesting","query":"How should I dry maize after harvest?","growth_stage":"post-harvest"}
+{"query_id":"MAIZE-017","crop":"maize","category":"growth_stage","query":"What care do maize seedlings need after emergence?","growth_stage":"seedling / nursery"}
+{"query_id":"MAIZE-018","crop":"maize","category":"growth_stage","query":"What field operations are useful when maize reaches knee height?","growth_stage":"vegetative"}
+{"query_id":"MAIZE-019","crop":"maize","category":"growth_stage","query":"What should I monitor in maize at silking?","growth_stage":"flowering / reproductive"}
+{"query_id":"MAIZE-020","crop":"maize","category":"growth_stage","query":"What should I check in maize during grain filling?","growth_stage":"grain filling"}
+{"query_id":"GROUNDNUT-001","crop":"groundnut","category":"irrigation","query":"When is water stress most harmful to groundnut?","growth_stage":"flowering / reproductive"}
+{"query_id":"GROUNDNUT-002","crop":"groundnut","category":"irrigation","query":"How should I irrigate groundnut during pegging and pod development?","growth_stage":"pegging"}
+{"query_id":"GROUNDNUT-003","crop":"groundnut","category":"irrigation","query":"What irrigation guidance is available for groundnut during pod filling?","growth_stage":"pod formation"}
+{"query_id":"GROUNDNUT-004","crop":"groundnut","category":"fertilizer","query":"When should gypsum be applied to groundnut?","growth_stage":"pegging"}
+{"query_id":"GROUNDNUT-005","crop":"groundnut","category":"fertilizer","query":"How can I address calcium deficiency affecting groundnut pods?","growth_stage":"pod formation"}
+{"query_id":"GROUNDNUT-006","crop":"groundnut","category":"fertilizer","query":"What nutrient management is recommended for groundnut before sowing?","growth_stage":"sowing"}
+{"query_id":"GROUNDNUT-007","crop":"groundnut","category":"disease","query":"How do I recognize and manage Tikka leaf spot in groundnut?","growth_stage":"vegetative"}
+{"query_id":"GROUNDNUT-008","crop":"groundnut","category":"disease","query":"How can collar rot be prevented in groundnut seedlings?","growth_stage":"seedling / nursery"}
+{"query_id":"GROUNDNUT-009","crop":"groundnut","category":"disease","query":"What are the symptoms of rust in groundnut?","growth_stage":"vegetative"}
+{"query_id":"GROUNDNUT-010","crop":"groundnut","category":"disease","query":"How should stem rot in groundnut be managed?","growth_stage":"pod formation"}
+{"query_id":"GROUNDNUT-011","crop":"groundnut","category":"pest","query":"How can I monitor and manage groundnut leaf miner?","growth_stage":"vegetative"}
+{"query_id":"GROUNDNUT-012","crop":"groundnut","category":"pest","query":"What should I do about tobacco caterpillar in groundnut?","growth_stage":"vegetative"}
+{"query_id":"GROUNDNUT-013","crop":"groundnut","category":"pest","query":"How can aphids be managed in groundnut?","growth_stage":"vegetative"}
+{"query_id":"GROUNDNUT-014","crop":"groundnut","category":"harvesting","query":"How can I tell when groundnut pods are mature?","growth_stage":"maturity / harvesting"}
+{"query_id":"GROUNDNUT-015","crop":"groundnut","category":"harvesting","query":"When should I harvest groundnut to avoid leaving mature pods in the soil?","growth_stage":"maturity / harvesting"}
+{"query_id":"GROUNDNUT-016","crop":"groundnut","category":"harvesting","query":"How should groundnut be dried after digging?","growth_stage":"post-harvest"}
+{"query_id":"GROUNDNUT-017","crop":"groundnut","category":"growth_stage","query":"What should I monitor in groundnut when pegs begin entering the soil?","growth_stage":"pegging"}
+{"query_id":"GROUNDNUT-018","crop":"groundnut","category":"growth_stage","query":"What seed preparation is recommended before sowing groundnut?","growth_stage":"seedling / nursery"}
+{"query_id":"GROUNDNUT-019","crop":"groundnut","category":"growth_stage","query":"What field care is important for groundnut during flowering?","growth_stage":"flowering / reproductive"}
+{"query_id":"GROUNDNUT-020","crop":"groundnut","category":"growth_stage","query":"What should I look for in groundnut as pods develop?","growth_stage":"pod formation"}
+{"query_id":"SOYBEAN-001","crop":"soybean","category":"irrigation","query":"When is irrigation most important for soybean during flowering and pod filling?","growth_stage":"flowering / reproductive"}
+{"query_id":"SOYBEAN-002","crop":"soybean","category":"irrigation","query":"What should I do if soybean is waterlogged after heavy rain?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-003","crop":"soybean","category":"irrigation","query":"How should I manage moisture for soybean during seed filling?","growth_stage":"grain filling"}
+{"query_id":"SOYBEAN-004","crop":"soybean","category":"fertilizer","query":"What fertilizer and seed inoculation practices are recommended for soybean?","growth_stage":"sowing"}
+{"query_id":"SOYBEAN-005","crop":"soybean","category":"fertilizer","query":"What nutrient guidance is available for soybean at flowering?","growth_stage":"flowering / reproductive"}
+{"query_id":"SOYBEAN-006","crop":"soybean","category":"fertilizer","query":"How can I recognize nutrient deficiency in soybean leaves?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-007","crop":"soybean","category":"disease","query":"What causes yellow mosaic in soybean and how can it be managed?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-008","crop":"soybean","category":"disease","query":"How can I identify soybean rust and manage it?","growth_stage":"flowering / reproductive"}
+{"query_id":"SOYBEAN-009","crop":"soybean","category":"disease","query":"What are the signs of charcoal rot in soybean?","growth_stage":"grain filling"}
+{"query_id":"SOYBEAN-010","crop":"soybean","category":"disease","query":"How should bacterial pustule be managed in soybean?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-011","crop":"soybean","category":"pest","query":"How can soybean semilooper be monitored and managed?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-012","crop":"soybean","category":"pest","query":"What should I do about girdle beetle in soybean?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-013","crop":"soybean","category":"pest","query":"How can whitefly be managed in soybean?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-014","crop":"soybean","category":"harvesting","query":"How can I tell when soybean pods are ready to harvest?","growth_stage":"maturity / harvesting"}
+{"query_id":"SOYBEAN-015","crop":"soybean","category":"harvesting","query":"When should I harvest soybean to reduce shattering losses?","growth_stage":"maturity / harvesting"}
+{"query_id":"SOYBEAN-016","crop":"soybean","category":"harvesting","query":"How should soybean seed be dried and stored after harvest?","growth_stage":"post-harvest"}
+{"query_id":"SOYBEAN-017","crop":"soybean","category":"growth_stage","query":"What should I monitor in soybean at the V3 growth stage?","growth_stage":"vegetative"}
+{"query_id":"SOYBEAN-018","crop":"soybean","category":"growth_stage","query":"What field care is important for soybean at first flowering?","growth_stage":"flowering / reproductive"}
+{"query_id":"SOYBEAN-019","crop":"soybean","category":"growth_stage","query":"What should I watch for during soybean pod development?","growth_stage":"pod formation"}
+{"query_id":"SOYBEAN-020","crop":"soybean","category":"growth_stage","query":"What should I check in soybean during seed filling?","growth_stage":"grain filling"}

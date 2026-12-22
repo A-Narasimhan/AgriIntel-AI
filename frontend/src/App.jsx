@@ -423,7 +423,7 @@ export default function App() {
           {/* Active Result View */}
           {result && !loading && (
             <div className="results-wrapper">
-              <WeatherCard weather={result.weather} />
+              {result.weather && <WeatherCard weather={result.weather} />}
               <ResponseContextCard data={result} />
               <AdvisoryCard data={result} />
               <SourcesCard sources={result.sources} />

@@ -9,7 +9,7 @@ import logging
 import math
 from difflib import SequenceMatcher
 from collections import Counter
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk
@@ -26,8 +26,7 @@ from app.rag.metadata import (
 from app.services.query_service import query_service
 from app.services.evidence_validation import (
     has_harvest_evidence,
-    has_irrigation_action,
-    irrigation_stage_matches,
+    has_requested_irrigation_evidence,
     is_non_advisory_structure,
 )
 
@@ -83,6 +82,61 @@ class RetrievalService:
     def _tokens(text: str) -> List[str]:
         return re.findall(r"[a-z0-9]+", (text or "").lower())
 
+    @staticmethod
+    def _trace_candidate(
+        chunk: RetrievedChunk,
+        rank: Optional[int] = None,
+        score: Optional[float] = None,
+        score_kind: Optional[str] = None,
+        retrieval_pass: Optional[str] = None,
+        final_rank: Optional[int] = None,
+        include_text: bool = False,
+    ) -> Dict[str, Any]:
+        """Serialize only provenance and scores present on an executed candidate."""
+        return {
+            "rank": rank,
+            "final_rank": final_rank,
+            "chunk_id": chunk.chunk_id,
+            "source": chunk.source if chunk.source not in ("", "unknown") else None,
+            "title": (
+                chunk.title
+                if chunk.title not in ("", "Agricultural Advisory Document")
+                else None
+            ),
+            "crop": chunk.crop if chunk.crop not in ("", "general") else None,
+            "page": chunk.page,
+            "text": chunk.text if include_text else None,
+            "score": score,
+            "score_kind": score_kind,
+            "fusion_score": chunk.fusion_score,
+            "rerank_score": chunk.rerank_score,
+            "retrieval_pass": retrieval_pass,
+        }
+
+    @staticmethod
+    def _append_trace_decision(
+        decisions: Optional[List[Dict[str, Any]]],
+        chunk: RetrievedChunk,
+        stage: str,
+        outcome: str,
+        reason: str,
+        intent: Optional[str] = None,
+    ) -> None:
+        if decisions is None:
+            return
+        decisions.append({
+            "stage": stage,
+            "outcome": outcome,
+            "reason": reason,
+            "chunk_id": chunk.chunk_id,
+            "source": chunk.source if chunk.source not in ("", "unknown") else None,
+            "page": chunk.page,
+            "crop_metadata": (
+                chunk.crop if chunk.crop not in ("", "general") else None
+            ),
+            "intent": intent,
+        })
+
     def _get_lexical_index(self) -> Tuple[List[RetrievedChunk], List[Counter], Counter]:
         if (
             self._lexical_documents is not None
@@ -113,6 +167,9 @@ class RetrievalService:
         query: str,
         crop: Optional[str],
         top_k: int,
+        trace_candidates: Optional[List[Dict[str, Any]]] = None,
+        filter_decisions: Optional[List[Dict[str, Any]]] = None,
+        retrieval_pass: str = "primary",
     ) -> List[RetrievedChunk]:
         documents, term_counts, document_frequency = self._get_lexical_index()
         if not documents:
@@ -124,12 +181,19 @@ class RetrievalService:
         query_counts = Counter(query_terms)
         scored = []
         for index, (chunk, counts) in enumerate(zip(documents, term_counts)):
-            if crop and not self._matches_crop_context(
-                chunk,
-                crop,
-                query,
+            matches_crop = not crop or self._matches_crop_context(
+                chunk, crop, query,
                 section_crop=self._section_crop_for_chunk(chunk),
-            ):
+            )
+            if not matches_crop:
+                if any(counts.get(term, 0) for term in query_counts):
+                    self._append_trace_decision(
+                        filter_decisions,
+                        chunk,
+                        "lexical_crop_filter",
+                        "rejected",
+                        "Candidate matched query terms but failed the existing crop-context filter.",
+                    )
                 continue
             length = sum(counts.values()) or 1
             score = 0.0
@@ -145,7 +209,22 @@ class RetrievalService:
             if score:
                 scored.append((score, index))
         scored.sort(key=lambda item: item[0], reverse=True)
-        return [documents[index].model_copy(deep=True) for _, index in scored[:top_k]]
+        selected = scored[:top_k]
+        if trace_candidates is not None:
+            trace_candidates.extend(
+                self._trace_candidate(
+                    documents[index],
+                    rank=rank,
+                    score=score,
+                    score_kind="bm25",
+                    retrieval_pass=retrieval_pass,
+                )
+                for rank, (score, index) in enumerate(selected, 1)
+            )
+        return [
+            documents[index].model_copy(deep=True)
+            for _, index in selected
+        ]
 
     def _previous_chunk_context(
         self,
@@ -216,7 +295,14 @@ class RetrievalService:
     ) -> bool:
         """Allow strong subject evidence when crop metadata is absent or generic."""
         chunk_crop = normalize_crop_name(chunk.crop)
-        if section_crop and not crop_heading_matches(section_crop, crop):
+        cotton_harvest_context = cls._is_cotton_harvest_context(
+            chunk, crop, query, section_crop
+        )
+        if (
+            section_crop
+            and not crop_heading_matches(section_crop, crop)
+            and not cotton_harvest_context
+        ):
             return False
         content = cls._normalized_text(chunk.text)
         crop_terms = {
@@ -234,15 +320,13 @@ class RetrievalService:
             return False
         if has_target_crop:
             return True
+        if has_conflicting_crop_context(content, crop):
+            return False
         named_terms = (
             cls._named_disease_terms(query) + cls._named_pest_terms(query)
         )
         if has_other_crop_mention(content, crop):
-            if chunk_crop != crop or not any(
-                re.search(rf"\b{re.escape(term)}\b", content)
-                for term in named_terms
-            ):
-                return False
+            return False
         if previous_chunk:
             previous_content = cls._normalized_text(previous_chunk.text)
             previous_has_target = any(
@@ -264,6 +348,34 @@ class RetrievalService:
         ):
             return True
         return chunk_crop in (None, "", "general")
+
+    @staticmethod
+    def _is_cotton_harvest_context(
+        chunk: RetrievedChunk,
+        crop: str,
+        query: str,
+        section_crop: Optional[str],
+    ) -> bool:
+        """Recognize a cotton harvest passage whose later page heading was inherited."""
+        return bool(
+            normalize_crop_name(crop) == "cotton"
+            and normalize_crop_name(chunk.crop) == "cotton"
+            and (section_crop or "").strip().lower()
+            in {"pulse crop", "pulse crops", "pulses"}
+            and "harvesting" in query_service.extract_intents(query)
+            and re.search(r"\bbolls?\b", chunk.text, re.IGNORECASE)
+            and re.search(
+                r"\b(?:harvest(?:ed|ing)?|pick(?:ed|ing)?)\b",
+                chunk.text,
+                re.IGNORECASE,
+            )
+            and re.search(
+                r"\b(?:matur(?:e|es|ed|ity)|ripen(?:s|ed|ing)?|"
+                r"open\s+bolls?|boll\s+burst)\b",
+                chunk.text,
+                re.IGNORECASE,
+            )
+        )
 
     @staticmethod
     def _fuse_candidates(
@@ -300,24 +412,46 @@ class RetrievalService:
         return fused[:top_k]
 
     @classmethod
-    def _deduplicate(cls, chunks: List[RetrievedChunk]) -> List[RetrievedChunk]:
+    def _deduplicate(
+        cls,
+        chunks: List[RetrievedChunk],
+        filter_decisions: Optional[List[Dict[str, Any]]] = None,
+    ) -> List[RetrievedChunk]:
         """Remove empty, identical, and substantially overlapping passages."""
         seen = set()
         identified = []
         unique: List[RetrievedChunk] = []
         for chunk in chunks:
             key = cls._normalized_text(chunk.text)
-            if not key or key in seen:
+            if not key:
+                cls._append_trace_decision(
+                    filter_decisions, chunk, "deduplication", "rejected",
+                    "Passage text was empty.",
+                )
+                continue
+            if key in seen:
+                cls._append_trace_decision(
+                    filter_decisions, chunk, "deduplication", "rejected",
+                    "Duplicate passage text was already retained.",
+                )
                 continue
             if chunk.chunk_id and any(
                 prior.chunk_id
                 and SequenceMatcher(None, key, cls._normalized_text(prior.text)).ratio() >= 0.90
                 for prior in identified
             ):
+                cls._append_trace_decision(
+                    filter_decisions, chunk, "deduplication", "rejected",
+                    "Passage substantially overlapped an already retained chunk.",
+                )
                 continue
             seen.add(key)
             identified.append(chunk)
             unique.append(chunk)
+            cls._append_trace_decision(
+                filter_decisions, chunk, "deduplication", "retained",
+                "Passage was non-empty and distinct.",
+            )
         return unique
 
     @staticmethod
@@ -437,7 +571,7 @@ class RetrievalService:
             return False
 
         if intent == "irrigation":
-            return has_irrigation_action(content) and irrigation_stage_matches(
+            return has_requested_irrigation_evidence(
                 content, query, crop_stage
             )
         if intent == "disease":
@@ -560,29 +694,7 @@ class RetrievalService:
 
     @staticmethod
     def _named_pest_terms(query: str) -> List[str]:
-        pest_terms = (
-            "bollworm", "whitefly", "aphid", "thrips", "jassid", "armyworm",
-            "stem borer", "borer", "leafhopper", "leaf folder", "caterpillar",
-            "mealybug", "mite", "weevil", "beetle", "planthopper", "hopper",
-            "bug", "grub", "pink bollworm", "semilooper", "semiloopers",
-            "defoliator", "defoliators", "defoliating caterpillar",
-            "defoliating caterpillars",
-            "tobacco caterpillar", "spodoptera", "gram pod borer",
-        )
-        query_lower = query.lower()
-        matched = [
-            term for term in pest_terms
-            if re.search(rf"\b{re.escape(term)}\b", query_lower)
-        ]
-        normalized_aliases = set(matched)
-        if re.search(r"\bsemiloopers?\b", query_lower):
-            normalized_aliases.update(("semilooper", "semiloopers"))
-        if re.search(r"\bdefoliat(?:or|ors|ing)\b|\bdefoliating\s+caterpillars?\b", query_lower):
-            normalized_aliases.update(
-                ("defoliator", "defoliators", "defoliating caterpillar",
-                 "defoliating caterpillars")
-            )
-        return list(dict.fromkeys(normalized_aliases))
+        return query_service.extract_pest_terms(query)
 
     @staticmethod
     def _relevance_score(chunk: RetrievedChunk, query: str, intent: Optional[str]) -> int:
@@ -806,6 +918,8 @@ class RetrievalService:
         elif intent == "pest":
             terms = RetrievalService._named_pest_terms(query)
             focus = "pest monitoring control management " + " ".join(terms)
+            if "aphid" in terms:
+                focus += " sucking pests sap-sucking pests"
             if any(term in terms for term in ("armyworm", "spodoptera")):
                 focus += (
                     " fall armyworm Spodoptera frugiperda maize whorl "
@@ -832,6 +946,16 @@ class RetrievalService:
                 "physiological maturity days after sowing picking threshing "
                 + query
             )
+            if normalize_crop_name(crop) == "cotton":
+                focus += (
+                    " cotton bolls boll picking pick mature dry bolls "
+                    "open bolls boll opening boll burst"
+                )
+            elif normalize_crop_name(crop) == "maize":
+                focus += (
+                    " maize corn cobs husk turns brown grains hard glossy "
+                    "dry cobs shelling grain moisture safe storage"
+                )
         else:
             focus = query
         return " ".join(value for value in [*context, focus] if value)
@@ -927,6 +1051,7 @@ class RetrievalService:
         mode: Optional[str] = None,
         rerank: Optional[bool] = None,
         hybrid: Optional[bool] = None,
+        trace: Optional[Dict[str, Any]] = None,
     ) -> List[RetrievedChunk]:
         """
         Retrieve crop-specific evidence, optionally filtered by intent.
@@ -939,7 +1064,9 @@ class RetrievalService:
         ] or ["general"]
         if len(requested_intents) > 1:
             ranked_by_intent = []
+            trace_runs = []
             for requested_intent in requested_intents:
+                run_trace: Optional[Dict[str, Any]] = {} if trace is not None else None
                 ranked_by_intent.append(
                     self.retrieve(
                         query=query,
@@ -952,8 +1079,11 @@ class RetrievalService:
                         mode=retrieval_mode,
                         rerank=rerank,
                         hybrid=hybrid,
+                        trace=run_trace,
                     )
                 )
+                if run_trace is not None:
+                    trace_runs.append(run_trace)
 
             balanced: List[RetrievedChunk] = []
             seen = set()
@@ -966,7 +1096,24 @@ class RetrievalService:
                     if key not in seen:
                         seen.add(key)
                         balanced.append(chunk)
-            return self._select_diverse(balanced, k, query, requested_intents)
+            selected = self._select_diverse(balanced, k, query, requested_intents)
+            if trace is not None:
+                trace.update({
+                    "retrieval_mode": retrieval_mode,
+                    "retrieval_runs": trace_runs,
+                    "final_candidates": [
+                        self._trace_candidate(
+                            chunk, final_rank=rank, include_text=True
+                        )
+                        for rank, chunk in enumerate(selected, 1)
+                    ],
+                    "filter_decisions": [],
+                    "metadata_filter": {
+                        "crop": normalize_crop_name(crop),
+                        "note": "Each intent has its own retrieval run.",
+                    },
+                })
+            return selected
 
         candidate_k = max(
             k,
@@ -998,13 +1145,52 @@ class RetrievalService:
         query_vector = self.embedding.embed_query(retrieval_query)
 
         if not query_vector:
+            if trace is not None:
+                trace.update({
+                    "intent": requested_intents[0],
+                    "retrieval_mode": retrieval_mode,
+                    "metadata_filter": {
+                        "crop": normalized_crop,
+                        "semantic_filter_applied": bool(
+                            normalized_crop
+                            and normalized_crop in settings.supported_crops
+                        ),
+                        "lexical_filter_applied": bool(normalized_crop),
+                    },
+                    "semantic_candidates": [],
+                    "lexical_candidates": [],
+                    "fusion_candidates": [],
+                    "filter_decisions": [],
+                    "final_candidates": [],
+                    "rrf_k": 60 if hybrid else None,
+                })
             return []
 
+        semantic_trace: Optional[List[Dict[str, Any]]] = (
+            [] if trace is not None else None
+        )
+        lexical_trace: Optional[List[Dict[str, Any]]] = (
+            [] if trace is not None else None
+        )
+        filter_decisions: Optional[List[Dict[str, Any]]] = (
+            [] if trace is not None else None
+        )
         semantic_results = self.vector_store.search(
             query_embedding=query_vector,
             crop=normalized_crop,
             top_k=candidate_k,
         )
+        if semantic_trace is not None:
+            semantic_trace.extend(
+                self._trace_candidate(
+                    chunk,
+                    rank=rank,
+                    score=chunk.score,
+                    score_kind="cosine_similarity",
+                    retrieval_pass="crop_filtered",
+                )
+                for rank, chunk in enumerate(semantic_results, 1)
+            )
         # A strict metadata filter must not turn a valid query into an empty result.
         # Retry semantically without the filter only when it produced no candidates.
         can_retry_without_crop = (
@@ -1014,58 +1200,168 @@ class RetrievalService:
             and self.vector_store.count() > len(semantic_results)
             and len(semantic_results) < candidate_k
         )
+        semantic_retry_used = bool(can_retry_without_crop)
         if can_retry_without_crop:
             fallback_results = self.vector_store.search(
                 query_embedding=query_vector,
                 crop=None,
                 top_k=candidate_k,
             )
+            if semantic_trace is not None:
+                semantic_trace.extend(
+                    self._trace_candidate(
+                        chunk,
+                        rank=rank,
+                        score=chunk.score,
+                        score_kind="cosine_similarity",
+                        retrieval_pass="unfiltered_retry",
+                    )
+                    for rank, chunk in enumerate(fallback_results, 1)
+                )
             known_ids = {chunk.chunk_id for chunk in semantic_results if chunk.chunk_id}
             semantic_results.extend(
                 chunk for chunk in fallback_results
                 if not chunk.chunk_id or chunk.chunk_id not in known_ids
             )
+            for chunk in fallback_results:
+                duplicate = bool(chunk.chunk_id and chunk.chunk_id in known_ids)
+                self._append_trace_decision(
+                    filter_decisions, chunk, "semantic_retry_merge",
+                    "rejected" if duplicate else "retained",
+                    "Chunk already appeared in the crop-filtered search."
+                    if duplicate
+                    else "Added from semantic retry without crop metadata filter.",
+                )
         if hybrid is None:
             hybrid = retrieval_mode != "baseline"
+        lexical_filter_decisions: Optional[List[Dict[str, Any]]] = (
+            filter_decisions if trace is not None else None
+        )
         lexical_results = self._lexical_search(
-            retrieval_query, normalized_crop, candidate_k
+            retrieval_query,
+            normalized_crop,
+            candidate_k,
+            trace_candidates=lexical_trace,
+            filter_decisions=lexical_filter_decisions,
         ) if hybrid else []
+        lexical_fallback_trace: Optional[List[Dict[str, Any]]] = (
+            [] if trace is not None else None
+        )
         results = (
             self._fuse_candidates(semantic_results, lexical_results, candidate_k)
             if hybrid else semantic_results
         )
+        if trace is not None and hybrid:
+            trace["fusion_candidates"] = [
+                self._trace_candidate(chunk, rank=rank)
+                for rank, chunk in enumerate(results, 1)
+            ]
         if hybrid and normalized_crop and len(results) < candidate_k:
             fallback_results = self._lexical_search(
-                retrieval_query, None, candidate_k
+                retrieval_query,
+                None,
+                candidate_k,
+                trace_candidates=lexical_fallback_trace,
+                retrieval_pass="unfiltered_fallback",
             )
             known_ids = {chunk.chunk_id for chunk in results if chunk.chunk_id}
             results.extend(
                 chunk for chunk in fallback_results
                 if not chunk.chunk_id or chunk.chunk_id not in known_ids
             )
+            for chunk in fallback_results:
+                duplicate = bool(chunk.chunk_id and chunk.chunk_id in known_ids)
+                self._append_trace_decision(
+                    filter_decisions, chunk, "lexical_fallback_merge",
+                    "rejected" if duplicate else "retained",
+                    "Chunk already appeared in the fused candidate list."
+                    if duplicate
+                    else "Added from lexical fallback without crop filtering.",
+                )
+            if lexical_trace is not None and lexical_fallback_trace is not None:
+                lexical_trace.extend(lexical_fallback_trace)
+        if trace is not None:
+            trace.update({
+                "intent": requested_intents[0],
+                "retrieval_mode": retrieval_mode,
+                "metadata_filter": {
+                    "crop": normalized_crop,
+                    "semantic_filter_applied": bool(
+                        normalized_crop
+                        and normalized_crop in settings.supported_crops
+                    ),
+                    "semantic_retry_without_crop": semantic_retry_used,
+                    "lexical_filter_applied": bool(normalized_crop and hybrid),
+                },
+                "semantic_candidates": semantic_trace or [],
+                "lexical_candidates": lexical_trace or [],
+                "filter_decisions": filter_decisions or [],
+                "rrf_k": 60 if hybrid else None,
+                "fusion_candidates": trace.get("fusion_candidates", []),
+            })
         for chunk in results:
             chunk.regional_scope = self._regional_scope_for_chunk(chunk)
 
         if normalized_crop:
-            results = [
-                chunk for chunk in results
-                if self._matches_crop_context(
+            crop_filtered = []
+            for chunk in results:
+                section_crop = self._section_crop_for_chunk(chunk)
+                cotton_harvest_context = self._is_cotton_harvest_context(
+                    chunk, normalized_crop, query, section_crop
+                )
+                matches_crop = self._matches_crop_context(
                     chunk,
                     normalized_crop,
                     query,
                     self._previous_chunk_context(chunk),
-                    self._section_crop_for_chunk(chunk),
+                    section_crop,
                 )
-            ]
+                crop_reason = (
+                    "Retained cotton maturity passage using matching crop "
+                    "metadata and explicit harvest, boll, and maturity cues; "
+                    "the inherited pulse heading follows it in the source page."
+                    if matches_crop and cotton_harvest_context
+                    else "Passed the existing crop-context check."
+                    if matches_crop
+                    else "Failed the existing crop-context check."
+                )
+                self._append_trace_decision(
+                    filter_decisions, chunk, "crop_context",
+                    "retained" if matches_crop else "rejected",
+                    crop_reason,
+                )
+                if matches_crop:
+                    crop_filtered.append(chunk)
+            results = crop_filtered
 
-        filtered = results if retrieval_mode == "baseline" else [
-            chunk for chunk in results
-            if self._matches_any_intent(
-                chunk, query, requested_intents, growth_stage
-            )
-        ]
+        if retrieval_mode == "baseline":
+            filtered = results
+            for chunk in filtered:
+                self._append_trace_decision(
+                    filter_decisions, chunk, "intent_filter", "not_applied",
+                    "Baseline retrieval mode does not apply the intent filter.",
+                )
+        else:
+            filtered = []
+            for chunk in results:
+                matches_intent = self._matches_any_intent(
+                    chunk, query, requested_intents, growth_stage
+                )
+                self._append_trace_decision(
+                    filter_decisions, chunk, "intent_filter",
+                    "retained" if matches_intent else "rejected",
+                    "Passed the existing intent and growth-stage checks."
+                    if matches_intent
+                    else "Did not pass the existing intent and growth-stage checks.",
+                    requested_intents[0],
+                )
+                if matches_intent:
+                    filtered.append(chunk)
         if retrieval_mode != "baseline":
-            filtered = self._deduplicate(filtered)
+            filtered = self._deduplicate(
+                filtered,
+                filter_decisions=filter_decisions,
+            )
         preferred_regions = self._location_regions(location)
         if preferred_regions:
             applicable_exists = any(
@@ -1075,12 +1371,28 @@ class RetrievalService:
                 for chunk in filtered
             )
             if applicable_exists:
-                filtered = [
-                    chunk for chunk in filtered
-                    if self._scope_matches_regions(
+                region_filtered = []
+                for chunk in filtered:
+                    matches_region = self._scope_matches_regions(
                         chunk.regional_scope, preferred_regions
                     )
-                ]
+                    self._append_trace_decision(
+                        filter_decisions, chunk, "regional_filter",
+                        "retained" if matches_region else "rejected",
+                        "Matched the requested region or has general scope."
+                        if matches_region
+                        else "Evidence is scoped to a different region.",
+                    )
+                    if matches_region:
+                        region_filtered.append(chunk)
+                filtered = region_filtered
+            else:
+                for chunk in filtered:
+                    self._append_trace_decision(
+                        filter_decisions, chunk, "regional_filter",
+                        "not_applied",
+                        "No candidate matched a known local region; regional filtering was not applied.",
+                    )
         if retrieval_mode == "baseline":
             filtered = filtered[:k]
         else:
@@ -1126,7 +1438,48 @@ class RetrievalService:
                 if first_match is not None:
                     covered.append(first_match)
             filtered = covered + [chunk for chunk in filtered if chunk not in covered]
-        return self._select_diverse(filtered, k, query, requested_intents)
+        selected = self._select_diverse(filtered, k, query, requested_intents)
+        if trace is not None:
+            selected_rank = {id(chunk): rank for rank, chunk in enumerate(selected, 1)}
+            for rank, chunk in enumerate(filtered, 1):
+                    final_rank = selected_rank.get(id(chunk))
+                    if final_rank is not None:
+                        reason = "Selected as final evidence after retrieval filters and ranking."
+                        outcome = "retained"
+                    else:
+                        near_duplicate = any(
+                            chunk.chunk_id
+                            and chosen.chunk_id
+                            and SequenceMatcher(
+                                None,
+                                self._normalized_text(chunk.text),
+                                self._normalized_text(chosen.text),
+                            ).ratio() >= 0.82
+                            for chosen in selected
+                        )
+                        reason = (
+                            "Excluded as a near-duplicate of selected evidence."
+                            if near_duplicate
+                            else "Outside the requested final result limit."
+                        )
+                        outcome = "rejected"
+                    self._append_trace_decision(
+                        filter_decisions, chunk, "final_selection", outcome, reason
+                    )
+            trace["final_candidates"] = [
+                    self._trace_candidate(
+                        chunk,
+                        rank=next(
+                            (rank for rank, item in enumerate(filtered, 1) if item is chunk),
+                            None,
+                        ),
+                        final_rank=rank,
+                        include_text=True,
+                    )
+                    for rank, chunk in enumerate(selected, 1)
+            ]
+            trace["filter_decisions"] = filter_decisions or []
+        return selected
 
     @classmethod
     def _select_diverse(
