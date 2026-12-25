@@ -31,6 +31,7 @@ class RetrievalRequest(BaseModel):
 
 class RetrievedChunk(BaseModel):
     """A single retrieved evidence chunk with provenance metadata."""
+    chunk_id: Optional[str] = Field(None, description="Unique chunk identifier in the vector store.")
     text: str = Field(..., description="Chunk content.")
     source: str = Field(..., description="Filename or source document identifier.")
     title: str = Field(..., description="Document or section title.")
@@ -47,6 +48,83 @@ class RetrievalResponse(BaseModel):
     crop: Optional[str] = None
     results: List[RetrievedChunk]
     total_found: int
+
+
+# ---------------------------------------------------------
+# Retrieval Trace (Debug / Audit)
+# ---------------------------------------------------------
+
+class RetrievalTraceRequest(BaseModel):
+    """Request model for detailed retrieval pipeline tracing."""
+    query: str = Field(..., min_length=2, description="Farmer or researcher query.")
+    crop: Optional[str] = Field(None, description="Optional explicit crop override.")
+    crop_stage: Optional[str] = Field(None, description="Optional explicit crop growth stage override.")
+    top_k: int = Field(default=4, ge=1, le=20, description="Number of final fused chunks to return.")
+    mode: Optional[str] = Field(None, description="Optional retrieval mode override: semantic, bm25, or hybrid.")
+    rrf_k: Optional[int] = Field(None, ge=0, description="Optional RRF k parameter override.")
+
+
+class TraceCandidate(BaseModel):
+    """Ranked candidate chunk emitted by semantic, BM25, or RRF retrieval stage."""
+    rank: int
+    chunk_id: Optional[str] = None
+    source: str
+    title: str
+    crop: str
+    page: Optional[int] = None
+    year: Optional[int] = None
+    topic: Optional[str] = None
+    score: Optional[float] = None
+    text_preview: str
+
+
+class TraceRejectedChunk(BaseModel):
+    """Evidence chunk rejected during validation with exact reasons."""
+    chunk_id: Optional[str] = None
+    source: str
+    page: Optional[int] = None
+    crop: str
+    reasons: List[str]
+
+
+class TraceFilters(BaseModel):
+    """Actual filters applied during retrieval and evidence validation."""
+    crop_filter: Optional[str] = None
+    crop_filter_applied: bool = False
+    section_filter: Optional[str] = None
+    section_filter_applied: bool = False
+    intent_filter: str = "general"
+    intent_filter_stage: str = "evidence_validation"
+    growth_stage: Optional[str] = None
+
+
+class TraceEvidenceValidation(BaseModel):
+    """Evidence validation decision summary and chunk-level reasons."""
+    is_valid: bool
+    reason: str
+    accepted_count: int
+    rejected_count: int
+    accepted_chunks: List[TraceCandidate]
+    rejected_chunks: List[TraceRejectedChunk]
+    checks: Dict[str, Any] = Field(default_factory=dict)
+
+
+class RetrievalTraceResponse(BaseModel):
+    """Full end-to-end retrieval pipeline trace from real execution."""
+    query: str
+    detected_crop: Optional[str] = None
+    intent: str
+    crop_stage: Optional[str] = None
+    mode: str
+    rrf_k: Optional[int] = None
+    candidate_k: int
+    top_k: int
+    filters: TraceFilters
+    semantic_candidates: List[TraceCandidate]
+    bm25_candidates: List[TraceCandidate]
+    rrf_results: List[TraceCandidate]
+    evidence_validation: TraceEvidenceValidation
+    timings_ms: Dict[str, float]
 
 
 # ---------------------------------------------------------

@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     chunk_overlap: int = 100
     default_top_k: int = 4
 
+    # Hybrid Retrieval (BM25 + RRF)
+    retrieval_mode: str = "hybrid"  # Options: semantic, bm25, hybrid
+    rrf_k: int = 60
+    hybrid_candidate_k: int = 20
+
     # Supported Crops
     supported_crops: List[str] = ["rice", "cotton", "maize", "groundnut", "soybean"]
 

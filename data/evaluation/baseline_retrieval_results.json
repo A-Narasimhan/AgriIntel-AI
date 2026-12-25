@@ -1,0 +1,1628 @@
+{
+  "generated_at": "2026-12-25T16:28:50.504045+00:00",
+  "benchmark_file": "benchmark_queries.json",
+  "benchmark_version": "1.1",
+  "vector_count": 1355,
+  "warmup_ms": 53172.2,
+  "methodology": {
+    "mode": "semantic_only_baseline",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "chroma_collection": "agri_knowledge",
+    "chunk_relevance_proxy": "A retrieved chunk is treated as relevant if chunk.crop matches the query crop (case-insensitive) AND chunk.text (lowercased) contains at least one term from expected_topics.",
+    "metrics": {
+      "hit_rate_at_k": "Fraction of queries with >=1 relevant chunk in top-K.",
+      "topic_recall_at_k_macro": "Per-query fraction of expected_topics appearing anywhere in the concatenated top-K retrieved chunk texts, averaged across queries.",
+      "precision_at_k": "Per-query (number of relevant chunks in top-K) / len(retrieved_chunks), averaged across queries.",
+      "mrr_at_k": "Mean of reciprocal rank (1/rank, 1-indexed) of the first relevant chunk in top-K (0.0 if no relevant chunk appears in top-K).",
+      "crop_filter_accuracy": "Fraction of queries returning >=1 chunk where every returned chunk matches the target crop.",
+      "source_match_primary_top1_and_topk": "Fraction of queries where primary expected_source matches rank-1 chunk or any top-K chunk.",
+      "source_match_valid_top1_and_topk": "Fraction of queries where any source in valid_sources (or [expected_source]) matches rank-1 chunk or any top-K chunk.",
+      "latency_ms": "Wall-clock time per retrieval_service.retrieve() call measured via time.perf_counter(). Initial embedding model load is timed separately as warmup_ms."
+    },
+    "limitations": [
+      "No human-annotated chunk-level qrels exist yet; expected_topics substring matching is a proxy.",
+      "Hit Rate@K using any() expected topic is optimistic because each query has 4-5 topics.",
+      "Topic Recall@K uses raw lowercased text matching to reflect actual indexed text; U+03D0 ligature corruption in the 5 ICAR Kharif 2025 PDFs causes terms like 'whitefly' ('whiteϐly') and 'flowering' ('ϐlowering') to miss exact substring matches.",
+      "Some benchmark topics (e.g., magnaporthe oryzae, water tube, cono-weeding, planofix, exserohilum turcicum, 60 x 20, pod enlargement) are lexically absent from the indexed corpus.",
+      "Small benchmark size (20 queries, 4 per crop) limits statistical precision."
+    ]
+  },
+  "summary": {
+    "total_queries": 20,
+    "top_k": 5,
+    "hits": 19,
+    "hit_rate_at_5": 0.95,
+    "hit_rate_at_5_percent": 95.0,
+    "topic_recall_at_5_macro": 0.5575,
+    "topic_recall_at_5_macro_percent": 55.75,
+    "precision_at_5": 0.65,
+    "precision_at_5_percent": 65.0,
+    "mrr_at_5": 0.8,
+    "crop_filter_accuracy_count": 20,
+    "crop_filter_accuracy_percent": 100.0,
+    "primary_source_match_top1_percent": 80.0,
+    "primary_source_match_top5_percent": 90.0,
+    "valid_source_match_top1_percent": 100.0,
+    "valid_source_match_top5_percent": 100.0,
+    "latency_ms": {
+      "mean_ms": 23.49,
+      "median_ms": 21.45,
+      "p95_ms": 36.03,
+      "min_ms": 19.56,
+      "max_ms": 48.64
+    },
+    "by_crop": {
+      "cotton": {
+        "queries": 4,
+        "hit_rate_at_5": 0.75,
+        "topic_recall_at_5": 0.4,
+        "precision_at_5": 0.65,
+        "mrr_at_5": 0.625,
+        "valid_source_match_topk": 1.0
+      },
+      "groundnut": {
+        "queries": 4,
+        "hit_rate_at_5": 1.0,
+        "topic_recall_at_5": 0.5,
+        "precision_at_5": 0.65,
+        "mrr_at_5": 0.75,
+        "valid_source_match_topk": 1.0
+      },
+      "maize": {
+        "queries": 4,
+        "hit_rate_at_5": 1.0,
+        "topic_recall_at_5": 0.6,
+        "precision_at_5": 0.75,
+        "mrr_at_5": 0.875,
+        "valid_source_match_topk": 1.0
+      },
+      "rice": {
+        "queries": 4,
+        "hit_rate_at_5": 1.0,
+        "topic_recall_at_5": 0.625,
+        "precision_at_5": 0.8,
+        "mrr_at_5": 1.0,
+        "valid_source_match_topk": 1.0
+      },
+      "soybean": {
+        "queries": 4,
+        "hit_rate_at_5": 1.0,
+        "topic_recall_at_5": 0.6625,
+        "precision_at_5": 0.4,
+        "mrr_at_5": 0.75,
+        "valid_source_match_topk": 1.0
+      }
+    }
+  },
+  "details": [
+    {
+      "id": "RICE-01",
+      "crop": "rice",
+      "category": "disease",
+      "query": "What are the symptoms and chemical control for blast disease in rice?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "blast",
+        "fungicide"
+      ],
+      "missing_topics": [
+        "magnaporthe oryzae",
+        "tricyclazole"
+      ],
+      "topic_recall_at_k": 0.5,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "rice_production_and_protection.pdf",
+      "valid_sources": [
+        "rice_production_and_protection.pdf"
+      ],
+      "top1_source": "rice_production_and_protection.pdf",
+      "top1_page": 33,
+      "top1_score": 0.6783,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 48.64,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 33,
+          "score": 0.6783,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 32,
+          "score": 0.6702,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 32,
+          "score": 0.6462,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 33,
+          "score": 0.6148,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 84,
+          "score": 0.5833,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "RICE-02",
+      "crop": "rice",
+      "category": "irrigation",
+      "query": "How should Alternate Wetting and Drying (AWD) be implemented for paddy irrigation?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 1,
+      "hit_at_k": true,
+      "matched_topics": [
+        "irrigation"
+      ],
+      "missing_topics": [
+        "alternate wetting and drying",
+        "awd",
+        "water tube"
+      ],
+      "topic_recall_at_k": 0.25,
+      "precision_at_k": 0.2,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "rice_production_and_protection.pdf",
+      "valid_sources": [
+        "rice_production_and_protection.pdf"
+      ],
+      "top1_source": "rice_production_and_protection.pdf",
+      "top1_page": 85,
+      "top1_score": 0.5677,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 22.89,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 85,
+          "score": 0.5677,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 92,
+          "score": 0.5591,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 3,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 99,
+          "score": 0.5532,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 36,
+          "score": 0.5512,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 87,
+          "score": 0.5425,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "RICE-03",
+      "crop": "rice",
+      "category": "cultivation",
+      "query": "What is the recommended nursery area, seed rate, and seedling age for transplanting rice?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "nursery",
+        "seed rate",
+        "transplanting",
+        "spacing"
+      ],
+      "missing_topics": [],
+      "topic_recall_at_k": 1.0,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "rice_production_and_protection.pdf",
+      "valid_sources": [
+        "rice_production_and_protection.pdf"
+      ],
+      "top1_source": "rice_production_and_protection.pdf",
+      "top1_page": 55,
+      "top1_score": 0.7531,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 23.85,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 55,
+          "score": 0.7531,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 98,
+          "score": 0.7296,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 40,
+          "score": 0.6967,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 47,
+          "score": 0.6906,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 18,
+          "score": 0.6883,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "RICE-04",
+      "crop": "rice",
+      "category": "weed",
+      "query": "Which pre-emergence herbicide is recommended for weed control in puddle transplanted rice?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "pretilachlor",
+        "herbicide",
+        "weed"
+      ],
+      "missing_topics": [
+        "cono-weeding"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "rice_production_and_protection.pdf",
+      "valid_sources": [
+        "rice_production_and_protection.pdf"
+      ],
+      "top1_source": "rice_production_and_protection.pdf",
+      "top1_page": 89,
+      "top1_score": 0.7502,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 20.95,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 89,
+          "score": 0.7502,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 89,
+          "score": 0.7491,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 84,
+          "score": 0.7191,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 40,
+          "score": 0.6924,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "rice_production_and_protection.pdf",
+          "crop": "rice",
+          "page": 48,
+          "score": 0.6812,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "COTTON-01",
+      "crop": "cotton",
+      "category": "pest",
+      "query": "What is the Economic Threshold Level (ETL) and management for Pink Bollworm in cotton?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "pink bollworm",
+        "pheromone trap",
+        "spinosad"
+      ],
+      "missing_topics": [
+        "etl",
+        "chlorantraniliprole"
+      ],
+      "topic_recall_at_k": 0.6,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "cotton_production_and_protection.pdf",
+      "valid_sources": [
+        "cotton_production_and_protection.pdf",
+        "cotton_cicr_technologies.pdf"
+      ],
+      "top1_source": "cotton_cicr_technologies.pdf",
+      "top1_page": 5,
+      "top1_score": 0.6844,
+      "primary_source_match_top1": false,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 23.17,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 5,
+          "score": 0.6844,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 22,
+          "score": 0.6523,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 21,
+          "score": 0.601,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 22,
+          "score": 0.6001,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 5,
+          "score": 0.5765,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "COTTON-02",
+      "crop": "cotton",
+      "category": "disease",
+      "query": "How does Cotton Leaf Curl Virus spread and what are the vector control measures?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 3,
+      "hit_at_k": true,
+      "matched_topics": [
+        "whitefly",
+        "bemisia tabaci",
+        "vector"
+      ],
+      "missing_topics": [
+        "cotton leaf curl virus"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.6,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "cotton_cicr_technologies.pdf",
+      "valid_sources": [
+        "cotton_cicr_technologies.pdf",
+        "cotton_production_and_protection.pdf"
+      ],
+      "top1_source": "cotton_cicr_technologies.pdf",
+      "top1_page": 2,
+      "top1_score": 0.5595,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 21.3,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 2,
+          "score": 0.5595,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 1,
+          "score": 0.5265,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 13,
+          "score": 0.5081,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 18,
+          "score": 0.4809,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 6,
+          "score": 0.4735,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "COTTON-03",
+      "crop": "cotton",
+      "category": "irrigation",
+      "query": "What are the critical stages for irrigation in Bt cotton under water-limited conditions?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 0,
+      "hit_at_k": false,
+      "matched_topics": [],
+      "missing_topics": [
+        "square initiation",
+        "flowering",
+        "boll development",
+        "drip irrigation"
+      ],
+      "topic_recall_at_k": 0.0,
+      "precision_at_k": 0.0,
+      "first_relevant_rank": null,
+      "reciprocal_rank_at_k": 0.0,
+      "crop_filter_correct": true,
+      "expected_source": "cotton_production_and_protection.pdf",
+      "valid_sources": [
+        "cotton_production_and_protection.pdf"
+      ],
+      "top1_source": "cotton_production_and_protection.pdf",
+      "top1_page": 11,
+      "top1_score": 0.6649,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 21.61,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 11,
+          "score": 0.6649,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 32,
+          "score": 0.6299,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 3,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 22,
+          "score": 0.5991,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 3,
+          "score": 0.5698,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "cotton_cicr_technologies.pdf",
+          "crop": "cotton",
+          "page": 3,
+          "score": 0.5698,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "COTTON-04",
+      "crop": "cotton",
+      "category": "cultivation",
+      "query": "What is the recommended spacing for hybrid cotton and how can square shedding be prevented?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "spacing"
+      ],
+      "missing_topics": [
+        "naa",
+        "planofix",
+        "square drop"
+      ],
+      "topic_recall_at_k": 0.25,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "cotton_production_and_protection.pdf",
+      "valid_sources": [
+        "cotton_production_and_protection.pdf"
+      ],
+      "top1_source": "cotton_production_and_protection.pdf",
+      "top1_page": 11,
+      "top1_score": 0.6137,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 23.22,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 11,
+          "score": 0.6137,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 13,
+          "score": 0.5872,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 22,
+          "score": 0.5578,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 42,
+          "score": 0.5516,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "cotton_production_and_protection.pdf",
+          "crop": "cotton",
+          "page": 9,
+          "score": 0.5022,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "MAIZE-01",
+      "crop": "maize",
+      "category": "pest",
+      "query": "How to identify Fall Armyworm (FAW) damage in maize whorls and what is the ICAR spray protocol?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 4,
+      "hit_at_k": true,
+      "matched_topics": [
+        "fall armyworm",
+        "whorl",
+        "chlorantraniliprole",
+        "emamectin benzoate"
+      ],
+      "missing_topics": [
+        "spodoptera frugiperda"
+      ],
+      "topic_recall_at_k": 0.8,
+      "precision_at_k": 0.8,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "maize_production_and_protection.pdf",
+      "valid_sources": [
+        "maize_production_and_protection.pdf"
+      ],
+      "top1_source": "maize_production_and_protection.pdf",
+      "top1_page": 37,
+      "top1_score": 0.6222,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 24.61,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 37,
+          "score": 0.6222,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 49,
+          "score": 0.6048,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 10,
+          "score": 0.5989,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 46,
+          "score": 0.5964,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 6,
+          "score": 0.5852,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "MAIZE-02",
+      "crop": "maize",
+      "category": "disease",
+      "query": "What are the symptoms and fungicide treatment for Turcicum leaf blight in maize?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 4,
+      "hit_at_k": true,
+      "matched_topics": [
+        "turcicum",
+        "mancozeb",
+        "leaf blight"
+      ],
+      "missing_topics": [
+        "exserohilum turcicum"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.8,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "maize_production_and_protection.pdf",
+      "valid_sources": [
+        "maize_production_and_protection.pdf"
+      ],
+      "top1_source": "maize_production_and_protection.pdf",
+      "top1_page": 28,
+      "top1_score": 0.6371,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 19.56,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 28,
+          "score": 0.6371,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 75,
+          "score": 0.5506,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 3,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 53,
+          "score": 0.5475,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 20,
+          "score": 0.5349,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 22,
+          "score": 0.5252,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "MAIZE-03",
+      "crop": "maize",
+      "category": "nutrient_management",
+      "query": "What is the balanced NPK and zinc fertilizer schedule for grain hybrid maize?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 4,
+      "hit_at_k": true,
+      "matched_topics": [
+        "npk",
+        "urea",
+        "zinc sulphate"
+      ],
+      "missing_topics": [
+        "knee-high",
+        "tasseling"
+      ],
+      "topic_recall_at_k": 0.6,
+      "precision_at_k": 0.8,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "maize_production_and_protection.pdf",
+      "valid_sources": [
+        "maize_production_and_protection.pdf"
+      ],
+      "top1_source": "maize_production_and_protection.pdf",
+      "top1_page": 22,
+      "top1_score": 0.6092,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 20.24,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 22,
+          "score": 0.6092,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 27,
+          "score": 0.6066,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 71,
+          "score": 0.5928,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 65,
+          "score": 0.5779,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 58,
+          "score": 0.5738,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "MAIZE-04",
+      "crop": "maize",
+      "category": "cultivation",
+      "query": "What is the recommended row-to-row spacing and seed rate for hybrid maize cultivation?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 3,
+      "hit_at_k": true,
+      "matched_topics": [
+        "spacing"
+      ],
+      "missing_topics": [
+        "60 x 20",
+        "seed rate",
+        "seed treatment"
+      ],
+      "topic_recall_at_k": 0.25,
+      "precision_at_k": 0.6,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "maize_production_and_protection.pdf",
+      "valid_sources": [
+        "maize_production_and_protection.pdf"
+      ],
+      "top1_source": "maize_production_and_protection.pdf",
+      "top1_page": 7,
+      "top1_score": 0.6502,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 19.76,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 7,
+          "score": 0.6502,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 31,
+          "score": 0.6291,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 6,
+          "score": 0.6289,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 75,
+          "score": 0.574,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "maize_production_and_protection.pdf",
+          "crop": "maize",
+          "page": 60,
+          "score": 0.5713,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "GROUNDNUT-01",
+      "crop": "groundnut",
+      "category": "disease",
+      "query": "What causes Tikka leaf spot in groundnut and what fungicides control it?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 2,
+      "hit_at_k": true,
+      "matched_topics": [
+        "tebuconazole"
+      ],
+      "missing_topics": [
+        "tikka",
+        "cercospora",
+        "chlorothalonil"
+      ],
+      "topic_recall_at_k": 0.25,
+      "precision_at_k": 0.4,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": [
+        "groundnut_production_guide.pdf",
+        "groundnut_protection_technologies_iigr.pdf"
+      ],
+      "top1_source": "groundnut_protection_technologies_iigr.pdf",
+      "top1_page": 7,
+      "top1_score": 0.6233,
+      "primary_source_match_top1": false,
+      "primary_source_match_topk": false,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 22.98,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 7,
+          "score": 0.6233,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 29,
+          "score": 0.5874,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 9,
+          "score": 0.5765,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 22,
+          "score": 0.5648,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 9,
+          "score": 0.5565,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "GROUNDNUT-02",
+      "crop": "groundnut",
+      "category": "nutrient_management",
+      "query": "Why and when is agricultural gypsum applied in groundnut fields and at what dosage?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 5,
+      "hit_at_k": true,
+      "matched_topics": [
+        "gypsum",
+        "calcium",
+        "400 kg"
+      ],
+      "missing_topics": [
+        "pegging"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 1.0,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": [
+        "groundnut_production_guide.pdf",
+        "groundnut_production_technologies_iigr.pdf"
+      ],
+      "top1_source": "groundnut_production_technologies_iigr.pdf",
+      "top1_page": 16,
+      "top1_score": 0.8101,
+      "primary_source_match_top1": false,
+      "primary_source_match_topk": false,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 20.62,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 16,
+          "score": 0.8101,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 31,
+          "score": 0.7735,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 46,
+          "score": 0.7606,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 30,
+          "score": 0.738,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 30,
+          "score": 0.7202,
+          "relevant_proxy": true
+        }
+      ]
+    },
+    {
+      "id": "GROUNDNUT-03",
+      "crop": "groundnut",
+      "category": "irrigation",
+      "query": "At what growth stages is water stress most damaging to groundnut pod yield?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 2,
+      "hit_at_k": true,
+      "matched_topics": [
+        "moisture"
+      ],
+      "missing_topics": [
+        "flowering",
+        "pegging",
+        "pod enlargement"
+      ],
+      "topic_recall_at_k": 0.25,
+      "precision_at_k": 0.4,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": [
+        "groundnut_production_guide.pdf",
+        "groundnut_production_technologies_iigr.pdf"
+      ],
+      "top1_source": "groundnut_production_technologies_iigr.pdf",
+      "top1_page": 21,
+      "top1_score": 0.6882,
+      "primary_source_match_top1": false,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 19.56,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 21,
+          "score": 0.6882,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 4,
+          "score": 0.6304,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 36,
+          "score": 0.6265,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "groundnut_production_guide.pdf",
+          "crop": "groundnut",
+          "page": 31,
+          "score": 0.5905,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 68,
+          "score": 0.5879,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "GROUNDNUT-04",
+      "crop": "groundnut",
+      "category": "pest",
+      "query": "How to prevent collar rot and soil-borne fungal pathogens during groundnut germination?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 4,
+      "hit_at_k": true,
+      "matched_topics": [
+        "collar rot",
+        "trichoderma",
+        "seed treatment"
+      ],
+      "missing_topics": [
+        "aspergillus niger"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.8,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "groundnut_production_technologies_iigr.pdf",
+      "valid_sources": [
+        "groundnut_production_technologies_iigr.pdf",
+        "groundnut_production_guide.pdf",
+        "groundnut_protection_technologies_iigr.pdf"
+      ],
+      "top1_source": "groundnut_production_technologies_iigr.pdf",
+      "top1_page": 25,
+      "top1_score": 0.6303,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 19.82,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 25,
+          "score": 0.6303,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 9,
+          "score": 0.6148,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 20,
+          "score": 0.6043,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "groundnut_production_guide.pdf",
+          "crop": "groundnut",
+          "page": 26,
+          "score": 0.5979,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "crop": "groundnut",
+          "page": 10,
+          "score": 0.5953,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "SOYBEAN-01",
+      "crop": "soybean",
+      "category": "disease",
+      "query": "What transmits Yellow Mosaic Virus in soybean and what are the control measures?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 2,
+      "hit_at_k": true,
+      "matched_topics": [
+        "yellow mosaic",
+        "bemisia tabaci",
+        "thiamethoxam"
+      ],
+      "missing_topics": [
+        "whitefly"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.4,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "soybean_management_advisory.pdf",
+      "valid_sources": [
+        "soybean_management_advisory.pdf"
+      ],
+      "top1_source": "soybean_management_advisory.pdf",
+      "top1_page": 24,
+      "top1_score": 0.5646,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 21.83,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 24,
+          "score": 0.5646,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 6,
+          "score": 0.5557,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 3,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 2,
+          "score": 0.4861,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 2,
+          "score": 0.4843,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 22,
+          "score": 0.4777,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "SOYBEAN-02",
+      "crop": "soybean",
+      "category": "weed",
+      "query": "Which pre-emergence and early post-emergence herbicides are recommended for soybean?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 4,
+      "hit_at_k": true,
+      "matched_topics": [
+        "imazethapyr",
+        "herbicide",
+        "weed"
+      ],
+      "missing_topics": [
+        "diclosulam"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.8,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
+      "crop_filter_correct": true,
+      "expected_source": "soybean_management_advisory.pdf",
+      "valid_sources": [
+        "soybean_management_advisory.pdf"
+      ],
+      "top1_source": "soybean_management_advisory.pdf",
+      "top1_page": 14,
+      "top1_score": 0.6466,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 20.07,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 14,
+          "score": 0.6466,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 27,
+          "score": 0.6407,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 31,
+          "score": 0.6279,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 4,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 28,
+          "score": 0.5956,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 5,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 2,
+          "score": 0.5755,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "SOYBEAN-03",
+      "crop": "soybean",
+      "category": "cultivation",
+      "query": "Why is the Broad Bed Furrow (BBF) or Ridge and Furrow system recommended for soybean?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 1,
+      "hit_at_k": true,
+      "matched_topics": [
+        "broad bed furrow",
+        "bbf"
+      ],
+      "missing_topics": [
+        "drainage",
+        "waterlogging",
+        "ridge and furrow"
+      ],
+      "topic_recall_at_k": 0.4,
+      "precision_at_k": 0.2,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "soybean_management_advisory.pdf",
+      "valid_sources": [
+        "soybean_management_advisory.pdf"
+      ],
+      "top1_source": "soybean_management_advisory.pdf",
+      "top1_page": 11,
+      "top1_score": 0.5376,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 19.84,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 11,
+          "score": 0.5376,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 28,
+          "score": 0.5205,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 22,
+          "score": 0.5131,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 2,
+          "score": 0.5015,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 14,
+          "score": 0.5001,
+          "relevant_proxy": false
+        }
+      ]
+    },
+    {
+      "id": "SOYBEAN-04",
+      "crop": "soybean",
+      "category": "pest",
+      "query": "How to manage semiloopers and defoliating caterpillars in soybean fields?",
+      "chunks_retrieved": 5,
+      "relevant_chunks": 1,
+      "hit_at_k": true,
+      "matched_topics": [
+        "semilooper",
+        "indoxacarb",
+        "defoliator"
+      ],
+      "missing_topics": [
+        "chlorantraniliprole"
+      ],
+      "topic_recall_at_k": 0.75,
+      "precision_at_k": 0.2,
+      "first_relevant_rank": 2,
+      "reciprocal_rank_at_k": 0.5,
+      "crop_filter_correct": true,
+      "expected_source": "soybean_management_advisory.pdf",
+      "valid_sources": [
+        "soybean_management_advisory.pdf"
+      ],
+      "top1_source": "soybean_management_advisory.pdf",
+      "top1_page": 33,
+      "top1_score": 0.5269,
+      "primary_source_match_top1": true,
+      "primary_source_match_topk": true,
+      "valid_source_match_top1": true,
+      "valid_source_match_topk": true,
+      "latency_ms": 35.37,
+      "retrieved": [
+        {
+          "rank": 1,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 33,
+          "score": 0.5269,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 2,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 24,
+          "score": 0.5129,
+          "relevant_proxy": true
+        },
+        {
+          "rank": 3,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 2,
+          "score": 0.4966,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 4,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 22,
+          "score": 0.4905,
+          "relevant_proxy": false
+        },
+        {
+          "rank": 5,
+          "source": "soybean_management_advisory.pdf",
+          "crop": "soybean",
+          "page": 15,
+          "score": 0.487,
+          "relevant_proxy": false
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import httpx
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk, WeatherContext, SourceReference
+from app.rag.evidence import validate_evidence
 
 
 class LLMService:
@@ -92,23 +93,43 @@ class LLMService:
         weather: Optional[WeatherContext],
         chunks: List[RetrievedChunk],
         crop_stage: Optional[str] = None,
+        intent: str = "general",
     ) -> Tuple[str, List[SourceReference], bool]:
         """
-        Generate grounded advisory.
+        Validate retrieved evidence against crop and intent, then generate a grounded advisory.
         Returns (advisory_text, sources_list, is_evidence_grounded).
         """
+        validation = validate_evidence(
+            chunks=chunks,
+            query=query,
+            crop=crop,
+            intent=intent,
+            crop_stage=crop_stage,
+        )
+
+        if not validation.is_valid:
+            advisory = (
+                f"Reliable supporting evidence covering '{query}' for {crop.capitalize()} "
+                f"was not found in the curated ICAR knowledge base ({validation.reason}). "
+                "To prevent ungrounded advice, no recommendation is generated. "
+                "Please consult your local Krishi Vigyan Kendra (KVK) or ICAR extension officer."
+            )
+            return advisory, [], False
+
+        validated_chunks = validation.valid_chunks
+
         system_prompt, user_prompt = self.build_grounded_prompt(
             query=query,
             crop=crop,
             location=location,
             weather=weather,
-            chunks=chunks,
+            chunks=validated_chunks,
             crop_stage=crop_stage,
         )
 
-        # Collect source references
+        # Collect source references strictly from validated chunks only
         sources: List[SourceReference] = []
-        for c in chunks:
+        for c in validated_chunks:
             sources.append(
                 SourceReference(
                     source_id=c.source,
@@ -120,14 +141,6 @@ class LLMService:
                 )
             )
 
-        if not chunks:
-            advisory = (
-                f"No verified agricultural documents covering '{query}' for {crop.capitalize()} "
-                "were found in the curated knowledge base. To prevent ungrounded advice, no recommendation "
-                "is generated. Please consult your local Krishi Vigyan Kendra (KVK) or ICAR extension officer."
-            )
-            return advisory, [], False
-
         # Route to appropriate provider
         if self.provider == "gemini" and settings.gemini_api_key:
             advisory = await self._call_gemini(system_prompt, user_prompt)
@@ -136,8 +149,8 @@ class LLMService:
         elif self.provider == "groq" and settings.groq_api_key:
             advisory = await self._call_groq(system_prompt, user_prompt)
         else:
-            # Deterministic, rule-grounded synthesis directly using retrieved chunks
-            advisory = self._generate_grounded_synthesis(query, crop, location, weather, chunks)
+            # Deterministic, rule-grounded synthesis directly using validated chunks
+            advisory = self._generate_grounded_synthesis(query, crop, location, weather, validated_chunks)
 
         return advisory, sources, True
 
