@@ -14,6 +14,12 @@ from app.core.schemas import RetrievedChunk
 from app.rag.metadata import normalize_crop_name
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
+TOC_DOTTED_LEADER_RE = re.compile(r"\.{4,}\s*\d+\b")
+
+
+def _is_toc_chunk(text: str) -> bool:
+    """Detect obvious dotted table-of-contents lines (e.g., 'Title .... 19')."""
+    return bool(TOC_DOTTED_LEADER_RE.search(text or ""))
 
 
 def tokenize(text: str) -> List[str]:
@@ -92,11 +98,15 @@ class BM25Index:
         if not query_tokens:
             return []
 
+        unique_query_terms = set(query_tokens)
         target_crop = normalize_crop_name(crop)
         scored: List[Tuple[float, str, RetrievedChunk]] = []
 
         for idx, chunk in enumerate(self.chunks):
             if target_crop and self._doc_crops[idx] != target_crop:
+                continue
+
+            if _is_toc_chunk(chunk.text):
                 continue
 
             tf = self._doc_term_freqs[idx]
@@ -105,15 +115,20 @@ class BM25Index:
                 continue
 
             score = 0.0
-            for term in query_tokens:
+            matched_unique = 0
+            for term in unique_query_terms:
                 freq = tf.get(term, 0)
                 if freq == 0:
                     continue
+                matched_unique += 1
                 idf = self._idf.get(term, 0.0)
                 denom = freq + self.k1 * (1.0 - self.b + self.b * (doc_len / self._avgdl))
                 score += idf * ((freq * (self.k1 + 1.0)) / denom)
 
             if score > 0.0:
+                # Account for repeated query terms symmetrically while boosting broader term coverage
+                coverage = matched_unique / len(unique_query_terms)
+                score *= 0.5 + 0.5 * coverage
                 scored.append((score, _chunk_identity(chunk), chunk))
 
         # Sort by descending score, then chunk identity for deterministic tie-breaking.

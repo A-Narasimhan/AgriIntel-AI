@@ -45,7 +45,7 @@ INTENT_KEYWORD_PATTERNS = {
         r"\btransplanting\b", r"\bnursery\b", r"\bland prep(aration)?\b"
     ],
     "harvesting": [
-        r"\bharvest(ing)?\b", r"\byield\b", r"\bmaturity\b", r"\bstorage\b"
+        r"\bharvest(ing|ed)?\b", r"\byield\b", r"\bmaturity\b", r"\bstorage\b"
     ],
     "weather": [
         r"\brain(fall)?\b", r"\btemperature\b", r"\bfrost\b", r"\bweather\b", r"\bheat wave\b"
