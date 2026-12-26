@@ -1,0 +1,16 @@
+{
+  "run_timestamp_utc": "2026-12-18T04:10:39.349143+00:00",
+  "configured_provider": "groq",
+  "configured_model": "openai/gpt-oss-120b",
+  "credential_configured": true,
+  "queries_requested": 5,
+  "queries_executed": 5,
+  "provider_responses_received": 5,
+  "accepted_by_application_guard": 0,
+  "rejected_to_fallback": 5,
+  "provider_errors": 0,
+  "halted_after_429": false,
+  "automatic_retries": 0,
+  "all_provider_prompts_subset_of_validated_evidence": true,
+  "all_prompt_evidence_matches_final_validation": true
+}

@@ -1,0 +1,69 @@
+{
+  "run_type": "actual_local_chromadb_advisory_api_offline_generation",
+  "provider_mode": "mock_offline_no_external_llm_calls",
+  "collection_count_before_run": 4303,
+  "indexed_chunks_by_crop": {
+    "rice": 1056,
+    "cotton": 560,
+    "maize": 889,
+    "groundnut": 1024,
+    "soybean": 774
+  },
+  "query_count": 40,
+  "expected_query_count": 40,
+  "unique_query_ids": 40,
+  "category_summary_by_evidence_status": {
+    "disease": {
+      "insufficient": 3,
+      "supported": 2
+    },
+    "pest": {
+      "supported": 4,
+      "insufficient": 1
+    },
+    "irrigation": {
+      "supported": 5
+    },
+    "nutrient_management": {
+      "supported": 5
+    },
+    "weed": {
+      "supported": 5
+    },
+    "cultivation": {
+      "supported": 5
+    },
+    "harvesting": {
+      "supported": 5
+    },
+    "weather": {
+      "supported": 5
+    }
+  },
+  "crop_summary_by_evidence_status": {
+    "rice": {
+      "insufficient": 1,
+      "supported": 7
+    },
+    "cotton": {
+      "insufficient": 2,
+      "supported": 6
+    },
+    "maize": {
+      "insufficient": 1,
+      "supported": 7
+    },
+    "groundnut": {
+      "supported": 8
+    },
+    "soybean": {
+      "supported": 8
+    }
+  },
+  "failure_stage_counts_heuristic": {
+    "evidence_validation": 3,
+    "retrieval_or_metadata_filter": 1
+  },
+  "results_file": "evaluation\\local_kb_validation\\advisory_results.jsonl",
+  "accuracy_note": "Automated evidence-support classification only; not human-verified agronomic accuracy."
+}

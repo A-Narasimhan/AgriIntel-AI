@@ -1,0 +1,26 @@
+{
+  "started_at": "2026-12-17T15:44:44.274278+00:00",
+  "execution_mode": "explicit_fallback_test",
+  "configured_provider": "mock (explicit fallback test)",
+  "groq_credential_configured": true,
+  "knowledge_base_vector_count": 4303,
+  "query_count": 35,
+  "completed_query_count": 35,
+  "execution_failure_count": 0,
+  "groq_responses_accepted_after_grounding": 0,
+  "groq_responses_rejected_by_grounder": 0,
+  "groq_api_transport_failures": 0,
+  "multi_intent_provider_bypasses": 4,
+  "weather_service_call_count": 10,
+  "weather_network_request_count": 5,
+  "weather_data_available_count": 5,
+  "crop_mismatch_ids": [],
+  "intent_mismatch_ids": [],
+  "location_mismatch_ids": [
+    "COTTON-02",
+    "MAIZE-04",
+    "SOYBEAN-01"
+  ],
+  "weather_mismatch_ids": [],
+  "recommendation_traceability_failures": []
+}

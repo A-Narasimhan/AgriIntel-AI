@@ -1,0 +1,26 @@
+[
+  {
+    "document": "cotton_cicr_technologies.pdf",
+    "page": 1,
+    "passages": [
+      "Technology ICAR ID Lead developer Year 1 Attractant Formulation for Whiteflies, Aphids and Thrips ICAR-CS-CICR- Product-2025-023 Dr."
+    ],
+    "application_method_explicit": false
+  },
+  {
+    "document": "cotton_cicr_technologies.pdf",
+    "page": 5,
+    "passages": [
+      "Nagrare NGP 6 Phenology model for cotton aphid: Potential risk of establishment and survival of cotton aphid Aphis gossypii in India based on simulation of temperature-dependent phenology model Model Dr V."
+    ],
+    "application_method_explicit": false
+  },
+  {
+    "document": "cotton_production_and_protection.pdf",
+    "page": 21,
+    "passages": [
+      "Common pests like Jassid, Thrips, Aphids, and Mites are managed with Dimethoate 30 EC (10 ml/10 L) or Acetamiprid 20 SP (1.5 g/10 L), while whiteϐlies are controlled using yellow sticky traps (5 per acre) and Dimethoate 30 EC (33 ml/10 L)."
+    ],
+    "application_method_explicit": false
+  }
+]

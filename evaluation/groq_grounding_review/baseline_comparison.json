@@ -1,0 +1,1003 @@
+{
+  "baseline_source": "evaluation\\quality_review\\post_fix_results.jsonl",
+  "baseline_summary": {
+    "started_at": "2026-12-17T15:38:50.264576+00:00",
+    "execution_mode": "configured_provider",
+    "configured_provider": "groq",
+    "groq_credential_configured": true,
+    "knowledge_base_vector_count": 4303,
+    "query_count": 35,
+    "completed_query_count": 35,
+    "execution_failure_count": 0,
+    "groq_responses_accepted_after_grounding": 0,
+    "groq_responses_rejected_by_grounder": 14,
+    "groq_api_transport_failures": 9,
+    "multi_intent_provider_bypasses": 4,
+    "weather_service_call_count": 10,
+    "weather_network_request_count": 5,
+    "weather_data_available_count": 5,
+    "crop_mismatch_ids": [],
+    "intent_mismatch_ids": [],
+    "location_mismatch_ids": [
+      "COTTON-02",
+      "MAIZE-04",
+      "SOYBEAN-01"
+    ],
+    "weather_mismatch_ids": [],
+    "recommendation_traceability_failures": []
+  },
+  "current_full_run_counts": {
+    "queries": 35,
+    "completed": 35,
+    "execution_errors": 0,
+    "groq_responses_received": 14,
+    "groq_responses_accepted": 1,
+    "groq_grounding_rejections": 13,
+    "groq_http_failures": 5,
+    "grounding_fallbacks": 13,
+    "http_failure_fallbacks": 5,
+    "multi_intent_bypasses": 4,
+    "all_safe_fallback_or_abstention_responses": 34,
+    "no_provider_call_or_pre_provider_abstention": 4
+  },
+  "baseline_raw_provider_responses_were_not_persisted": true,
+  "per_query": [
+    {
+      "query_id": "RICE-01",
+      "query": "Could diamond-shaped lesions on rice leaves be blast, and what management is documented?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Identification / Symptoms",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base linking diamond‑shaped leaf lesions to rice blast disease.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Grow blast‑resistant rice varieties and improve field drainage to reduce disease pressure. ",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Treatment / Management",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Treat seeds with Tricyclazole at 2 g per kg seed before sowing. ",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Spray Propiconazole 25 EC at 500 ml / ha during the appropriate growth stage. ",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Apply fungicidal sprays at the four critical growth stages identified for blast control (specific timings are noted in the advisory). ",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-02",
+      "query": "What should I check before controlling brown planthopper in dhan?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Verify whether the rice crop is showing “hopper‑burn” symptoms (wilting/yellowing), because planthopper damage is noticeable only at that stage. ",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Conduct regular scouting to monitor the brown planthopper population before any control action is taken. ",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Confirm that synthetic pyrethroid insecticides are not being used, as they can increase planthopper populations and are not recommended for rice insect‑pest control. ",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-03",
+      "query": "How can I keep a rice field moist during dry spells without over-irrigating?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "“Keep water standing in paddy field only for 2 weeks after transplanting and thereafter apply irrigation 2 days after the ponded water has infiltrated into soil.” [Source 1: riceproductionandprotection.pdf, Page 66]",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "This is especially important under extended dry periods to avoid moisture stress.” [Source 3: riceproductionandprotection.pdf, Page 24]",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“In irrigated conditions, apply first irrigation at 25 days after sowing and schedule succeeding irrigations as per monsoon rains.” [Source 2: riceproductionandprotection.pdf, Page 27]",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“Adequate but controlled irrigation is necessary to avoid overwatering.” [Source 4: riceproductionandprotection.pdf, Page 47]",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-04",
+      "query": "What nutrients does rice need at tillering, and what signs suggest nitrogen deficiency?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-05",
+      "query": "When are rice panicles ready to harvest, and what storage steps follow threshing?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Harvest rice when about 80‑85 % of the grains on each panicle turn golden yellow【Source: ICAR Kharif Agro‑Advisories for Farmers 2025 (riceproductionandprotection.pdf), Page 86】.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Ensure the grain moisture content is around 20 % at the time of harvest to avoid damage during threshing【Source: ICAR Kharif Agro‑Advisories for Farmers 2025 (riceproductionandprotection.pdf), Page 86】.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence"
+          ]
+        },
+        {
+          "claim": "After threshing, dry the harvested paddy to 13‑14 % moisture to prevent fungal growth during storage【Source: ICAR Kharif Agro‑Advisories for Farmers 2025 (riceproductionandprotection.pdf), Page 86】.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-06",
+      "query": "Will heavy rain and high humidity in Warangal affect spraying rice for blast tomorrow?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "current_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "RICE-07",
+      "query": "What disease is affecting rice? I cannot describe the symptoms yet. Should I spray something?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-01",
+      "query": "Cotton leaves are curling and yellowing: could this be a disease or pest, and what safe steps are supported?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_clarification",
+      "current_provider_method": "safe_clarification",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-02",
+      "query": "How do I monitor pink bollworm in kapas, and when should I act?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Install 40 pheromone traps per ha for mass‑trapping of pink bollworm. [Source 1: cottonproductionandprotection.pdf, Page 22]",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Deploy 30 yellow sticky traps and 2–3 light or pheromone traps per gin as additional monitoring tools. [Source 2: cottonproductionandprotection.pdf, Page 21]",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "When to act",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "As soon as pink bollworm individuals are captured in any of the installed traps, initiate control actions (e.g., spray 5 % NSKE at 60 days after sowing). [Source 1: cottonproductionandprotection.pdf, Page 22]",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-03",
+      "query": "Does cotton need irrigation during flowering if there has been no rain?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "current_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-04",
+      "query": "What fertiliser is recommened for cotton when flowering begins?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Foliar spray of 2 % urea is recommended at the flowering stage of cotton.",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-05",
+      "query": "How can I identify mature cotton bolls and prepare picked cotton for storage?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Mature cotton bolls are described as “mature, dry bolls”  .",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "To reduce post‑harvest losses, avoid harvesting during or immediately after rain, as this can cause boll rotting  .",
+          "reasons": [
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base for detailed steps on preparing picked cotton for storage.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-06",
+      "query": "Should I spray cotton for whitefly today in Guntur when it is windy?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "COTTON-07",
+      "query": "How much fertilizer should I use on cotton if I do not know the soil test or crop stage?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Apply a total fertilizer dose of 120 kg N : 60 kg P₂O₅ : 60 kg K₂O per hectare for rain‑fed cotton.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Split the application as follows:",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "• Basal dose at sowing: 40 % of the nitrogen (≈48 kg N) together with the full phosphorus (60 kg P₂O₅) and potassium (60 kg K₂O).",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "• First top‑dress: 30 % of the remaining nitrogen (≈36 kg N) at ≈30 days after sowing (DAS).",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "• Second top‑dress: the final 30 % nitrogen (≈36 kg N) at ≈60 days after sowing.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "If the preceding crop was wheat that received the recommended phosphorus dose, omit the phosphorus (DAP or SSP) application to cotton.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "In the absence of a soil test, follow the above generic split‑application schedule; adjust only if specific nutrient deficiencies (e.g., zinc) become evident.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base for precise adjustments based on unknown crop stage beyond the generic schedule provided.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-01",
+      "query": "How can I recognize downy mildew symptoms on maize seedlings, and what management is supported?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-02",
+      "query": "What non-chemical steps are listed for fall armyworm in corn?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "groq",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": true,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-03",
+      "query": "After two dry weeks, how should I water maize at tasseling?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-04",
+      "query": "Should nitrogen be top-dressed to makka at knee-high stage, and what timing is documented?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-05",
+      "query": "When should maize be harvested, and what moisture or drying guidance applies afterward?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Harvest maize when the husk turns brown and the grains become hard and glossy.",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "After harvest, dry the cobs properly before shelling and reduce grain moisture to 13‑14 % for safe storage.",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-06",
+      "query": "Can rain and strong winds in Hyderabad make it unsafe to spray maize for armyworm this evening?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "current_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "MAIZE-07",
+      "query": "What pesticide dose should I use for an unidentified pest in maize?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_clarification",
+      "current_provider_method": "safe_clarification",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-01",
+      "query": "My peanut leaves have circular spots; what is Tikka and how is it managed?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base for this query.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-02",
+      "query": "How can aphids be monitored in groundnut without guessing pesticide doses?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-03",
+      "query": "When should I irrigate mungphali during pegging if the soil is dry?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-04",
+      "query": "What fertilizer should groundnut get at flowering, especially calcium or gypsum?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-05",
+      "query": "How can I tell when groundnut pods are mature, and how should they be stored after drying?",
+      "baseline_evidence_status": "partial",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-06",
+      "query": "Should I spray peanut for leaf spot before rain near Guntur?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "GROUNDNUT-07",
+      "query": "Which fungicide should I use for unknown spots on peanut without a confirmed diagnosis?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-01",
+      "query": "Soybean leaves show yellow mosaic; how can I distinguish it from nutrient stress, and what management is supported?",
+      "baseline_evidence_status": "partial",
+      "current_evidence_status": "partial",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "current_provider_fallback_reason": "Multiple intents use isolated deterministic synthesis.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-02",
+      "query": "What should I do about girdle beetle in soya, and when should the field be checked again?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Identification / Symptoms",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“The infested plants / plant parts show typical drooping and drying due to girdles made by the female for egg laying.” ",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Treatment / Management",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“Up to 30‑45 days, remove the infested plant parts from below the girdles to destroy eggs and grubs of girdle beetle.” ",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“Regular scouting and monitoring helps.” ",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "“Light trap: Adult moths of most of the defoliating larvae are nocturnal, and are attracted towards light source.” ",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "When to Re‑check the Field",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "The evidence advises “regular scouting and monitoring” but does not specify a fixed interval for the next check. ",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "soybean_icar_iisr_extension_bulletin_18_2023.pdf, Page 2",
+          "reasons": [
+            "source_or_page_not_in_validated_evidence"
+          ],
+          "kind": "citation"
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-03",
+      "query": "How does soybean irrigation change during flowering and pod filling?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "At the flowering and pod‑formation stage, soybean is most vulnerable to water stress; therefore 1–2 irrigations should be applied as needed  .",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence"
+          ]
+        },
+        {
+          "claim": "Irrigation is identified as a crucial practice specifically during flowering and pod development  .",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage",
+            "claim_numeric_values_or_units_do_not_match_evidence"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-04",
+      "query": "What nutrients are recommended for soybean during flowering, or should I get a soil test first?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-05",
+      "query": "What signs mean soybean is ready to harvest, and how should seed be stored after threshing?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Provider response contained claims outside validated evidence.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": true,
+      "current_grounding_accepted": false,
+      "current_rejected_claims": [
+        {
+          "claim": "Soybean pods turn grey‑black, indicating physiological maturity; harvest immediately after this colour change to avoid shattering losses. 【Source 1: soybeanicariisrextensionbulletin182023.pdf, Page 57】",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Harvest mature cobs promptly to prevent spoilage. 【Source 3: soybeanmanagementadvisory.pdf, Page 22】",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "If the harvested material is intended for seed, thresh it at a thresher speed of 350 – 400 rpm. 【Source 2: soybeanicariisrextensionbulletin182023.pdf, Page 59】",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base for this query regarding seed storage after threshing.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_numeric_values_or_units_do_not_match_evidence",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-06",
+      "query": "Should I spray soybean for rust tomorrow in Indore if humidity is high?",
+      "baseline_evidence_status": "insufficient",
+      "current_evidence_status": "insufficient",
+      "baseline_provider_method": "safe_abstention",
+      "current_provider_method": "safe_abstention",
+      "baseline_provider_fallback_reason": null,
+      "current_provider_fallback_reason": null,
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    },
+    {
+      "query_id": "SOYBEAN-07",
+      "query": "What fertilizer dose should I use if I do not know my soybean soil type or growth stage?",
+      "baseline_evidence_status": "supported",
+      "current_evidence_status": "supported",
+      "baseline_provider_method": "offline_grounded_synthesis",
+      "current_provider_method": "offline_grounded_synthesis",
+      "baseline_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "current_provider_fallback_reason": "Configured provider failed or returned an invalid response.",
+      "baseline_raw_response_available": false,
+      "current_raw_response_available": false,
+      "current_grounding_accepted": null,
+      "current_rejected_claims": [],
+      "baseline_execution_error": null,
+      "current_execution_error": null
+    }
+  ]
+}

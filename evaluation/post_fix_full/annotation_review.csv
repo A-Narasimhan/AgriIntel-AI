@@ -1,0 +1,1960 @@
+﻿query_id,crop,category,original_query,expected_evidence_topic,passage_1_source,passage_1_page,passage_1_text,passage_1_final_rank,passage_2_source,passage_2_page,passage_2_text,passage_2_final_rank,passage_3_source,passage_3_page,passage_3_text,passage_3_final_rank,passage_4_source,passage_4_page,passage_4_text,passage_4_final_rank,passage_5_source,passage_5_page,passage_5_text,passage_5_final_rank,relevant_passage_ids,relevance_judgment,evidence_sufficiency,reviewer_notes
+RICE-001,rice,irrigation,How should I manage alternate wetting and drying in my rice field?,Benchmark category: irrigation; growth stage: whole season,rice_production_and_protection.pdf,77,"Zinc Solubilizing Bacteria (2 L/ha) 
++ Zinc Sulphate (25 kg/ha) + RDF; Bacillus altitudinis FD48 improves drought 
+resilience. Water management: Alternate Wetting and Drying from 21 DAS to 10 days 
+before harvest + 125% RDF. Stubble management: Incorporate with TNAU 
+Biomineralizer (2 kg/t) + urea.",1,rice_production_and_protection.pdf,86,"Avoid standing water in early growth stages, but ensure 
+timely irrigation. Adopt alternate wetting and drying method to save water. Allow the 
+soil to dry for 2-3 days before irrigating again.",2,,,,,,,,,,,,,,,,
+RICE-002,rice,irrigation,How much standing water should I keep in rice around flowering?,Benchmark category: irrigation; growth stage: flowering / reproductive,rice_production_and_protection.pdf,24,"Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling. This is especially important under 
+extended dry periods to avoid moisture stress. 62",1,rice_production_and_protection.pdf,86,"Apply the remaining nitrogen as urea in 3-4 equal splits, starting 2-3 
+weeks after sowing and finishing at panicle initiation. Ensure nitrogen is applied just 
+before irrigation. Keep the field moist, especially during critical stages like germination, tillering, 
+flowering, and grain filling.",2,,,,,,,,,,,,,,,,
+RICE-003,rice,irrigation,When should I drain water from paddy before harvesting?,Benchmark category: irrigation; growth stage: maturity / harvesting,rice_production_and_protection.pdf,86,"Harvest when about 80-85% of the grains on each panicle turn golden yellow. Ensure 
+the grain moisture content is around 20% at the time of harvest to avoid damage 
+during threshing. Dry the harvested paddy to 13-14% moisture to prevent fungal 
+growth in storage.",1,,,,,,,,,,,,,,,,,,,,
+RICE-004,rice,fertilizer,When should I apply the top-dressing nitrogen to rice?,Benchmark category: fertilizer; growth stage: tillering,rice_production_and_protection.pdf,41,"Nitrogen should be applied as 2-3 split doses as basal dose, at tillering and 5 - 7 days 
+before panicle initiation. Potassium fertilisers should be applied as two equal splits 
+as basal and 5- 7 days before panicle initiation.",1,rice_production_and_protection.pdf,8,"The 
+sheaves should be turned over, dried and threshed after cessation of the rains. In 
+Fertilizer Application: Grow green manure crops (Dhaincha, Sunhemp, Pillipesara 
+and Cowpea) as preceding crop to Paddy and apply soil test-based fertilizers.",2,rice_production_and_protection.pdf,85,"Direct Seeded Rice
+Apply fertilizers based on soil test results. If a test is not available, use a general dose 
+of 80-120:60:60 kg/ha of N:P:K along with 25 kg/ha of zinc sulphate (33%). Apply all 
+253",3,rice_production_and_protection.pdf,88,"Fertilizer Application: The transplanted rice crop in Tarai, Bhabhar & Plain area 
+should be fertilized with NPK @ 150:60:40 Kg/ha, hybrid rice 150:60:60, scented 
+and basmati rice 100:60:40, old basmati rice 60:30:20 with 50 % N and entire dose of 
+CEREAL CROPS
+Uttarakhand
+264",4,rice_production_and_protection.pdf,62,"Adopt soil test-based fertilizer scheduling for improving nutrient use efficiency and 
+reducing cost therein. 187",5,,,,
+RICE-005,rice,fertilizer,What fertilizer guidance is available for rice at panicle initiation?,Benchmark category: fertilizer; growth stage: panicle initiation,rice_production_and_protection.pdf,41,"Nitrogen should be applied as 2-3 split doses as basal dose, at tillering and 5 - 7 days 
+before panicle initiation. Potassium fertilisers should be applied as two equal splits 
+as basal and 5- 7 days before panicle initiation.",1,rice_production_and_protection.pdf,86,"Apply the remaining nitrogen as urea in 3-4 equal splits, starting 2-3 
+weeks after sowing and finishing at panicle initiation. Ensure nitrogen is applied just 
+before irrigation. Keep the field moist, especially during critical stages like germination, tillering, 
+flowering, and grain filling.",2,rice_production_and_protection.pdf,31,"ICAR Kharif Agro-Advisory 2025
+Nutrient Management for Rice Nursery: Apply 275 g of urea, 450 g of DAP, and 200 g 
+of MOP per Marla (25 m²) area of nursery bed. These fertilizers should be incorporated 
+into the soil during bed preparation.",3,rice_production_and_protection.pdf,85,"Direct Seeded Rice
+Apply fertilizers based on soil test results. If a test is not available, use a general dose 
+of 80-120:60:60 kg/ha of N:P:K along with 25 kg/ha of zinc sulphate (33%). Apply all 
+253",4,rice_production_and_protection.pdf,66,"Farmyard manure (FYM) is a valuable resource for improving soil health and 
+enhancing crop production, especially for kharif crops. FYM helps in improving soil 
+structure and biomass, and it increases soil organic carbon, nitrogen, phosphorus, 
+and potassium, crucial nutrients for plant growth.",5,,,,
+RICE-006,rice,fertilizer,How can I tell whether my rice crop needs zinc?,Benchmark category: fertilizer; growth stage: vegetative,rice_production_and_protection.pdf,31,"FYM or compost should be incorporated into the soil 
+during the final land preparation. Basal Fertilizer Application (Before Transplanting): For varieties grown in lower belts 
+the dose of urea is 80 kg/ha, DAP: 130 kg/ha, MOP: 50 kg/ha, Zinc Sulphate (if deficient): 10-
+15 kg/ha.",1,rice_production_and_protection.pdf,86,"Apply the 
+recommended dose of fertilizers, and in case of zinc deficiency, spray 0.5% zinc 
+sulphate mixed with 2.5% urea solution at 15-day intervals, repeating 2-3 times 
+as needed. Puddled transplanted rice 
+254",2,rice_production_and_protection.pdf,85,"Direct Seeded Rice
+Apply fertilizers based on soil test results. If a test is not available, use a general dose 
+of 80-120:60:60 kg/ha of N:P:K along with 25 kg/ha of zinc sulphate (33%). Apply all 
+253",3,rice_production_and_protection.pdf,62,"Adopt soil test-based fertilizer scheduling for improving nutrient use efficiency and 
+reducing cost therein. 187",4,rice_production_and_protection.pdf,27,"In case of zinc deficiency 
+symptoms in previous crop, apply 60 kg 
+of zinc sulphate heptahydrate (21%) or 
+40 kg zinc sulphate monohydrate (33%) 
+per hectare at puddling. The fertilizers 
+should be applied 10-12 cm away from 
+the base of the plant to avoid plant injury.",5,,,,
+RICE-007,rice,disease,What should I look for and do if my rice has blast disease?,Benchmark category: disease; growth stage: vegetative,rice_production_and_protection.pdf,89,"Two spray of 
+Pseudomonas fluorescens 1.5%LF @ 6 L/ha, 1st at vegetative growth and 2ⁿƈ at 25% 
+flowering initiation can be done for blast control.",1,rice_production_and_protection.pdf,32,"PLANT PROTECTION
+Brown spot on leaves and Brown spot on panicles
+Leaf blast
+Nodal blast
+Panicle blast
+Rice Blast: Blast is the principal disease of rice owing to its wide spread distribution 
+and large scale destructive nature, thereby making rice cultivation impossible in 
+many areas despite management efforts.",2,rice_production_and_protection.pdf,86,"For diseases such as rice blast, 
+sheath blight, and bacterial leaf blight, grow resistant varieties, improve drainage, 
+and spray appropriate fungicides (e.g., Tricyclazole, Propiconazole) in early stages if 
+symptoms appear.",3,rice_production_and_protection.pdf,51,"Spray Mancozeb (0.2%) at early crop 
+stages if Blast, Brown Spot, or Rust symptoms appear. Rogue out diseased plants to 
+manage spread and for armyworms, cutworms, and leaf-scraping beetles, apply 
+Thiamethoxam @ 5 g/15 litres of water for effective protection.",4,rice_production_and_protection.pdf,32,"The symptoms appear on all the aerial plant 
+of parts. Depending upon the site of symptom the rice blast is referred as 'leaf blast', 
+'collar blast', 'node blast' and 'neck blast.",5,,,,
+RICE-008,rice,disease,How can bacterial leaf blight be managed in my rice crop?,Benchmark category: disease; growth stage: vegetative,rice_production_and_protection.pdf,86,"For diseases such as rice blast, 
+sheath blight, and bacterial leaf blight, grow resistant varieties, improve drainage, 
+and spray appropriate fungicides (e.g., Tricyclazole, Propiconazole) in early stages if 
+symptoms appear.",1,rice_production_and_protection.pdf,19,"Pest and disease management: If symptoms of sheath blight disease are observed 
+in paddy field, spray Hexaconazole @ 1000 ml/ha.",2,rice_production_and_protection.pdf,44,"If necessary, spray Spinetoram 11.7 
+SC @ 350 ml/ha or Emamectin Benzoate 5 SG @ 200 g/ha. To control leaf blight disease, 
+take up spray of Mancozeb 75 WP @ 1000 g/ha. Additionally, Install pheromone traps @ 5 traps/ha to monitor and manage stem 
+borer populations in the rice field.",3,rice_production_and_protection.pdf,19,"Bacterial Leaf Blight in rice fields 
+can be controlled by draining excess water and spraying a mixture of Validamycin @ 
+1250 ml, Streptomycin @ 30 g, and Potash @ 37.5 kg per ha. It is recommended not to 
+apply/spray urea during this period.",4,rice_production_and_protection.pdf,47,"Pest and Disease Control: Monitor for early signs of blast, sheath blight, and 
+stem borers. Use recommended insecticides/fungicides only when needed to 
+avoid resistance. Use of Mat-Type Nursery (for Machine Transplanting) is 
+recommended.",5,,,,
+RICE-009,rice,disease,What causes sheath blight in rice and how is it managed?,Benchmark category: disease; growth stage: tillering,rice_production_and_protection.pdf,86,"For diseases such as rice blast, 
+sheath blight, and bacterial leaf blight, grow resistant varieties, improve drainage, 
+and spray appropriate fungicides (e.g., Tricyclazole, Propiconazole) in early stages if 
+symptoms appear.",1,rice_production_and_protection.pdf,19,"Pest and disease management: If symptoms of sheath blight disease are observed 
+in paddy field, spray Hexaconazole @ 1000 ml/ha.",2,rice_production_and_protection.pdf,44,"If necessary, spray Spinetoram 11.7 
+SC @ 350 ml/ha or Emamectin Benzoate 5 SG @ 200 g/ha. To control leaf blight disease, 
+take up spray of Mancozeb 75 WP @ 1000 g/ha. Additionally, Install pheromone traps @ 5 traps/ha to monitor and manage stem 
+borer populations in the rice field.",3,rice_production_and_protection.pdf,19,"Bacterial Leaf Blight in rice fields 
+can be controlled by draining excess water and spraying a mixture of Validamycin @ 
+1250 ml, Streptomycin @ 30 g, and Potash @ 37.5 kg per ha. It is recommended not to 
+apply/spray urea during this period.",4,rice_production_and_protection.pdf,87,"For pest and disease management, basmati 
+rice requires specific strategies for diseases 
+like neck blast and sheath blight.",5,,,,
+RICE-010,rice,disease,How do I recognize false smut in rice?,Benchmark category: disease; growth stage: flowering / reproductive,rice_production_and_protection.pdf,32,"False Smut or Green Smut: The disease appears only after flowering and the fungus 
+infects individual grain/florets of panicle and transforms the growth into greenish spore 
+91",1,rice_production_and_protection.pdf,41,"False smut is likely to occur if 
+humidity is high during inflorescence emergence. A prophylactic spray of 
+propiconazole 25 EC is recommended @ booting stage to prevent false smut. Rice (Upland)
+Rice is grown in upland situation in certain areas during rainy season.",2,rice_production_and_protection.pdf,33,"Jammu & Kashmir
+Fungicidal Management: Blast, brown spot and false smut are the most prevalent 
+diseases of rice in Kashmir. In view of the present cropping system, it is impossible to 
+completely eradicate the field inoculum even after taking all the precautionary 
+measures.",3,rice_production_and_protection.pdf,66,"To obtain higher 
+yield of PR 132, apply 25% less nitrogenous fertilizers than other varieties 
+Plant protection: To control false smut disease, initiate the spray of recommended 
+fungicides at boot stage of the crop. Plant hoppers feed at the base of rice plants and are 
+often overlooked.",4,rice_production_and_protection.pdf,27,"In case of blast/ false smut incidence, spray Copper 
+Oxychloride @ 3g/ L or Hexaconazole @1 ml/L water at panicle initiation stage. The 
+harvesting of the crop is generally done when 85% of the grains turn straw coloured.",5,,,,
+RICE-011,rice,pest,How can I identify and manage stem borer in rice?,Benchmark category: pest; growth stage: vegetative,rice_production_and_protection.pdf,89,"Spray of Azadirachtin 0.03% EC 
+5.0L dissolved in 1000 liter of water/ha for leaf roller, stem borer and brown plant 
+hopper .Application of Bacillus thuringiensis var rustaki 2.5% @1.5 kg in 500-750 
+liter of water for stem borer and leaf folder management in rice.",1,rice_production_and_protection.pdf,27,"For the management of stem borer and leaf folder, apply Carbofuron granules 
+(furadan 3g) @ 33 kg/ ha in standing water after 10 days of transplanting or spray the 
+crop after appearance of pest incidence with Chlorpyriphos @ 3ml/ L or Emamectine 
+Benzoate @ 0.5 g/ L water.",2,rice_production_and_protection.pdf,47,"Management 
+of Stem borer is observed @ 4-5% in 
+paddy field, spray with Quinalphos @ 32 
+ml in 10 litres of water. Nursery production: The seedlings are usually ready for transplanting in 20-25 
+days when they reach 3-4 leaf stage and 15-20 cm height.",3,rice_production_and_protection.pdf,89,"Chemical Pest management: Spray of fipronil 5% SC @1000-1500ml/ha in 500 
+liter water for management of stem borer, BPH, green leaf hopper, rice gall midge and 
+white backed plant hopper.",4,rice_production_and_protection.pdf,19,"For the management of panicle mite, spray 
+Diafethiuron 50% WP @ 1.2 g/L water along with Propiconazole @ 1ml/L at late 
+tillering stage. If adult insects of Yellow Stem Borer are observed in the rice crop, 
+destroy the egg masses immediately.",5,,,,
+RICE-012,rice,pest,What should I do about brown planthopper in my paddy?,Benchmark category: pest; growth stage: tillering,rice_production_and_protection.pdf,66,"Their damage is noticed only when the crop is hopper burnt. Hence, 
+regular monitoring of the insect population is necessary. Use of synthetic pyrethroids 
+leads to increase in the population of rice planthoppers. Hence, these insecticides 
+should not be used for the control of rice insect-pests.",1,rice_production_and_protection.pdf,41,"In 
+areas endemic to Brown plant hopper, avoid closer planting, provide alley ways after 
+every 3 m and apply nitrogen in split doses. Chances of incidence of bacterial leaf 
+blight is higher during first crop season.",2,,,,,,,,,,,,,,,,
+RICE-013,rice,pest,How can rice leaf folder damage be managed?,Benchmark category: pest; growth stage: vegetative,rice_production_and_protection.pdf,24,"Plant protection: Coragen (Chlorantraniliprole) 18.5 SC @150 ml/ha, Fame 
+(flubendiamide) 480 SC@ 50 ml/ha for rice stem borer and leaf folder. Ulala 
+(flonicamid) 50 WG @ 150 g/ha and Osheen (Dinotefuran) 20 SG @ 200 g/ha for 
+plant hoppers.",1,rice_production_and_protection.pdf,33,"Integrated Disease Management: Most rice diseases can successfully be managed 
+by use of healthy disease-free seed, proper field sanitation, application of balanced 
+fertilizers, adherence to recommended cultural practices and, when necessary, use 
+of biocides.",2,rice_production_and_protection.pdf,32,"PLANT PROTECTION
+Brown spot on leaves and Brown spot on panicles
+Leaf blast
+Nodal blast
+Panicle blast
+Rice Blast: Blast is the principal disease of rice owing to its wide spread distribution 
+and large scale destructive nature, thereby making rice cultivation impossible in 
+many areas despite management efforts.",3,rice_production_and_protection.pdf,15,"In rainfed kharif rice, height of bunds should be 30 cm to retain rainwater. Plant protection measures: To control the rice stem borer, whorl maggot, gall 
+midge and leaf folder, spray fipronil 5SC @1.5-2 ml/l of water.",4,rice_production_and_protection.pdf,44,"If necessary, spray Spinetoram 11.7 
+SC @ 350 ml/ha or Emamectin Benzoate 5 SG @ 200 g/ha. To control leaf blight disease, 
+take up spray of Mancozeb 75 WP @ 1000 g/ha. Additionally, Install pheromone traps @ 5 traps/ha to monitor and manage stem 
+borer populations in the rice field.",5,,,,
+RICE-014,rice,harvesting,How do I know when my rice crop is ready to harvest?,Benchmark category: harvesting; growth stage: maturity / harvesting,rice_production_and_protection.pdf,34,"Different stages of harvesting
+Green stage: Fully mature green fruits are harvested to get more price of the produce 
+at early stage. Breaker or turning stage: The fruits are harvested when 1/4 th 
+blossom end of the fruit show pink colour. This is suitable to send the fruits to long 
+distances.",1,rice_production_and_protection.pdf,27,"In case of blast/ false smut incidence, spray Copper 
+Oxychloride @ 3g/ L or Hexaconazole @1 ml/L water at panicle initiation stage. The 
+harvesting of the crop is generally done when 85% of the grains turn straw coloured.",2,rice_production_and_protection.pdf,86,"Harvest when about 80-85% of the grains on each panicle turn golden yellow. Ensure 
+the grain moisture content is around 20% at the time of harvest to avoid damage 
+during threshing. Dry the harvested paddy to 13-14% moisture to prevent fungal 
+growth in storage.",3,,,,,,,,,,,,
+RICE-015,rice,harvesting,When should I harvest paddy to reduce grain shattering?,Benchmark category: harvesting; growth stage: maturity / harvesting,rice_production_and_protection.pdf,34,"Different stages of harvesting
+Green stage: Fully mature green fruits are harvested to get more price of the produce 
+at early stage. Breaker or turning stage: The fruits are harvested when 1/4 th 
+blossom end of the fruit show pink colour. This is suitable to send the fruits to long 
+distances.",1,rice_production_and_protection.pdf,86,"Harvest when about 80-85% of the grains on each panicle turn golden yellow. Ensure 
+the grain moisture content is around 20% at the time of harvest to avoid damage 
+during threshing. Dry the harvested paddy to 13-14% moisture to prevent fungal 
+growth in storage.",2,,,,,,,,,,,,,,,,
+RICE-016,rice,harvesting,How should harvested rice be dried and stored safely?,Benchmark category: harvesting; growth stage: post-harvest,rice_production_and_protection.pdf,86,"Harvest when about 80-85% of the grains on each panicle turn golden yellow. Ensure 
+the grain moisture content is around 20% at the time of harvest to avoid damage 
+during threshing. Dry the harvested paddy to 13-14% moisture to prevent fungal 
+growth in storage.",1,rice_production_and_protection.pdf,34,"Different stages of harvesting
+Green stage: Fully mature green fruits are harvested to get more price of the produce 
+at early stage. Breaker or turning stage: The fruits are harvested when 1/4 th 
+blossom end of the fruit show pink colour. This is suitable to send the fruits to long 
+distances.",2,,,,,,,,,,,,,,,,
+RICE-017,rice,growth_stage,What should I do for rice seedlings before transplanting?,Benchmark category: growth_stage; growth stage: seedling / nursery,rice_production_and_protection.pdf,58,"Transplant 20-25-day-old lowland rice seedlings by 
+mid-June at a spacing of 20 x 15 cm. Ensure timely nursery sowing in May and 
+transplanting in June for better grain quality, water efficiency, and reduced stem 
+borer buildup.",1,rice_production_and_protection.pdf,87,"CSR 30 (for pH 
+>8.5 soils), Basmati 370, Basmati 386: Nursery sowing in 2nd fortnight of June; 
+transplanting in 2nd fortnight of July. Treat seeds with Trichoderma harzianum @ 15 g/kg seed before sowing to prevent 
+foot rot. Dip seedling roots for 6 hours in T.",2,rice_production_and_protection.pdf,30,"Construct low poly tunnels using 
+willow sticks and polyethylene sheets over the nursery beds to protect seedlings 
+from chilling injury and to promote healthy growth. The nursery should be weed-
+Rice
+Small ruminants
+89",3,rice_production_and_protection.pdf,58,"CEREAL CROPS
+Paddy
+Lowland Paddy: Prepare a nursery for kharif paddy on an area of 500-1000 sq. meters to raise seedlings for one hectare with a seed rate of 40 kg/ha. Use Farm Yard 
+Manure (FYM) and Vermicompost in nursery beds for healthy seedling growth.",4,rice_production_and_protection.pdf,66,"Transplanting: Use 30-35 days old nursery for medium duration varieties and 25-
+30 days nursery for short duration variety (PR 126). Transplant seedlings in lines at 
+20 x 15 cm (33 hills/sq m) and put 2 seedlings per hill. Fertilizer management: Apply fertilizers as per soil test.",5,,,,
+RICE-018,rice,growth_stage,What field practices are important for rice during tillering?,Benchmark category: growth_stage; growth stage: tillering,rice_production_and_protection.pdf,47,"In areas using mechanical transplanters, mat-type nurseries are 
+promoted using plastic trays or polythene sheets. Rice field should have a depth of 5-7 cm water during the growing period, 
+especially during tillering, flowering, and grain filling stages. to prevent grain 
+shattering or bird damage.",1,rice_production_and_protection.pdf,24,"Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling. This is especially important under 
+extended dry periods to avoid moisture stress. 62",2,rice_production_and_protection.pdf,19,"For the management of panicle mite, spray 
+Diafethiuron 50% WP @ 1.2 g/L water along with Propiconazole @ 1ml/L at late 
+tillering stage. If adult insects of Yellow Stem Borer are observed in the rice crop, 
+destroy the egg masses immediately.",3,rice_production_and_protection.pdf,86,"Maintain 2-3 
+cm standing water for the first 3-5 days after transplanting, followed by 2-5 cm 
+during tillering and 5 cm during panicle initiation and flowering.",4,rice_production_and_protection.pdf,18,"Rice
+Field preparation: Cleaning of the field and bund management should be done 
+before the monsoon, and summer ploughing to done which helps to destroy 
+pathogens and weed seeds.",5,,,,
+RICE-019,rice,growth_stage,What care does rice need around panicle initiation?,Benchmark category: growth_stage; growth stage: panicle initiation,rice_production_and_protection.pdf,15,"To prevent rice blast, 
+spray hexaconazole 5EC @ 2g/l of water at tillering stage (40-55 days after sowing) 
+and subsequently give two more sprays of ediphenphos @ 1ml/l of water, one at 
+panicle initiation stage and the other when the tip of the panicle just comes out.",1,rice_production_and_protection.pdf,41,"Nitrogen should be applied as 2-3 split doses as basal dose, at tillering and 5 - 7 days 
+before panicle initiation. Potassium fertilisers should be applied as two equal splits 
+as basal and 5- 7 days before panicle initiation.",2,rice_production_and_protection.pdf,8,"In light soils, half the dose should be applied during puddling and the 
+remaining half at the panicle initiation stage.",3,rice_production_and_protection.pdf,8,"Application of potassium two time @ 15 kg/acre at planting time 
+and 20 kg/acre at panicle initiation stage. 7",4,rice_production_and_protection.pdf,86,"Maintain 2-3 
+cm standing water for the first 3-5 days after transplanting, followed by 2-5 cm 
+during tillering and 5 cm during panicle initiation and flowering.",5,,,,
+RICE-020,rice,growth_stage,What should I watch for in rice during grain filling?,Benchmark category: growth_stage; growth stage: grain filling,rice_production_and_protection.pdf,77,"Tamil Nadu & Puducherry
+Paddy
+For Horticultural Crops: 
+Foliar application of Rice Reap (5 kg/ha) at booting and 10 days later, and Rice Bloom 
+(5 kg/ha) at heading and grain filling stages with wetting agent for increasing 
+spikelet fertility, grain filling and yield up to 15%.",1,rice_production_and_protection.pdf,47,"In areas using mechanical transplanters, mat-type nurseries are 
+promoted using plastic trays or polythene sheets. Rice field should have a depth of 5-7 cm water during the growing period, 
+especially during tillering, flowering, and grain filling stages. to prevent grain 
+shattering or bird damage.",2,rice_production_and_protection.pdf,71,"Rajasthan
+Water Management: Adequate water-supply is essential throughout the crop 
+season particularly during the pre-tasselling, silking and grain filling stages, if no rain 
+during this stage. Weed management: Spray 1-1.5 kg a.i.",3,rice_production_and_protection.pdf,24,"Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling. This is especially important under 
+extended dry periods to avoid moisture stress. 62",4,rice_production_and_protection.pdf,86,"Apply the remaining nitrogen as urea in 3-4 equal splits, starting 2-3 
+weeks after sowing and finishing at panicle initiation. Ensure nitrogen is applied just 
+before irrigation. Keep the field moist, especially during critical stages like germination, tillering, 
+flowering, and grain filling.",5,,,,
+COTTON-001,cotton,irrigation,When should I irrigate cotton during flowering and boll development?,Benchmark category: irrigation; growth stage: flowering / reproductive,cotton_production_and_protection.pdf,25,"Provide protective 
+irrigation during long dry spells, particularly during flowering and boll 
+development. Apply Pendimethalin @ 1.0 kg a.i./ha as pre-emergence herbicide; 
+157",1,,,,,,,,,,,,,,,,,,,,
+COTTON-002,cotton,irrigation,How should I manage cotton irrigation during a long dry spell?,Benchmark category: irrigation; growth stage: boll development,cotton_production_and_protection.pdf,25,"Provide protective 
+irrigation during long dry spells, particularly during flowering and boll 
+development. Apply Pendimethalin @ 1.0 kg a.i./ha as pre-emergence herbicide; 
+157",1,,,,,,,,,,,,,,,,,,,,
+COTTON-003,cotton,irrigation,How much water does cotton need under drip irrigation?,Benchmark category: irrigation; growth stage: vegetative,,,,,,,,,,,,,,,,,,,,,,,,
+COTTON-004,cotton,fertilizer,What fertilizer schedule is recommended for cotton during flowering?,Benchmark category: fertilizer; growth stage: flowering / reproductive,cotton_production_and_protection.pdf,21,"Foliar sprays of 2% urea (flowering) and 2% DAP 
+(boll stage) are advised. Drip fertigation involves staged application: 10% at sowing, 20% 
+at 20 DAS, 25% each at 40 and 60 DAS, and 20% at 80 DAS, with phosphorus applied as 
+basal.",1,cotton_production_and_protection.pdf,32,"Omit phosphorus (DAP or SSP) application to cotton 
+when it follows wheat which had received recommended dose of phosphorus. Reduce the dose of urea by 25 kg when 67.5 kg DAP is applied to cotton. Apply 50 kg 
+muriate of potash and 25 kg zinc sulphate heptahydrate (21%) or 16.25 kg zinc 
+196",2,cotton_production_and_protection.pdf,22,"Recommended 
+fertilizer dose of 120:60:60 kg NPK/ha should 
+be applied to rainfed cotton out of which 40% 
+N & complete P & K should be applied as a 
+basal dose at the time of sowing. Remaining 
+30 % N should be applied after 30 DAS and 30 
+% after 60 DAS.",3,cotton_production_and_protection.pdf,36,"After 4 to 
+5 weeks, the remaining nitrogen sprinkled during light rain. In areas with less rainfall, 
+reduce the amount of fertilizer and use phosphorus based on soil test. In zinc deficient 
+fields, spray 0.5 percent zinc sulphate plus 0.25% lime solution at 50 days after sowing.",4,cotton_production_and_protection.pdf,25,"Apply basal dose of NPK @ 
+50:25:25 kg/ha based on soil test; supplement with FYM @ 5-10 t/ha. Apply zinc 
+sulphate @ 25 kg/ha in zinc-deficient soils. Ensure field has proper drainage to 
+prevent waterlogging, especially during early growth stages.",5,,,,
+COTTON-005,cotton,fertilizer,How should I correct zinc deficiency in cotton?,Benchmark category: fertilizer; growth stage: vegetative,cotton_production_and_protection.pdf,32,"Omit phosphorus (DAP or SSP) application to cotton 
+when it follows wheat which had received recommended dose of phosphorus. Reduce the dose of urea by 25 kg when 67.5 kg DAP is applied to cotton. Apply 50 kg 
+muriate of potash and 25 kg zinc sulphate heptahydrate (21%) or 16.25 kg zinc 
+196",1,cotton_production_and_protection.pdf,25,"Apply basal dose of NPK @ 
+50:25:25 kg/ha based on soil test; supplement with FYM @ 5-10 t/ha. Apply zinc 
+sulphate @ 25 kg/ha in zinc-deficient soils. Ensure field has proper drainage to 
+prevent waterlogging, especially during early growth stages.",2,cotton_production_and_protection.pdf,36,"After 4 to 
+5 weeks, the remaining nitrogen sprinkled during light rain. In areas with less rainfall, 
+reduce the amount of fertilizer and use phosphorus based on soil test. In zinc deficient 
+fields, spray 0.5 percent zinc sulphate plus 0.25% lime solution at 50 days after sowing.",3,cotton_production_and_protection.pdf,34,"Half of the inorganic fertilizers should be applied in May-June and the remaining half 
+in September-October. Correct Zinc deficiency by spraying guava trees with zinc 
+sulphate (1 kg of zinc sulphate + 1/2 kg of unslaked lime in 100 litres of water).",4,cotton_production_and_protection.pdf,22,"Recommended 
+fertilizer dose of 120:60:60 kg NPK/ha should 
+be applied to rainfed cotton out of which 40% 
+N & complete P & K should be applied as a 
+basal dose at the time of sowing. Remaining 
+30 % N should be applied after 30 DAS and 30 
+% after 60 DAS.",5,,,,
+COTTON-006,cotton,fertilizer,When should I apply nitrogen to cotton during boll formation?,Benchmark category: fertilizer; growth stage: boll formation,cotton_production_and_protection.pdf,13,"In 
+sandy soil the research results have revealed that 90 per cent dose of fertilizer 
+through soil application and 10 per cent through foliar spray at the boll development 
+stage gave the highest seed cotton yield.",1,cotton_production_and_protection.pdf,32,"Omit phosphorus (DAP or SSP) application to cotton 
+when it follows wheat which had received recommended dose of phosphorus. Reduce the dose of urea by 25 kg when 67.5 kg DAP is applied to cotton. Apply 50 kg 
+muriate of potash and 25 kg zinc sulphate heptahydrate (21%) or 16.25 kg zinc 
+196",2,cotton_production_and_protection.pdf,25,"Apply basal dose of NPK @ 
+50:25:25 kg/ha based on soil test; supplement with FYM @ 5-10 t/ha. Apply zinc 
+sulphate @ 25 kg/ha in zinc-deficient soils. Ensure field has proper drainage to 
+prevent waterlogging, especially during early growth stages.",3,cotton_production_and_protection.pdf,36,"After 4 to 
+5 weeks, the remaining nitrogen sprinkled during light rain. In areas with less rainfall, 
+reduce the amount of fertilizer and use phosphorus based on soil test. In zinc deficient 
+fields, spray 0.5 percent zinc sulphate plus 0.25% lime solution at 50 days after sowing.",4,cotton_production_and_protection.pdf,35,"Attempt should be made get the soil sample analysed before sowing of 
+kharif crops. The nutrient status as evidenced from soil sample analysis will help to 
+decide right and balanced application of fertilizers and avoid extra application.",5,,,,
+COTTON-007,cotton,disease,How can I identify and manage bacterial blight in cotton?,Benchmark category: disease; growth stage: vegetative,cotton_production_and_protection.pdf,21,"Plant Protection: Bacterial leaf blight is managed by treating seeds with Carboxin (1 g) and 
+Thiram (3 g/kg), grey mildew with wettable sulphur (25 g/10 L) or Carbendazim (10 g/10 L), 
+Myrothecium with Copper oxychloride (0.3%), Carbendazim (0.1%), or Mancozeb (0.25%), 
+and Alternaria with seed treatment and Mancozeb (0.2%) sprays every 20 days.",1,,,,,,,,,,,,,,,,,,,,
+COTTON-008,cotton,disease,What are the symptoms of cotton leaf curl virus?,Benchmark category: disease; growth stage: vegetative,cotton_production_and_protection.pdf,37,"Plant Protection: To control leaf sucking pest & Leaf Curl Virus disease, seed should 
+be treated with 4 g Thiamethoxam 70 WS/kg seed before sowing.",1,cotton_cicr_technologies.pdf,2,"Rameash 
+2023 
+15 
+Development of loop mediated 
+isothermal 
+amplification 
+(LAMP): A new tool for rapid 
+diagnosis of cotton leaf curl viral 
+disease 
+ICAR-CS-CICR-
+Method-2023-022 
+Dr. Shailesh 
+Gawande 
+2023",2,,,,,,,,,,,,,,,,
+COTTON-009,cotton,disease,How can cotton root rot be managed?,Benchmark category: disease; growth stage: vegetative,,,,,,,,,,,,,,,,,,,,,,,,
+COTTON-010,cotton,disease,What should I do about grey mildew on cotton leaves?,Benchmark category: disease; growth stage: boll development,cotton_production_and_protection.pdf,10,"Sterility mosaic disease, which is mite-transmitted, can be 
+controlled by spraying Propargite, Fenazaquin, or Fenpyroximate at 10 ml per 10 
+liters of water. To manage powdery mildew, spray soluble sulfur (80% WP) at 30 gm 
+or Carbendazim, Hexaconazole, or Dinocap at 10 ml per 10 liters of water.",1,,,,,,,,,,,,,,,,,,,,
+COTTON-011,cotton,pest,How can I monitor and manage pink bollworm in cotton?,Benchmark category: pest; growth stage: boll development,cotton_production_and_protection.pdf,22,"Follow crop rotation avoid cotton sowing followed by tomato, chickpea, etc. c. Sowing of okra as a trap crop in cotton for the control of Pink Bollworm. f. Install 40 pheromone traps per ha for mass trapping of pink bollworm. e. Spray of 5 % NSKE at 60 DAS
+b.",1,cotton_production_and_protection.pdf,21,"Bollworms are managed with 
+Quinalphos, Spinosad, or Cypermethrin, and pink bollworm with pheromone traps, 
+Neemark 300 ppm, deep ploughing, and heat treatment. Thirty yellow sticky traps and 2-3 
+light or pheromone traps per gin are suggested.",2,,,,,,,,,,,,,,,,
+COTTON-012,cotton,pest,How should I manage whitefly in my cotton field?,Benchmark category: pest; growth stage: vegetative,cotton_production_and_protection.pdf,21,"Common pests like Jassid, Thrips, Aphids, and Mites are managed with Dimethoate 30 EC 
+(10 ml/10 L) or Acetamiprid 20 SP (1.5 g/10 L), while whiteflies are controlled using yellow 
+sticky traps (5 per acre) and Dimethoate 30 EC (33 ml/10 L).",1,,,,,,,,,,,,,,,,,,,,
+COTTON-013,cotton,pest,What signs of jassid damage should I look for in cotton?,Benchmark category: pest; growth stage: vegetative,,,,,,,,,,,,,,,,,,,,,,,,
+COTTON-014,cotton,harvesting,When should I start picking cotton bolls?,Benchmark category: harvesting; growth stage: maturity / harvesting,cotton_production_and_protection.pdf,26,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",1,,,,,,,,,,,,,,,,,,,,
+COTTON-015,cotton,harvesting,What indicates that cotton bolls are mature enough to harvest?,Benchmark category: harvesting; growth stage: maturity / harvesting,cotton_production_and_protection.pdf,26,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",1,,,,,,,,,,,,,,,,,,,,
+COTTON-016,cotton,harvesting,Should I harvest cotton during or just after rain?,Benchmark category: harvesting; growth stage: maturity / harvesting,cotton_production_and_protection.pdf,26,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",1,cotton_production_and_protection.pdf,36,"After 4 to 
+5 weeks, the remaining nitrogen sprinkled during light rain. In areas with less rainfall, 
+reduce the amount of fertilizer and use phosphorus based on soil test. In zinc deficient 
+fields, spray 0.5 percent zinc sulphate plus 0.25% lime solution at 50 days after sowing.",1,,,,,,,,,,,,,,,,
+COTTON-017,cotton,growth_stage,How can I reduce flower and square shedding in cotton?,Benchmark category: growth_stage; growth stage: squaring,cotton_production_and_protection.pdf,22,"Earthing up should be done in cotton during dry spell in Kharif season to reduce evaporation 
+losses of soil moisture. Follow IPM package for the control of pests and diseases in cotton as 
+given below. Select short duration and sucking pest tolerant variety for sowing 
+a.",1,cotton_production_and_protection.pdf,42,"Cotton
+Sow the crop early by June 1st/2nd week after receipt of sufficient good rains at least 
+(60mm). Don't sow cotton crop after July 20th as yields will be reduced drastically 
+under rainfed conditions.",2,cotton_production_and_protection.pdf,39,"Growth Management: Spray NAA @40 ppm or Cotton Plus @2.5 kg/acre; apply 
+Mepiquat Chloride (0.015%) at square/flowering stage; use sodium chlorate (0.9%) 
+or Drop Ultra as defoliant at 60% boll burst.",3,cotton_cicr_technologies.pdf,1,"I 
+2024 
+6 
+Gap-filling technology for better 
+cotton crop establishment in 
+inherent soil moisture 
+ICAR-NRM-CICR 
+Technology-2024-
+223 
+Dr.",4,cotton_production_and_protection.pdf,42,"Sowing of Cotton on ridge and furrow in medium soil and 
+broad Bed furrow in black soil under rainfed conditions facilitates the crop to 
+moisture conservation and excess water drain out.",5,,,,
+COTTON-018,cotton,growth_stage,What should I consider when sowing cotton at the start of the season?,Benchmark category: growth_stage; growth stage: seedling / nursery,cotton_production_and_protection.pdf,35,"The sowing and nursery 
+raising of cotton, groundnut and rice are done under varying situations and climatic 
+conditions. To harness the potential of the crops, an appropriate technology along 
+with management practices are inevitable.",1,cotton_production_and_protection.pdf,36,"Sowing: The cotton performs well when sown between first week of May to third 
+week of May. The best time of its sowing is before 15 May. Improved Varieties: RT- 392, RT- 372, RT-346, RT-46, RT-125, RT-127, RT-103, RT-
+35, TC-25 (spreading type), Pratap (C-50), etc.",2,cotton_production_and_protection.pdf,22,"Use of high yielding, short 
+duration cotton variety like CICR-14, CICR-19, PKV-081, Suraj BT, Rajat BT, NH-
+1901,1902,1903,1904 etc. For irrigated cotton apply 150:75:75 kg NPK/ha out of which 20% 
+N & complete P & K should be applied as a basal dose at the time of sowing.",3,cotton_production_and_protection.pdf,22,"ICAR Kharif Agro-Advisory 2025
+Cotton
+sowing while remaining 50 % N should 
+be applied after 30 DAS. For the control 
+of Fall Army Worm, treat the seed with 3 
+g/ Thiram per kg of seed, spray 5 % NSKE 
+withing 30 days of sowing or at 5 % 
+i n fe s t a t i o n .",4,cotton_production_and_protection.pdf,22,"Earthing up should be done in cotton during dry spell in Kharif season to reduce evaporation 
+losses of soil moisture. Follow IPM package for the control of pests and diseases in cotton as 
+given below. Select short duration and sucking pest tolerant variety for sowing 
+a.",5,,,,
+COTTON-019,cotton,growth_stage,What should I monitor in cotton during boll formation?,Benchmark category: growth_stage; growth stage: boll formation,cotton_cicr_technologies.pdf,1,"Velmourougane 
+2025 
+2 
+Rapid, 
+Reliable 
+and 
+Robust 
+methodology for field level yield 
+loss assessment in cotton due to 
+pink bollworm and boll rot 
+ICAR-CS-CICR-
+Process-2025-022 
+Dr. Babasaheb B.",1,cotton_production_and_protection.pdf,6,"Cotton
+Sowing during June to mid-July in red soils and July to mid-August in black soils. Avoid light red soils without irrigation facilities. Sowing Non-Bt cotton/redgram 
+around the Bt cotton as refugee crop to avoid build-up of resistance against 
+bollworms.",2,cotton_production_and_protection.pdf,25,"Provide protective 
+irrigation during long dry spells, particularly during flowering and boll 
+development. Apply Pendimethalin @ 1.0 kg a.i./ha as pre-emergence herbicide; 
+157",3,cotton_production_and_protection.pdf,13,"In 
+sandy soil the research results have revealed that 90 per cent dose of fertilizer 
+through soil application and 10 per cent through foliar spray at the boll development 
+stage gave the highest seed cotton yield.",4,cotton_production_and_protection.pdf,39,"Growth Management: Spray NAA @40 ppm or Cotton Plus @2.5 kg/acre; apply 
+Mepiquat Chloride (0.015%) at square/flowering stage; use sodium chlorate (0.9%) 
+or Drop Ultra as defoliant at 60% boll burst.",5,,,,
+COTTON-020,cotton,growth_stage,How should I manage cotton during the early vegetative stage?,Benchmark category: growth_stage; growth stage: vegetative,cotton_production_and_protection.pdf,22,"ICAR Kharif Agro-Advisory 2025
+Cotton
+sowing while remaining 50 % N should 
+be applied after 30 DAS. For the control 
+of Fall Army Worm, treat the seed with 3 
+g/ Thiram per kg of seed, spray 5 % NSKE 
+withing 30 days of sowing or at 5 % 
+i n fe s t a t i o n .",1,cotton_production_and_protection.pdf,35,"The sowing and nursery 
+raising of cotton, groundnut and rice are done under varying situations and climatic 
+conditions. To harness the potential of the crops, an appropriate technology along 
+with management practices are inevitable.",2,cotton_production_and_protection.pdf,34,"During extreme hot 
+months spray should be done in the evening hours. To manage fruit flies, regularly 
+collect and bury the infested fruits. Fix PAU fruit fly traps @16 traps/ acre in the 
+second week of August and recharge the same if required.",3,cotton_production_and_protection.pdf,13,"In 
+sandy soil the research results have revealed that 90 per cent dose of fertilizer 
+through soil application and 10 per cent through foliar spray at the boll development 
+stage gave the highest seed cotton yield.",4,cotton_production_and_protection.pdf,22,"Use of high yielding, short 
+duration cotton variety like CICR-14, CICR-19, PKV-081, Suraj BT, Rajat BT, NH-
+1901,1902,1903,1904 etc. For irrigated cotton apply 150:75:75 kg NPK/ha out of which 20% 
+N & complete P & K should be applied as a basal dose at the time of sowing.",5,,,,
+MAIZE-001,maize,irrigation,When should I irrigate maize around tasseling and silking?,Benchmark category: irrigation; growth stage: flowering / reproductive,maize_production_and_protection.pdf,57,"During prolonged dry spells, skip the 
+nitrogen top-dressing and instead spray a 2% urea solution as a foliar feed. Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling.",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-002,maize,irrigation,How should I manage water for maize during grain filling?,Benchmark category: irrigation; growth stage: grain filling,maize_production_and_protection.pdf,57,"During prolonged dry spells, skip the 
+nitrogen top-dressing and instead spray a 2% urea solution as a foliar feed. Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling.",1,maize_production_and_protection.pdf,58,"Rajasthan
+Water Management: Adequate water-supply is essential throughout the crop 
+season particularly during the pre-tasselling, silking and grain filling stages, if no rain 
+during this stage. Weed management: Spray 1-1.5 kg a.i.",2,,,,,,,,,,,,,,,,
+MAIZE-003,maize,irrigation,What should I do if water is standing in my maize field?,Benchmark category: irrigation; growth stage: vegetative,maize_production_and_protection.pdf,57,"During prolonged dry spells, skip the 
+nitrogen top-dressing and instead spray a 2% urea solution as a foliar feed. Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling.",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-004,maize,fertilizer,When should I top-dress nitrogen on maize?,Benchmark category: fertilizer; growth stage: vegetative,maize_production_and_protection.pdf,71,"Fertilizer Application: The maize crop in Tarai, Bhabhar & Plain area should be 
+fertilized with NPK @ 120:60:40 kg/ha. Full P and K, ¼ N apply at sowing and rest of 
+N applied in 3 equal splits at 3-4 leaf stage, knee stage and flowering time.",1,maize_production_and_protection.pdf,57,"In high rainfall area sowing in ridge -
+furrow is recommended. Nutrient Management: Apply 10-15 t/ha organic manure/compost to improve soil 
+structure and nutrient availability. Apply 90-120 kg of nitrogen and 40 kg of 
+phosphorus per ha under irrigated conditions.",2,maize_production_and_protection.pdf,27,"Recommended variety is MR-6, with a seed rate of 12.5 kg/ha, sown during June-July. Fertilizer application is 100:50:50 kg NPK/ha. Azospirillum biofertilizer is applied. Line sowing is done at a spacing of 30 × 10 cm. The crop is grown under rainfed 
+conditions with no intercrop.",3,maize_production_and_protection.pdf,26,"The recommended fertilizer dose for most varieties is 
+75:75:90 kg of N:P:K per hectare, while BPT 5204 and RNR 15048 require a higher 
+nitrogen input of 150 kg along with 75:75 kg of phosphorus and potassium.",4,maize_production_and_protection.pdf,71,"In case of 
+zinc deficiency symptoms in previous crop, apply zinc sulphate (21%) 25 kg/ha as 
+basal application. FAW infestation in Maize
+266",5,,,,
+MAIZE-005,maize,fertilizer,What fertilizer guidance is available for hybrid maize?,Benchmark category: fertilizer; growth stage: sowing,maize_production_and_protection.pdf,71,"Fertilizer Application: The maize crop in Tarai, Bhabhar & Plain area should be 
+fertilized with NPK @ 120:60:40 kg/ha. Full P and K, ¼ N apply at sowing and rest of 
+N applied in 3 equal splits at 3-4 leaf stage, knee stage and flowering time.",1,maize_production_and_protection.pdf,57,"In high rainfall area sowing in ridge -
+furrow is recommended. Nutrient Management: Apply 10-15 t/ha organic manure/compost to improve soil 
+structure and nutrient availability. Apply 90-120 kg of nitrogen and 40 kg of 
+phosphorus per ha under irrigated conditions.",2,maize_production_and_protection.pdf,26,"The recommended fertilizer dose for most varieties is 
+75:75:90 kg of N:P:K per hectare, while BPT 5204 and RNR 15048 require a higher 
+nitrogen input of 150 kg along with 75:75 kg of phosphorus and potassium.",3,rice_production_and_protection.pdf,1,"FOREWORD
+This publication offers practical guidance on region-based suitable varieties, 
+nutrient management, pest and disease control, and harvesting practices tailored for 
+major Kharif crops such as rice, maize, pulses, oilseeds, and cotton.",4,,,,,,,,
+MAIZE-006,maize,fertilizer,How can I recognize zinc deficiency in maize?,Benchmark category: fertilizer; growth stage: vegetative,maize_production_and_protection.pdf,27,"Additional 
+foliar nutrient application includes potassium nitrate at 10 grams per litre of water at 
+60 days after transplanting, along with nano urea, nano DAP, and micronutrient sprays 
+such as Samriddhi. Zinc sulphate may also be sprayed at 10 g per litre.",1,maize_production_and_protection.pdf,65,"Recommended dose of fertilizers: 40-48 Kg 
+Nitrogen, 20 Kg Phosphorus 16 Kg Potash per acre during Vanakalam. Spray 0.2% 
+ZnSOΞ 2 to 3 times at 5 days interval to manage Zn deficiency, particularly in alkaline 
+soils.",2,maize_production_and_protection.pdf,57,"In high rainfall area sowing in ridge -
+furrow is recommended. Nutrient Management: Apply 10-15 t/ha organic manure/compost to improve soil 
+structure and nutrient availability. Apply 90-120 kg of nitrogen and 40 kg of 
+phosphorus per ha under irrigated conditions.",3,maize_production_and_protection.pdf,71,"Fertilizer Application: The maize crop in Tarai, Bhabhar & Plain area should be 
+fertilized with NPK @ 120:60:40 kg/ha. Full P and K, ¼ N apply at sowing and rest of 
+N applied in 3 equal splits at 3-4 leaf stage, knee stage and flowering time.",4,maize_production_and_protection.pdf,58,"Fertilizer Management: Medium duration varieties & Hybrids (e.g., PB-1718, PB-
+1509): 150 kg N, 60 kg P₂O₅, 60 kg K₂O, 25 kg Zinc sulphate per hectare. Early Duration 
+Varieties (e.g., PR-126): 120 kg N, 60 kg P₂O₅, 60 kg K₂O, 25 kg Zinc sulphate per hectare.",5,,,,
+MAIZE-007,maize,disease,How can I identify and manage Turcicum leaf blight in maize?,Benchmark category: disease; growth stage: vegetative,maize_production_and_protection.pdf,10,"If necessary, spray Spinetoram 11.7 SC @ 350 
+ml/ha or Emamectin Benzoate 5 SG @ 200 g/ha. To control leaf blight disease, take up 
+spray of Mancozeb 75 WP @ 1000 g/ha. should be applied within 3 days after sowing. Followed by post emergence 
+application of Bispyribac sodium (10%) @ 250 ml/ha.",1,maize_production_and_protection.pdf,20,"Jammu & Kashmir
+oxychloride 3 g/L or apply bleaching powder @ 10 kg/acre; for leaf blight, spray 
+propiconazole @ 0.1% at disease onset.",2,maize_production_and_protection.pdf,71,"Plant Protection: Banded Leaf and 
+Sheath Blight disease in maize can be 
+effectively managed through an 
+integrated approach.",3,maize_production_and_protection.pdf,75,"The crop yield is mostly affected by pests like yellow stem borer, brown plant 
+hopper & leaf folder and diseases like blast, sheath blight, bacterial leaf blight and 
+false smut.",4,,,,,,,,
+MAIZE-008,maize,disease,What are the signs of downy mildew in maize?,Benchmark category: disease; growth stage: seedling / nursery,,,,,,,,,,,,,,,,,,,,,,,,
+MAIZE-009,maize,disease,How should stalk rot in maize be managed?,Benchmark category: disease; growth stage: grain filling,,,,,,,,,,,,,,,,,,,,,,,,
+MAIZE-010,maize,disease,What does maize rust look like and how is it managed?,Benchmark category: disease; growth stage: vegetative,maize_production_and_protection.pdf,41,"If symptoms of Rust disease observed, spray crop with Mancozeb 0.3% (30 g 
+in 10 L of water) or Tebuconazole 0.1% (30 g in 10 litres of water).",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-011,maize,pest,How can I identify and manage fall armyworm in maize whorls?,Benchmark category: pest; growth stage: vegetative,maize_production_and_protection.pdf,46,"Maize
+Pest Management (Fall Armyworm): 
+Install pheromone traps at the rate of 12 
+traps/ha during the 3rd to 4th week of 
+May.",1,maize_production_and_protection.pdf,24,"To control the incidence of Fall Armyworm in the 
+maize crop, spray Emamectin Benzoate 5% SG at the rate of 1 gram per 3 litres of 
+water. Farmers are advised to grow pulses (especially pea, chickpea, and lentil) during 
+Kharif season.",2,maize_production_and_protection.pdf,46,"Sow maize seeds at the rate of 20-22 kg/ha, 
+maintaining a spacing of 60 cm × 20 cm. Management of Fall Armyworm – FAW in Maize
+Mizoram
+172",3,maize_production_and_protection.pdf,68,"For Fall Armyworm (FAW) 
+control in kharif maize, use Emamectin Benzoate 5% SG (600-700 g/ha) as a 
+systemic insecticide to protect the crop.",4,,,,,,,,
+MAIZE-012,maize,pest,What should I do about stem borer in my maize crop?,Benchmark category: pest; growth stage: vegetative,maize_production_and_protection.pdf,68,"Ensure a well-maintained drainage system during the 
+kharif season to avoid waterlogging, as excessive moisture can negatively impact 
+maize yield. To control maize stem borer, apply Dimethoate 30 EC (660 ml/ha) or 
+Carbaryl 50 WP (1.0 kg/ha) for effective management.",1,maize_production_and_protection.pdf,19,"For Blister Beetle, Cut Worm, Stem Borer & Army 
+Worm in maize, use acetamiprid 20SP @ 0.2 g/L or chlorpyriphos 20EC @ 480 
+ml/acre, apply chlorpyriphos 1.5% D @ 10 kg/acre in soil for cut worm, cartap 
+hydrochloride 4G @ 8 kg/acre in whorls for stem borer, and adopt trap cropping 
+(okra/arhar) and manual beetle removal for blister beetle.",2,maize_production_and_protection.pdf,58,"Maize stem borer: Apply Phorate 10 G or 
+carbofuran 3% granules @ 7.5 kg per ha in the shoot of the plant after 16 to 30 days 
+after sowing. Alternatively, spray 10% solution of neem leaves/kernels after 10-20 
+days of germination.",3,maize_production_and_protection.pdf,18,"After Rabi harvest, deep plough fields to utilize high 
+temperatures for killing soil-borne pathogen spores, and take preventive steps to 
+avoid post-harvest pest infestation. The crop-wise agro-advisory for kharif season is 
+presented as below: 
+Blast disease
+Stem Borer
+83",4,maize_production_and_protection.pdf,41,"Use pheromone traps for the monitoring of 
+Early Shoot Borer, Internode Borer and Top Borer and fortnight release of 
+Trichogramma parasitoid insect (Trichocard 1.50 eggs/ha) to check the all-stem 
+borer infestation.",5,,,,
+MAIZE-013,maize,pest,How can aphids be managed in maize?,Benchmark category: pest; growth stage: vegetative,maize_production_and_protection.pdf,66,"Follow rotation of insecticide sprays against 
+insect pests for high efficiency. Stem application of fipronil 1: 4 at 30 DAS and 
+Flonicamid / Imidacloprid with water (1:20) at 45, 60 DAS to be done which protects 
+the crop from early season sucking pests like jassids and aphids.",1,maize_production_and_protection.pdf,20,"Intercropped with maize (row spacing 75 × 20 cm); sow 9.5 kg seed/acre; treat with 
+copper oxychloride @ 3g/kg; control aphids and anthracnose with chlorothalonil @ 
+2 g/L spray.",2,maize_production_and_protection.pdf,41,"Paired Row planting system 
+provides easy access for plant protection application. Judicious use of nitrogenous 
+fertilizers to prevent infestation of sucking pests like Wooly aphids, Pyrilla, Scale 
+insect, whitefly, etc.",3,maize_production_and_protection.pdf,41,"Regular 
+monitoring of woolly aphids should be done, if colonies are found, they should be 
+removed and destroyed, and predatory insects like Conobathra, Micromus, Depha 
+aphidivora etc. should be conserved.",4,,,,,,,,
+MAIZE-014,maize,harvesting,How do I know when maize cobs are ready to harvest?,Benchmark category: harvesting; growth stage: maturity / harvesting,maize_production_and_protection.pdf,70,"Harvest when husk turns brown and grains become hard and glossy, dry cobs properly 
+before shelling; reduce grain moisture to 13-14% for safe storage.",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-015,maize,harvesting,When should I harvest maize grain for drying and storage?,Benchmark category: harvesting; growth stage: maturity / harvesting,maize_production_and_protection.pdf,70,"Harvest when husk turns brown and grains become hard and glossy, dry cobs properly 
+before shelling; reduce grain moisture to 13-14% for safe storage.",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-016,maize,harvesting,How should I dry maize after harvest?,Benchmark category: harvesting; growth stage: post-harvest,maize_production_and_protection.pdf,70,"Harvest when husk turns brown and grains become hard and glossy, dry cobs properly 
+before shelling; reduce grain moisture to 13-14% for safe storage.",1,,,,,,,,,,,,,,,,,,,,
+MAIZE-017,maize,growth_stage,What care do maize seedlings need after emergence?,Benchmark category: growth_stage; growth stage: seedling / nursery,maize_production_and_protection.pdf,57,"Otherwise, 
+apply Atrazine 50% WP at 0.5 kg/ha as a pre-emergence herbicide, and follow with 
+one hand-weeding later. Pest and Disease Management: Termites and White Grubs: Apply Fipronil 0.3G 
+(granular insecticide) in the seed furrow at sowing (12 kg/ha) to protect young 
+seedlings.",1,maize_production_and_protection.pdf,42,"Maintain 20-25 cm row-to-row and 8-10 cm 
+plant-to-plant spacing in direct sowing. For transplanted crops, place 3-4-week-old 
+seedlings (2 per hill) at 25 cm × 8 cm spacing, 2-3 cm deep. Treat seeds with Thiram, 
+Carbendazim, or Mancozeb @ 2-3 g/kg to control seed-borne diseases.",2,maize_production_and_protection.pdf,58,"Maize stem borer: Apply Phorate 10 G or 
+carbofuran 3% granules @ 7.5 kg per ha in the shoot of the plant after 16 to 30 days 
+after sowing. Alternatively, spray 10% solution of neem leaves/kernels after 10-20 
+days of germination.",3,maize_production_and_protection.pdf,65,"After 30-35 days, crop may be inter-cultivated followed by 
+earthing up is needed for better nutrient uptake and to avoid lodging. Maize
+30 minutes in bacterial suspension and transplant.",4,maize_production_and_protection.pdf,57,"The remaining half dose 
+of nitrogen 30 days after sowing, and the third dose after the emergence of tasselling 
+and well mixed in soil. Care should be taken to ensure no direct contact of fertilizers 
+with seed at the time of sowing. 212",5,,,,
+MAIZE-018,maize,growth_stage,What field operations are useful when maize reaches knee height?,Benchmark category: growth_stage; growth stage: vegetative,maize_production_and_protection.pdf,48,"Maize
+Farmers are advised for 2-3 deep ploughings followed by sun drying of the field 
+before the onset of rains to prepare for kharif maize cultivation.",1,maize_production_and_protection.pdf,22,"It is important to avoid moisture stress during the 
+knee-high stage in early-sown crops. PLANT PROTECTION
+Maize
+Weed Control: Apply Atrazine (Atratraf 50 WP or Gesaprim 500 FW) @ 1.0-1.5 kg 
+a.i./ha in 600 litres of water 2-3 days after sowing.",2,maize_production_and_protection.pdf,71,"Spacing for maize may be maintained at 60*20-
+25 cm in line sowing at a depth of 5 cm. Inter-cropping of cowpea/soybean/ginger in 
+maize would be effective to achieve the higher productivity, profitability and also 
+control the soil erosion in hills.",3,maize_production_and_protection.pdf,61,"One Earthing up 
+should be followed after plant attains knee 
+height stage. Next earthing up should be 
+done after 40-45 days of sowing. For 
+management of cut worm, mixture of cow 
+urine + water + neem oil (2 litre + 8 litre + 50 
+ml) @ 100 ml/plant should be applied.",4,maize_production_and_protection.pdf,15,"Demonstration of post-emergence 
+herbicide in maize at farmers field
+Use of Kera method for seed sowing in maize
+70",5,,,,
+MAIZE-019,maize,growth_stage,What should I monitor in maize at silking?,Benchmark category: growth_stage; growth stage: flowering / reproductive,maize_production_and_protection.pdf,71,"Fertilizer Application: The maize crop in Tarai, Bhabhar & Plain area should be 
+fertilized with NPK @ 120:60:40 kg/ha. Full P and K, ¼ N apply at sowing and rest of 
+N applied in 3 equal splits at 3-4 leaf stage, knee stage and flowering time.",1,maize_production_and_protection.pdf,17,"Himachal Pradesh
+African Tall maize should be sown during May-June in irrigated areas at a rate of 
+50 kg/ha. Silage should be prepared in July-August using chopped green fodder 
+mixed with jaggery and salt, stored in drums or pits.",2,maize_production_and_protection.pdf,39,"Sowing of intercrop or mixed crop like maize, cowpea, Black gram, green gram 
+and use of trap crop like marigold, castor, etc. d. Avoid plant growth promoters and pesticides during first three months and use 
+botanical pesticides or biopesticides 
+Whitefly on cotton
+Maize observation in field
+146",3,maize_production_and_protection.pdf,58,"Rajasthan
+Water Management: Adequate water-supply is essential throughout the crop 
+season particularly during the pre-tasselling, silking and grain filling stages, if no rain 
+during this stage. Weed management: Spray 1-1.5 kg a.i.",4,maize_production_and_protection.pdf,10,"For control of leaf 
+folder and army worm caterpillars, observe the population of larvae if it >1 per leaf, 
+take up a spray of Fipronil 5% SC 1000 ml/ha. Utera
+Maize
+40",5,,,,
+MAIZE-020,maize,growth_stage,What should I check in maize during grain filling?,Benchmark category: growth_stage; growth stage: grain filling,maize_production_and_protection.pdf,58,"Rajasthan
+Water Management: Adequate water-supply is essential throughout the crop 
+season particularly during the pre-tasselling, silking and grain filling stages, if no rain 
+during this stage. Weed management: Spray 1-1.5 kg a.i.",1,maize_production_and_protection.pdf,57,"During prolonged dry spells, skip the 
+nitrogen top-dressing and instead spray a 2% urea solution as a foliar feed. Water Management: If irrigation is available, apply water during critical growth 
+stages: at tillering, flowering, and grain filling.",2,maize_production_and_protection.pdf,59,"Urd bean
+Water Management: Irrigate once or twice if dry spells prevail for 10-15 days 
+especially between flowering and pod formation and grain development stages. Light irrigation is recommended. Critical stages for irrigation are flowering and early 
+grain formation/pod filling stages.",3,maize_production_and_protection.pdf,42,"For specific 
+disease prevention: use Carbendazim for Grain Smut and Ridomil MZ for Green Ear. Apply FYM @ 5-10 t/ha one month before sowing. Follow up with a fertilizer dose of 
+Varietal demonstration in maize
+163",4,maize_production_and_protection.pdf,42,"Maize
+Use high-yielding composite maize 
+varieties like Vijaya Composite, RCM-75, 
+RCM-76, and RC Manichujak-1, and 
+hybrids such as All Rounder, Vivek QPM, 
+HQPM-1, and HQPM-5 for better grain 
+yield. Maintain a spacing of 75 cm x 18 cm.",5,,,,
+GROUNDNUT-001,groundnut,irrigation,When is water stress most harmful to groundnut?,Benchmark category: irrigation; growth stage: flowering / reproductive,groundnut_production_guide.pdf,30,"OILSEED CROPS 
+Groundnut
+Water Management: Lifesaving irrigation during flowering and seed formation 
+should be given if rainfall is deficient. Spraying with 0.1% thiourea at 25 and 45 DAS 
+can boosts yield under moisture stress. Cluster bean
+or 2 grams of Carbendazim per kilogram of seed.",1,groundnut_production_guide.pdf,25,"Seed treatment with Imidachloprid @7g/kg of seed reduces 
+the problem of Leaf folder
+Irrigation: Despite it is a rainfed crop in kharif, Supplemental irrigation is required 
+depending on rainfall patterns. Flowering and pod filling stages are the critical stages 
+of irrigation.",2,groundnut_production_guide.pdf,9,"Timely irrigation is crucial, especially during 
+flowering, pegging, and pod development stages in case of dry spells. 49",3,,,,,,,,,,,,
+GROUNDNUT-002,groundnut,irrigation,How should I irrigate groundnut during pegging and pod development?,Benchmark category: irrigation; growth stage: pegging,groundnut_production_guide.pdf,9,"Timely irrigation is crucial, especially during 
+flowering, pegging, and pod development stages in case of dry spells. 49",1,,,,,,,,,,,,,,,,,,,,
+GROUNDNUT-003,groundnut,irrigation,What irrigation guidance is available for groundnut during pod filling?,Benchmark category: irrigation; growth stage: pod formation,groundnut_production_guide.pdf,25,"Seed treatment with Imidachloprid @7g/kg of seed reduces 
+the problem of Leaf folder
+Irrigation: Despite it is a rainfed crop in kharif, Supplemental irrigation is required 
+depending on rainfall patterns. Flowering and pod filling stages are the critical stages 
+of irrigation.",1,groundnut_production_guide.pdf,31,"Apply gypsum @ 375 kg/ha for proper development of 
+pods and kernels. Water Management: Pod development stage of groundnut is the most critical for 
+water stress. Farmers should avoid moisture stress at this stage.",2,groundnut_production_guide.pdf,9,"Timely irrigation is crucial, especially during 
+flowering, pegging, and pod development stages in case of dry spells. 49",3,groundnut_production_guide.pdf,31,"In case drought or 
+no rainfall, one irrigation should be given at pod development stage. Bio-fortified Varieties: Girnar-4 & Girnar-5 (Rich in Oleic acid).",4,,,,,,,,
+GROUNDNUT-004,groundnut,fertilizer,When should gypsum be applied to groundnut?,Benchmark category: fertilizer; growth stage: pegging,groundnut_production_technologies_iigr.pdf,16,"20864/ha over basal
+application of entire dose of gypsum in groundnut cultivation
+Technology 5: Integrated nutrient management in rice-groundnut cropping system
+Duration: kharif 2010 to 2012
+●
+●Scientists involved: Dr.",1,groundnut_production_guide.pdf,31,"Apply gypsum @ 375 kg/ha for proper development of 
+pods and kernels. Water Management: Pod development stage of groundnut is the most critical for 
+water stress. Farmers should avoid moisture stress at this stage.",2,groundnut_production_technologies_iigr.pdf,31,"8: Experts discussing importance of gypsum application in groundnut at farmers' led
+Impact: Higher yield of good quality nuts and better net returns
+●
+Technology 10: Nutrient management practice for yield maximization in groundnut
+Duration: kharif 2011 to 2013
+●
+Scientists involved: Dr.",3,groundnut_production_technologies_iigr.pdf,31,"The basal application of 800 kg gypsum/ha is recommended for higher production 
+of bold seeded (HPS) groundnut varieties
+Fig.",4,groundnut_production_technologies_iigr.pdf,31,"19
+through application of gypsum (Fig. 8). Well-powdered gypsum (30 mesh) should 
+be applied to the crop, close to the base of the plant and availability of sufcient 
+moisture is necessary at the time of application of gypsum for its efcient uptake.",5,,,,
+GROUNDNUT-005,groundnut,fertilizer,How can I address calcium deficiency affecting groundnut pods?,Benchmark category: fertilizer; growth stage: pod formation,groundnut_production_technologies_iigr.pdf,23,"It should not be applied along with major nutrient (nitrogen, phosphorus and 
+potassium) supplying fertilizers such as urea, DAP, muriate of potash etc
+Fig.",1,groundnut_production_technologies_iigr.pdf,23,"BS Yenagi
+●
+ 
+● Recommendation domain: Northern transitional zone VIII of Karnataka, rainfed 
+groundnut under medium to deep black soils : Dharwad, Haveri, Gadag, Belgaum 
+ 
+ Existing practice: Application of major nutrients nitrogen, phosphorus and 
+●
+potassium in 25:50-75:25 NPK kg per ha along with farm yard manure @ 7.5 t/ha at 
+the time of sowing (recommended)
+ 
+ Technology description: At reduced recommended basal dose of nitrogen (N), 
+●
+phosphorus (P O ) and potassium (K O) fertilizers to groundnut (i.e., from 100 to 
+2
+5
+2
+85 %), foliar application of starter dose of water soluble grade fertilizer (11:36:24 
+NPK kg per ha + Trace elements) 2% at 30 DAS) + foliar application of booster 
+dose of water soluble grade fertilizer (8:16:39 NPK kg per ha + Trace elements) @ 
+2% at 45 DAS and 60 DAS was found benecial in increasing pod yield of 
+groundnut (Fig.",2,groundnut_production_technologies_iigr.pdf,31,"Among the nutrients nitrogen, phosphorus, potassium,
+calcium and sulphur plays an important role in the nutrition of groundnut crop. Soil
+application of fertilizers lead to losses of nutrients in the form of leaching,
+volatilization and xation affecting the nutrient use efciency. For maximization",3,groundnut_production_technologies_iigr.pdf,45,"25:50:00 NPK kg ha and whole quantity of fertilizers is
+applied at the time of sowing of crop
+Technology description: The mineral nutrition plays key role in production
+●
+maximization of groundnut.",4,groundnut_production_technologies_iigr.pdf,22,"Generally 
+farmers are using low rate of fertilizers as compared to recommended and unaware 
+about application of micronutrient such as iron in groundnut crop. Deciency of 
+micronutrients in groundnut has been reported in groundnut grown in calcareous",5,,,,
+GROUNDNUT-006,groundnut,fertilizer,What nutrient management is recommended for groundnut before sowing?,Benchmark category: fertilizer; growth stage: sowing,groundnut_production_technologies_iigr.pdf,23,"BS Yenagi
+●
+ 
+● Recommendation domain: Northern transitional zone VIII of Karnataka, rainfed 
+groundnut under medium to deep black soils : Dharwad, Haveri, Gadag, Belgaum 
+ 
+ Existing practice: Application of major nutrients nitrogen, phosphorus and 
+●
+potassium in 25:50-75:25 NPK kg per ha along with farm yard manure @ 7.5 t/ha at 
+the time of sowing (recommended)
+ 
+ Technology description: At reduced recommended basal dose of nitrogen (N), 
+●
+phosphorus (P O ) and potassium (K O) fertilizers to groundnut (i.e., from 100 to 
+2
+5
+2
+85 %), foliar application of starter dose of water soluble grade fertilizer (11:36:24 
+NPK kg per ha + Trace elements) 2% at 30 DAS) + foliar application of booster 
+dose of water soluble grade fertilizer (8:16:39 NPK kg per ha + Trace elements) @ 
+2% at 45 DAS and 60 DAS was found benecial in increasing pod yield of 
+groundnut (Fig.",1,groundnut_production_technologies_iigr.pdf,11,"Nutrient management practices for production 
+63-65
+ 
+ 
+ maximization in rabi/summer groundnut
+ 
+ 
+2. Post emergence herbicide for groundnut
+ 
+ 
+3. Seed drill sowing and seed treatment for irrigated 
+ 
+ 
+ groundnut
+ 
+ 
+4. Split application of fertilizers to irrigated groundnut
+ 
+ 
+5.",1,groundnut_production_technologies_iigr.pdf,45,"25:50:00 NPK kg ha and whole quantity of fertilizers is
+applied at the time of sowing of crop
+Technology description: The mineral nutrition plays key role in production
+●
+maximization of groundnut.",2,groundnut_production_technologies_iigr.pdf,9,"Tillage and sowing options for rabi-summer groundnut 48-58
+ 
+ 
+2. Micronutrient management in kharif groundnut
+ 
+ 
+3. Effective weed control in rabi groundnut
+ 
+ 
+4. Nutrient management practices for production 
+ 
+ 
+ maximization of rabi groundnut",2,groundnut_production_technologies_iigr.pdf,22,"BS Yenagi
+●
+ 
+● Recommendation domain: Northern transitional zone VIII of Karnataka, rainfed 
+groundnut under medium to deep black soils: Dharwad, Haveri, Gadag, Belgaum
+ 
+ Existing practice: Application of major nutrients nitrogen, phosphorus and 
+●
+potassium in 25:75:25 kg per ha at the time of sowing (recommended).",3,,,,
+GROUNDNUT-007,groundnut,disease,How do I recognize and manage Tikka leaf spot in groundnut?,Benchmark category: disease; growth stage: vegetative,groundnut_protection_technologies_iigr.pdf,24,"viride @ 4 kg enriched in 250 kg
+ 
+ 
+ FYM/ha at 40 days after sowing and two foliar
+ 
+ 
+ sprays of Tebuconazole 29.5EC @ 1 mL/L,
+ 
+ 
+ starting from initiation of foliar diseases and
+ 
+ 
+ second spray at 15 days interval
+Target pest/disease 
+ : Leaf spots (Early leaf spot and Late leaf spot)
+ 
+ 
+ and Rust
+When and how 
+: ● Seed treatment must be done prior to sowing 
+to apply 
+ ● Furrow application at the time of sowing
+ 
+ ● Broadcasting at 40 days after sowing
+ 
+ ● First foliar spray at the initiation of foliar
+ 
+ 
+diseases followed by second foliar spray at
+ 
+ 
+15-days interval 
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",1,groundnut_protection_technologies_iigr.pdf,29,"INTEGRATED PEST AND DISEASE MANAGEMENT MODULE
+ 
+FOR GROUNDNUT (Karnataka)
+Name of the 
+: IPDM module for insect-pests and diseases of
+technology 
+ groundnut 
+Details of the 
+: Seed treatment with Tebuconazole 2DS @ 1.5
+technology 
+ g/kg seed + Border crop with bajra (3 or 4 rows)
+ 
+ 
+ + Need based foliar spray of Thiodicarb 75WP
+ 
+ 
+ @ 1 g/L between 50-70 days after sowing for
+ 
+ 
+ defoliator pests + Need based foliar spray of
+ 
+ 
+ Hexaconazole 5EC @ 1 mL/L between 50-70
+ 
+ 
+ days after sowing for foliar diseases 
+Target pest/disease 
+ : Insect-pests (Thrips, Leafhoppers, Tobacco
+ 
+ 
+ caterpillar and Leaf miner) and Diseases (Early 
+ 
+ 
+ leaf spot and Late leaf spot, Rust, Stem rot,
+ 
+ 
+ Collar rot and Dry root rot) 
+When and how 
+ : ● Seed treatment to be done prior to sowing 
+to apply 
+ ● Sow bajra in border rows at sowing of
+ 
+ 
+ 
+groundnut 
+ 
+ 
+ ● Foliar sprays between 50-70 days after sowing
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",2,groundnut_protection_technologies_iigr.pdf,24,"Spray volume of water and 
+ 
+ 
+ 
+ required is 500 L/ha
+Technology 
+ 
+: Gujarat, Karnataka and Tamil Nadu 
+recommended for 
+ 
+Technology 
+ 
+: JAU (MORS-Junagadh), UAS-D (MARS-
+validated at 
+ 
+ Dharwad) and TNAU (CRS-Aliyarnagar)
+ 
+ 
+ 
+ centres of AICRP-G
+Technology 
+ 
+: Kharif 2013 to Kharif 2015
+validation period 
+ 
+Technology release 
+: 2016, Annual Group Meeting of AICRP-G 
+year and place 
+ held at JAU, Junagadh
+22
+Tikka (Early and Late 
+leaf spot)
+Leaf spots and Rust affected 
+leaves",3,groundnut_protection_technologies_iigr.pdf,23,"Early leaf spot, Late leaf
+ 
+ 
+ spot, Rust and Alternaria leaf blight 
+When and how 
+: ● Seed treatment must be done prior to
+to apply 
+ 
+sowing 
+ 
+ 
+ ● Foliar sprays at 40 and 65 days after sowing
+ 
+ 
+Note : Spray volume of water required is 500 L/ha
+Technology 
+ 
+: Andhra Pradesh, Maharashtra and Tamil Nadu
+recommended for 
+ 
+Technology 
+ 
+ : ANGRAU (ARS-Kadiri), MPKV (ORS-
+validated at 
+ 
+ Jalgaon) and TNAU (CRS-Aliyarnagar)
+ 
+ 
+ 
+ centres of AICRP-G
+Technology 
+ 
+: Kharif 2016 to Kharif 2018
+validation period 
+Technology release 
+: 2019, Annual Group Meeting of AICRP-G 
+year and place 
+ held at AU, Vishakhapatnam
+21
+Alternaria leaf blight
+Early leaf spot",4,groundnut_production_guide.pdf,31,"Stem rot, collar rot, dry root rot, late leaf spot and rust: Seed treatment with 
+Tebuconazole 2DS @1.5 g/kg of seeds or with Trichoderma sp. @10 g/kg of seed 
+followed by furrow/soil application of Trichoderma viride @ 4 kg enriched in 250 kg 
+FYM/ha.",5,,,,
+GROUNDNUT-008,groundnut,disease,How can collar rot be prevented in groundnut seedlings?,Benchmark category: disease; growth stage: seedling / nursery,groundnut_production_guide.pdf,25,"Integrated disease management: Seed treatment with Thiram at the rate of 4.5g 
+per kg of seed will control fungal diseases like Leaf Blight, Leaf Spot, Seedling Rot, 
+Frog eye spot and Rust.",1,groundnut_production_technologies_iigr.pdf,52,"Seed treatment with DAPG 2 and DAPG 4 reduced stem rot and collar rot
+incidence
+Technology 19: Integrated phosphorus management in groundnut for higher P use
+efciency
+Duration: kharif 2015 to 2017
+●
+Scientists involved: Dr. PM Vaghasia and Dr.",2,groundnut_protection_technologies_iigr.pdf,7,"Likewise, diseases of 
+groundnut with national signicance are leaf spots, rust, Alternaria leaf 
+blight, stem rot, collar rot, dry root rot, aa-root and menace of aatoxin.",3,groundnut_production_technologies_iigr.pdf,52,"Seed treatment with DAPG 4 and DAPG 2 suppressed soil-borne
+fungal diseases like collar rot and stem rot of groundnut as compared to control
+Impact: 1. Pod yield increased (24 to 29%) over non application of bio-inoculants
+●
+2.",4,groundnut_production_technologies_iigr.pdf,77,"● Technology description: Seed treatment with DAPG-4 producing uorescent 
+pseudomonas for reduced incidence of collar rot and root rot diseases
+ 
+● Impact: Reductions in collar rot (60%) and stem rot (31 %) incidence
+Technology 8: Integrated phosphorus management in kharif groundnut.",5,,,,
+GROUNDNUT-009,groundnut,disease,What are the symptoms of rust in groundnut?,Benchmark category: disease; growth stage: vegetative,groundnut_production_guide.pdf,24,"Spray Mancozeb (0.2%) at early crop 
+stages if Blast, Brown Spot, or Rust symptoms appear. Rogue out diseased plants to 
+manage spread and for armyworms, cutworms, and leaf-scraping beetles, apply 
+Thiamethoxam @ 5 g/15 litres of water for effective protection.",1,groundnut_production_guide.pdf,25,"Integrated disease management: Seed treatment with Thiram at the rate of 4.5g 
+per kg of seed will control fungal diseases like Leaf Blight, Leaf Spot, Seedling Rot, 
+Frog eye spot and Rust.",2,groundnut_protection_technologies_iigr.pdf,29,"INTEGRATED PEST AND DISEASE MANAGEMENT MODULE
+ 
+FOR GROUNDNUT (Karnataka)
+Name of the 
+: IPDM module for insect-pests and diseases of
+technology 
+ groundnut 
+Details of the 
+: Seed treatment with Tebuconazole 2DS @ 1.5
+technology 
+ g/kg seed + Border crop with bajra (3 or 4 rows)
+ 
+ 
+ + Need based foliar spray of Thiodicarb 75WP
+ 
+ 
+ @ 1 g/L between 50-70 days after sowing for
+ 
+ 
+ defoliator pests + Need based foliar spray of
+ 
+ 
+ Hexaconazole 5EC @ 1 mL/L between 50-70
+ 
+ 
+ days after sowing for foliar diseases 
+Target pest/disease 
+ : Insect-pests (Thrips, Leafhoppers, Tobacco
+ 
+ 
+ caterpillar and Leaf miner) and Diseases (Early 
+ 
+ 
+ leaf spot and Late leaf spot, Rust, Stem rot,
+ 
+ 
+ Collar rot and Dry root rot) 
+When and how 
+ : ● Seed treatment to be done prior to sowing 
+to apply 
+ ● Sow bajra in border rows at sowing of
+ 
+ 
+ 
+groundnut 
+ 
+ 
+ ● Foliar sprays between 50-70 days after sowing
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",3,groundnut_protection_technologies_iigr.pdf,7,"Likewise, diseases of 
+groundnut with national signicance are leaf spots, rust, Alternaria leaf 
+blight, stem rot, collar rot, dry root rot, aa-root and menace of aatoxin.",4,groundnut_protection_technologies_iigr.pdf,7,"In general, Kharif groundnut faces threats from insects like, tobacco 
+caterpillar, leaf miner, thrips, white grubs and termites; and diseases like, 
+stem rot, leaf spots, rust and PSND/PBND while, Rabi-summer groundnut 
+cultivation is affected by insects like, leafhoppers, aphids and thrips; and 
+Alternaria leaf blight disease.",5,,,,
+GROUNDNUT-010,groundnut,disease,How should stem rot in groundnut be managed?,Benchmark category: disease; growth stage: pod formation,groundnut_production_technologies_iigr.pdf,52,"Seed treatment with DAPG 4 and DAPG 2 suppressed soil-borne
+fungal diseases like collar rot and stem rot of groundnut as compared to control
+Impact: 1. Pod yield increased (24 to 29%) over non application of bio-inoculants
+●
+2.",1,groundnut_protection_technologies_iigr.pdf,7,"Likewise, diseases of 
+groundnut with national signicance are leaf spots, rust, Alternaria leaf 
+blight, stem rot, collar rot, dry root rot, aa-root and menace of aatoxin.",2,groundnut_production_technologies_iigr.pdf,52,"Seed treatment with DAPG 2 and DAPG 4 reduced stem rot and collar rot
+incidence
+Technology 19: Integrated phosphorus management in groundnut for higher P use
+efciency
+Duration: kharif 2015 to 2017
+●
+Scientists involved: Dr. PM Vaghasia and Dr.",3,groundnut_production_technologies_iigr.pdf,77,"● Technology description: Seed treatment with DAPG-4 producing uorescent 
+pseudomonas for reduced incidence of collar rot and root rot diseases
+ 
+● Impact: Reductions in collar rot (60%) and stem rot (31 %) incidence
+Technology 8: Integrated phosphorus management in kharif groundnut.",4,groundnut_protection_technologies_iigr.pdf,7,"In general, Kharif groundnut faces threats from insects like, tobacco 
+caterpillar, leaf miner, thrips, white grubs and termites; and diseases like, 
+stem rot, leaf spots, rust and PSND/PBND while, Rabi-summer groundnut 
+cultivation is affected by insects like, leafhoppers, aphids and thrips; and 
+Alternaria leaf blight disease.",5,,,,
+GROUNDNUT-011,groundnut,pest,How can I monitor and manage groundnut leaf miner?,Benchmark category: pest; growth stage: vegetative,groundnut_protection_technologies_iigr.pdf,12,"Tobacco caterpillar
+ 
+ 
+ (Spodoptera litura), Gram pod borer
+ 
+ 
+ (Helicoverpa armigera) and Leaf miner
+ 
+ 
+ (Aproaerema modicella)
+When and how to apply : ● Foliar spray when, defoliation or mines
+ 
+ 
+ caused by insects exceeds Economic
+ 
+ 
+ Threshold Level (25% defoliation at
+ 
+ 
+ vegetative stage or 5-mines per plant at 30
+ 
+ 
+ days after sowing) 
+ 
+ 
+ ● Need based second foliar spray at 15-days
+ 
+ 
+ interval
+ 
+ Note : Spray volume of water required is 500 L/ha 
+Technology 
+: Andhra Pradesh, Karnataka and Tamil Nadu
+recommended for 
+Technology validated at : ANGRAU (ARS-Kadiri), UAS-R (MARS-
+ 
+ 
+ Raichur) and TNAU (RRS-Vriddhachalam)
+ 
+ 
+ centres of AICRP-G
+Technology validation : Kharif 2016 to Kharif 2018
+period 
+Technology release 
+: 2019, Annual Group Meeting of AICRP-G
+year and place 
+ held at AU, Vishakhapatnam
+Tobacco caterpillar
+ Groundnut leaf miner
+Gram pod borer
+10",1,groundnut_protection_technologies_iigr.pdf,29,"INTEGRATED PEST AND DISEASE MANAGEMENT MODULE
+ 
+FOR GROUNDNUT (Karnataka)
+Name of the 
+: IPDM module for insect-pests and diseases of
+technology 
+ groundnut 
+Details of the 
+: Seed treatment with Tebuconazole 2DS @ 1.5
+technology 
+ g/kg seed + Border crop with bajra (3 or 4 rows)
+ 
+ 
+ + Need based foliar spray of Thiodicarb 75WP
+ 
+ 
+ @ 1 g/L between 50-70 days after sowing for
+ 
+ 
+ defoliator pests + Need based foliar spray of
+ 
+ 
+ Hexaconazole 5EC @ 1 mL/L between 50-70
+ 
+ 
+ days after sowing for foliar diseases 
+Target pest/disease 
+ : Insect-pests (Thrips, Leafhoppers, Tobacco
+ 
+ 
+ caterpillar and Leaf miner) and Diseases (Early 
+ 
+ 
+ leaf spot and Late leaf spot, Rust, Stem rot,
+ 
+ 
+ Collar rot and Dry root rot) 
+When and how 
+ : ● Seed treatment to be done prior to sowing 
+to apply 
+ ● Sow bajra in border rows at sowing of
+ 
+ 
+ 
+groundnut 
+ 
+ 
+ ● Foliar sprays between 50-70 days after sowing
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",2,groundnut_protection_technologies_iigr.pdf,14,"LEAF MINER MANAGEMENT IN GROUNDNUT USING
+ 
+INSECTICIDES (Karnataka and Tamil Nadu)
+Name of the 
+: Insecticides for management of leaf miner in
+technology 
+ groundnut 
+Details of the 
+: Single foliar spray of Profenophos 50EC @
+technology 
+ 1000 mL/ha or Spinosad 45SC @ 150 mL/ha
+ 
+ 
+ or Flubendiamide 39.35SC @ 75-100 mL/ha
+ 
+ 
+ or Quinalphos 25EC @ 1000 mL/ha 
+Target pest/disease 
+: Leaf miner (Aproarema modicella) 
+When and how 
+: Foliar spray when, mines caused by insects
+to apply 
+ exceeds Economic Threshold Level (5-mines
+ 
+ 
+ per plant at 30 days after sowing) 
+ 
+ 
+Note : Spray volume of water required is 500 L/ha
+Technology 
+: Karnataka and Tamil Nadu
+recommended for 
+Technology 
+: 
+ 
+UAS-R (MARS-Raichur) and TNAU (RRS-
+validated at 
+ Vriddhachalam) centres of AICRP-G
+Technology 
+: Rabi-summer 2011 to Kharif 2012
+validation period 
+Technology release 
+: 2013, Annual Group Meeting of AICRP-G 
+year and place 
+ held at JAU, Junagadh
+12
+Leaf miner moth
+Leaf miner pupae
+Leaf miner 
+infested plants",3,groundnut_production_guide.pdf,13,"For plant 
+protection, control Whitefly with Neem powder/oil spray, and manage Little Leaf by 
+removing affected plants and applying Pyriproxyfen spray. For groundnut cultivation, the latest improved variety GG 37 (Bunchy type) is 
+recommended.",4,groundnut_protection_technologies_iigr.pdf,25,"Late leaf spot and Rust
+When and how 
+: ● Seed treatment must be done prior to sowing 
+to apply 
+ ● Foliar sprays at 45 and 60 days after sowing
+ 
+ 
+Note : Spray volume of water required is 500 L/ha.",5,,,,
+GROUNDNUT-012,groundnut,pest,What should I do about tobacco caterpillar in groundnut?,Benchmark category: pest; growth stage: vegetative,groundnut_protection_technologies_iigr.pdf,13,"Tobacco caterpillar
+ 
+ 
+ (Spodoptera litura) and Gram pod borer
+ 
+ 
+ (Helicoverpa armigera)
+When and how 
+: Foliar spray when, defoliation caused by
+to apply 
+ insects exceeds Economic Threshold Level
+ 
+ 
+ (25% defoliation at vegetative stage) 
+ 
+ 
+Note : Spray volume of water required is 500 L/ha
+Technology 
+: Karnataka, Tamil Nadu and Telangana 
+recommended for 
+Technology 
+: UAS-D (MARS-Dharwad), TNAU (RRS-
+validated at 
+ Vriddhachalam) and ANGRAU (RARS-
+ 
+ 
+ Jagtial) centres of AICRP-G
+Technology 
+: Rabi-summer 2011 to Kharif 2012
+validation period 
+Technology release 
+: 
+ 
+2013, Annual Group Meeting of AICRP-G
+year and place 
+ held at JAU, Junagadh
+11
+ Gram pod borer moth
+Defoliated plants
+Tobacco caterpillar moth",1,groundnut_protection_technologies_iigr.pdf,12,"Tobacco caterpillar
+ 
+ 
+ (Spodoptera litura), Gram pod borer
+ 
+ 
+ (Helicoverpa armigera) and Leaf miner
+ 
+ 
+ (Aproaerema modicella)
+When and how to apply : ● Foliar spray when, defoliation or mines
+ 
+ 
+ caused by insects exceeds Economic
+ 
+ 
+ Threshold Level (25% defoliation at
+ 
+ 
+ vegetative stage or 5-mines per plant at 30
+ 
+ 
+ days after sowing) 
+ 
+ 
+ ● Need based second foliar spray at 15-days
+ 
+ 
+ interval
+ 
+ Note : Spray volume of water required is 500 L/ha 
+Technology 
+: Andhra Pradesh, Karnataka and Tamil Nadu
+recommended for 
+Technology validated at : ANGRAU (ARS-Kadiri), UAS-R (MARS-
+ 
+ 
+ Raichur) and TNAU (RRS-Vriddhachalam)
+ 
+ 
+ centres of AICRP-G
+Technology validation : Kharif 2016 to Kharif 2018
+period 
+Technology release 
+: 2019, Annual Group Meeting of AICRP-G
+year and place 
+ held at AU, Vishakhapatnam
+Tobacco caterpillar
+ Groundnut leaf miner
+Gram pod borer
+10",2,groundnut_protection_technologies_iigr.pdf,29,"Spray volume of water and 
+ 
+ 
+ 
+ required is 500 L/ha
+Technology 
+: Karnataka
+recommended for 
+ 
+Technology 
+: UAS-D (MARS-Dharwad) and UAS-R (MARS 
+validated at 
+ -Raichur) centres of AICRP-G
+Technology 
+: Kharif 2016 to Kharif 2018
+validation period 
+Technology release 
+: 2019, Annual Group Meeting of AICRP-G 
+year and place 
+ held at AU, Vishakhapatnam
+27
+Egg mass of Tobacco caterpillar
+Tobacco caterpillar",3,groundnut_protection_technologies_iigr.pdf,7,"Insect-pests of national signicance are tobacco caterpillar, gram pod borer, 
+leaf miner, thrips, leafhoppers, white grubs and bruchids which occur 
+throughout groundnut growing regions.",4,groundnut_protection_technologies_iigr.pdf,29,"INTEGRATED PEST AND DISEASE MANAGEMENT MODULE
+ 
+FOR GROUNDNUT (Karnataka)
+Name of the 
+: IPDM module for insect-pests and diseases of
+technology 
+ groundnut 
+Details of the 
+: Seed treatment with Tebuconazole 2DS @ 1.5
+technology 
+ g/kg seed + Border crop with bajra (3 or 4 rows)
+ 
+ 
+ + Need based foliar spray of Thiodicarb 75WP
+ 
+ 
+ @ 1 g/L between 50-70 days after sowing for
+ 
+ 
+ defoliator pests + Need based foliar spray of
+ 
+ 
+ Hexaconazole 5EC @ 1 mL/L between 50-70
+ 
+ 
+ days after sowing for foliar diseases 
+Target pest/disease 
+ : Insect-pests (Thrips, Leafhoppers, Tobacco
+ 
+ 
+ caterpillar and Leaf miner) and Diseases (Early 
+ 
+ 
+ leaf spot and Late leaf spot, Rust, Stem rot,
+ 
+ 
+ Collar rot and Dry root rot) 
+When and how 
+ : ● Seed treatment to be done prior to sowing 
+to apply 
+ ● Sow bajra in border rows at sowing of
+ 
+ 
+ 
+groundnut 
+ 
+ 
+ ● Foliar sprays between 50-70 days after sowing
+ 
+ 
+Note : Fungicide to be diluted in water appropriately
+ 
+ 
+ 
+ to cover seed coat.",5,,,,
+GROUNDNUT-013,groundnut,pest,How can aphids be managed in groundnut?,Benchmark category: pest; growth stage: vegetative,groundnut_production_guide.pdf,24,"Install yellow sticky traps @ 10 
+traps/ha in the field to manage aphids. Spray Dimethoate 30EC @1ml/litre of 
+water or Imidacloprid 17.8SL @ 0.5ml/litre of water for managing sucking pests.",1,groundnut_protection_technologies_iigr.pdf,9,"Most important defoliator pests of groundnut in India are, tobacco 
+caterpillar, groundnut leaf miner, gram pod borer and red-headed hairy 
+caterpillar Sap-sucking pests namely, aphids, leafhoppers and thrips are 
+major threat to groundnut cultivation.",2,,,,,,,,,,,,,,,,
+GROUNDNUT-014,groundnut,harvesting,How can I tell when groundnut pods are mature?,Benchmark category: harvesting; growth stage: maturity / harvesting,groundnut_production_guide.pdf,34,"Groundnut matures in about 120-130 days and should ideally be sown 
+in the first fortnight of July to ensure harvest by the end of October. Maintain row spacing of 45-50 cm and plant-to-plant spacing of 15-20 cm.",1,groundnut_production_technologies_iigr.pdf,22,"Seed 
+inoculation with PGPRs improved the groundnut yield and yield components viz., 
+-1
+-1
+number of pods plant , dry pod weight plant , shelling per cent, 100 kernel weight 
+and percentage of sound mature kernels and also increased the nodule number and 
+-1
+nodule dry weight plant (Fig. 2).",2,groundnut_production_technologies_iigr.pdf,65,"For konkan
+th
+region, groundnut crop sown on 25 MW (18-24 June) with normal (un-sprouted)
+seeds, while under delayed condition groundnut crop sown with sprouted seed and
+th
+sown on 27 MW (2-7 July) is recommended (Fig. 24).",3,groundnut_production_guide.pdf,5,"ANGRAU blade guntaka (Groundnut Digger) separates 
+groundnut pods from the soil efficiently without wasting time. Built to dig up to 30 
+cm depth and can harvest up to 1 acre per hour.",4,groundnut_production_guide.pdf,31,"Apply gypsum @ 375 kg/ha for proper development of 
+pods and kernels. Water Management: Pod development stage of groundnut is the most critical for 
+water stress. Farmers should avoid moisture stress at this stage.",5,,,,
+GROUNDNUT-015,groundnut,harvesting,When should I harvest groundnut to avoid leaving mature pods in the soil?,Benchmark category: harvesting; growth stage: maturity / harvesting,groundnut_production_guide.pdf,34,"Groundnut matures in about 120-130 days and should ideally be sown 
+in the first fortnight of July to ensure harvest by the end of October. Maintain row spacing of 45-50 cm and plant-to-plant spacing of 15-20 cm.",1,,,,,,,,,,,,,,,,,,,,
+GROUNDNUT-016,groundnut,harvesting,How should groundnut be dried after digging?,Benchmark category: harvesting; growth stage: post-harvest,groundnut_production_guide.pdf,34,"Groundnut matures in about 120-130 days and should ideally be sown 
+in the first fortnight of July to ensure harvest by the end of October. Maintain row spacing of 45-50 cm and plant-to-plant spacing of 15-20 cm.",1,groundnut_production_technologies_iigr.pdf,3,"Published By: 
+Director
+ICAR-Directorate of Groundnut Research 
+Post Box 05, Ivnagar Road, Junagadh-362 001
+Gujarat, India
+Email: director.dgr@icar.gov.in
+Telephone: 0285-2673041 
+Printed At: 
+Art India Offset
+Lohana Vidhyarthi Bhavan
+College Road, Junagadh-362 001
+Phone: +98795 41275
+May-2020",2,groundnut_production_technologies_iigr.pdf,22,"Seed inoculation to be done on the day of sowing 
+and inoculated seeds should be dried under shade only. Fig.",3,groundnut_production_guide.pdf,9,"Soils are shallow to medium black soils, often affected by salinity and 
+alkalinity. Groundnut cultivation begins with deep ploughing the field 2-3 times to achieve a 
+fine tilth up to 25-30 cm depth.",4,groundnut_protection_technologies_iigr.pdf,25,"Late leaf spot and Rust
+When and how 
+: ● Seed treatment must be done prior to sowing 
+to apply 
+ ● Foliar sprays at 45 and 60 days after sowing
+ 
+ 
+Note : Spray volume of water required is 500 L/ha.",5,,,,
+GROUNDNUT-017,groundnut,growth_stage,What should I monitor in groundnut when pegs begin entering the soil?,Benchmark category: growth_stage; growth stage: pegging,groundnut_production_technologies_iigr.pdf,58,"The
+nutrient requirement of groundnut is high especially at pegging and pod
+development stages. The requirement at these stages cannot be fullled merely by
+soil application alone and need to be supplemented through foliar application.",1,groundnut_production_guide.pdf,24,"Keep the groundnut field weed-free for 
+up to 50 days after sowing, as weed pressure is high due to monsoon rains. Timely 
+inter-cultivation and weeding are essential for higher yields. Perform earthing up 
+at 30-35 days after sowing in groundnut to promote pegging and pod 
+development.",2,groundnut_production_technologies_iigr.pdf,26,"As groundnut pods grow underground, therefore the loose 
+and well aerated seed bed is important as loose soil surface is useful for penetration 
+of pegs and development of pods.",3,groundnut_production_technologies_iigr.pdf,30,"Groundnut has the 
+unique characteristic of uptake of both calcium and sulphur by the developing pegs 
+and pods. The critical limits of calcium and sulphur are 2 mg/100 g of soil and 100 
+ppm, respectively in the pod zone (0-15 cm depth of soil).",4,groundnut_production_technologies_iigr.pdf,58,"Groundnut being an unpredictable legume its response to soil
+applied fertilizes is always not optimistic.",5,,,,
+GROUNDNUT-018,groundnut,growth_stage,What seed preparation is recommended before sowing groundnut?,Benchmark category: growth_stage; growth stage: seedling / nursery,groundnut_production_guide.pdf,25,"Groundnut
+For optimal groundnut production, farmers should complete sowing between 15th 
+May and first week of June, using high-yielding varieties like ICGS 76, ICGV 86590, 
+Girnar 4, TS 67 Before sowing, treat seeds with Bavistin (5g/kg seed) for disease 
+prevention and apply Rhizobium + PSB culture for better plant growth.",1,groundnut_production_guide.pdf,7,"Groundnut seeds should be treated with Carbendazim or Mancozeb (2 
+g/kg) and inoculated with Rhizobium and PSB cultures to enhance nitrogen fixation 
+and phosphorus uptake. Use a seed rate of 80-100 kg/ha and maintain 30 x 10 cm 
+spacing for optimal plant population.",2,groundnut_production_technologies_iigr.pdf,42,"SB Patil
+ 
+Recommendation domain: Plateau and assured rainfall zone of Maharashtra
+● 
+ 
+Existing practices: Seed treatment is not followed by farmers at the time of 
+● 
+groundnut sowing
+ 
+Technology description: Application of FP-98/ FP-86 bio inoculants as seed 
+● 
+treatment is recommended for increased summer groundnut yield
+ 
+Impact: 1.",3,groundnut_production_technologies_iigr.pdf,42,"SB Patil
+ 
+Recommendation domain: Plateau and assured rainfall zone of Maharashtra
+● 
+ 
+Existing practices: Seed treatment with P solubilizers is not followed by farmers 
+● 
+at the time of groundnut sowing and application of recommended dose of 
+phosphorus 50 kg/ha is practiced
+ 
+Technology description: Application of 5 t FYM /ha + 50 % P + DGRC 2 as seed 
+● 
+treatment is recommended to improve kharif groundnut yield, and net returns
+ 
+Impact: 1.",4,groundnut_production_technologies_iigr.pdf,28,"Treated seeds with Mancozeb @ 3 g/kg 
+seed + soil application of Trichoderma viride @ 2.5 kg/ha (mixed with FYM) 
+before sowing for reducing plant mortality and incidence of stem rot is 
+recommended for zone III-a of Rajasthan
+ 
+Impact: Technology is very effective in controlling diseases in groundnut and 
+● 
+becoming very popular among the groundnut growers
+Technology 6: Field efcacy of PGPR’s and their agri-formation on groundnut crop
+ 
+ 
+ 
+yield under semi-arid agro-ecosystem
+ 
+Duration: kharif 2007 to 2009
+● 
+ 
+ Scientists involved: 
+●
+Dr.",5,,,,
+GROUNDNUT-019,groundnut,growth_stage,What field care is important for groundnut during flowering?,Benchmark category: growth_stage; growth stage: flowering / reproductive,groundnut_production_guide.pdf,9,"Timely irrigation is crucial, especially during 
+flowering, pegging, and pod development stages in case of dry spells. 49",1,groundnut_production_guide.pdf,30,"OILSEED CROPS 
+Groundnut
+Water Management: Lifesaving irrigation during flowering and seed formation 
+should be given if rainfall is deficient. Spraying with 0.1% thiourea at 25 and 45 DAS 
+can boosts yield under moisture stress. Cluster bean
+or 2 grams of Carbendazim per kilogram of seed.",2,groundnut_production_technologies_iigr.pdf,29,"The weeds are preferred host of several insect –pests, and the vector of
+many important organisms causing diseases in groundnut. For controlling the
+weeds in groundnut, hand weeding is most popular method among the farmers
+which is very expensive, laborious and sometimes damaging to the plants
+Fig.",3,groundnut_production_technologies_iigr.pdf,44,"32
+Existing practice: Groundnut yield depends on several agronomic factors. Weed
+●
+management plays an important role in groundnut production.",4,groundnut_protection_technologies_iigr.pdf,7,"Preface
+Groundnut is an important oilseed-food-feed-fodder crop grown largely 
+under rainfed conditions mainly for livelihood. The crop annually incurs 
+losses amounting to ~ Rs. 238 crores due to biotic stresses from insect-pests 
+and diseases.",5,,,,
+GROUNDNUT-020,groundnut,growth_stage,What should I look for in groundnut as pods develop?,Benchmark category: growth_stage; growth stage: pod formation,groundnut_production_guide.pdf,31,"Apply gypsum @ 375 kg/ha for proper development of 
+pods and kernels. Water Management: Pod development stage of groundnut is the most critical for 
+water stress. Farmers should avoid moisture stress at this stage.",1,groundnut_production_technologies_iigr.pdf,26,"As groundnut pods grow underground, therefore the loose 
+and well aerated seed bed is important as loose soil surface is useful for penetration 
+of pegs and development of pods.",2,groundnut_production_technologies_iigr.pdf,41,"About 30% water saving and 25% higher nutrient use efciency
+● 
+ 
+ 
+ 
+ 
+ 
+with 17-46% higher pod yield over conventional sowing of
+ 
+ 
+ 
+ 
+ 
+groundnut at spacing 30 x 10 cm with 100 % RDF (25:50:00 kg 
+ 
+ 
+ 
+ 
+ 
+NPK/ha)
+ 
+ 
+ 
+ 
+2.",3,groundnut_production_technologies_iigr.pdf,72,"29) 
+ 
+Impact : Pod yield increased (5.9 %) over the non-application of strains
+● 
+Fig. 29: Application of 5 t FYM/ha + 50 kg P O /ha + seed treatment with DGRC 2 and 
+2
+5
+its effect in groundnut",4,groundnut_production_technologies_iigr.pdf,62,"50
+pre-emergence application of pendimethalin @ 1 kg a.i./ha combined with post-
+emergence application of either quizalofop-p-ethyl @ 50 g a.i./ha or imazethapyr @ 
+75 g a.i./ha could be used as alternative method of weed control in rabi groundnut 
+(Fig.",5,,,,
+SOYBEAN-001,soybean,irrigation,When is irrigation most important for soybean during flowering and pod filling?,Benchmark category: irrigation; growth stage: flowering / reproductive,soybean_management_advisory.pdf,24,"ICAR Kharif Agro-Advisory 2025
+Water Management: Flowering and pod formation stage in soybean are the most 
+crtical for water stress, 1-2 irrigations should be applied as per the need. Seed Rate: 80-100 kg/ha. Spacing: Row-to-Row spacing 30-45 cm and plant to plant 10 cm.",1,soybean_management_advisory.pdf,9,"Seeds are treated with 30 g of Captan 80 WP before sowing, and dibbling is 
+done at a spacing of 30 x 10 cm. No intercrop is recommended. Foliar application of 
+20 g urea per litre of water is done at 30 and 60 days after sowing. Irrigation is crucial 
+at flowering and pod development stages.",2,,,,,,,,,,,,,,,,
+SOYBEAN-002,soybean,irrigation,What should I do if soybean is waterlogged after heavy rain?,Benchmark category: irrigation; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,27,"(14) Since soybean is a rainfed crop grown during kharif season, it is sown only
+after the arrival of monsoon. Farmers are advised to sow their crop only after
+100 mm rainfall is received to ensure germination and development of the plant
+till next spell of rains.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,33,"Harvesting and threshing
+(25) Optimum time of harvesting is very important for soybean as it causes yield
+loss due to shattering and seed viability loss due to field weathering. The quality
+of soybean produced is adversely affected due to rains at maturity stage.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,43,"In the event of heavy incidence they also
+damage buds, flowers and young pods resulting in non-pod formation
+situation. Its infestation is found to be more in the areas with less rain coupled
+with high temperature and humidity and causes heavy yield losses.",3,,,,,,,,,,,,
+SOYBEAN-003,soybean,irrigation,How should I manage moisture for soybean during seed filling?,Benchmark category: irrigation; growth stage: grain filling,soybean_management_advisory.pdf,8,"Irrigation should be provided every 8-10 days in red soils and every 10-12 days 
+in black soils, with special attention during sowing, vegetative, and grain filling stages. Weed management includes one intercultivation at 30 DAS and hand weeding at 40 DAS.",1,,,,,,,,,,,,,,,,,,,,
+SOYBEAN-004,soybean,fertilizer,What fertilizer and seed inoculation practices are recommended for soybean?,Benchmark category: fertilizer; growth stage: sowing,soybean_icar_iisr_extension_bulletin_18_2023.pdf,3,"69
+S.No
+Title
+Page No.
+ICAR-Indian Institute of Soybean Research: An introduction
+Soybean: An introduction
+Agronomic package of practices for soybean
+Soil requirement, tillage, use of organic manure
+Harrowing, sowing techniques
+Selection of varieties
+Zone-wise recommended varieties
+Seed germination test
+Seed treatment and inoculation
+Sowing time, spacing and seed rate for soybean
+Manures and fertilizers
+Intercropping in soybean
+Water management
+Harvesting and threshing
+Weed management in soybean
+Management of most important insects
+IPM Strategies Recommended by ICAR-IISR
+Major diseases of soybean& their management
+Strategies to mitigate drought/long dry spells in soybean
+Climate resilient practices for soybean production
+Most important points for soybean cultivation
+Good agricultural practices for soybean
+Technological recommendations of ICAR-IISR/AICRPS
+Extension activities of ICAR-Indian Institute of Soybean Research
+Annexure-1 (Distinguishing characteristics of soybean varieties)
+Annexure-II (List of insecticides having lable claim for soybean
+(June 2022)
+Agri-Business Incubation Centre for Start up in Soybean Sector
+ii",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"In general, for harvesting good soybean yield, it requires
+recommended nutritional dose which can be accordingly tailored after soil
+testing. (19) Farmers are also advised not to mix fertilizers along with seed during
+sowing of soybean. In close contact with fertilizer it gets rotten in the soil.",2,soybean_management_advisory.pdf,24,"Fertilizer Application: Apply 20 kg N, 40 kg PΜOΟ phosphorus and 40 kg KΜO per ha 
+before sowing. If the seeds not inoculated with rhizobium culture than use 40 kg 
+nitrogen per ha.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"Manures and fertilizers 
+(18) Soybean is considered to be moderately exhaustive crop. Balanced
+nutrients application ensures better yield performance of soybean.",4,soybean_management_advisory.pdf,21,"Soyabean
+Integrated nutrient management: Soybean being a leguminous crop does not 
+require high dose of nitrogen, however 20 kg/ha is sufficient for healthy crop stand. A 
+dose of 60 kg P O (SSP) and 30kg K O (MOP) are recommended. FYM @ 5t/ha should 
+2
+5
+2
+also supplement the chemical fertilizers.",5,,,,
+SOYBEAN-005,soybean,fertilizer,What nutrient guidance is available for soybean at flowering?,Benchmark category: fertilizer; growth stage: flowering / reproductive,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"Manures and fertilizers 
+(18) Soybean is considered to be moderately exhaustive crop. Balanced
+nutrients application ensures better yield performance of soybean.",1,soybean_management_advisory.pdf,21,"Soyabean
+Integrated nutrient management: Soybean being a leguminous crop does not 
+require high dose of nitrogen, however 20 kg/ha is sufficient for healthy crop stand. A 
+dose of 60 kg P O (SSP) and 30kg K O (MOP) are recommended. FYM @ 5t/ha should 
+2
+5
+2
+also supplement the chemical fertilizers.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"The
+integration of Farm Yard Manure (5-10 t/ha) or Compost (5 t/ha) or poultry
+manure (2.5 t/ha) along with the basal application of Nitrogen, Phosphorus,
+Potash and Sulphur (as given in Table 3) generally provides balanced nutrition
+for harnessing the yield potential.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"In soybean, use of fertilizers is
+recommended only as basal application. Therefore, farmers are advised not
+to use any fertilizers in standing crop unless being recommended by the
+scientists.",4,soybean_management_advisory.pdf,24,"Fertilizer Application: Apply 20 kg N, 40 kg PΜOΟ phosphorus and 40 kg KΜO per ha 
+before sowing. If the seeds not inoculated with rhizobium culture than use 40 kg 
+nitrogen per ha.",5,,,,
+SOYBEAN-006,soybean,fertilizer,How can I recognize nutrient deficiency in soybean leaves?,Benchmark category: fertilizer; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"Manures and fertilizers 
+(18) Soybean is considered to be moderately exhaustive crop. Balanced
+nutrients application ensures better yield performance of soybean.",1,soybean_management_advisory.pdf,21,"Soyabean
+Integrated nutrient management: Soybean being a leguminous crop does not 
+require high dose of nitrogen, however 20 kg/ha is sufficient for healthy crop stand. A 
+dose of 60 kg P O (SSP) and 30kg K O (MOP) are recommended. FYM @ 5t/ha should 
+2
+5
+2
+also supplement the chemical fertilizers.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"The
+integration of Farm Yard Manure (5-10 t/ha) or Compost (5 t/ha) or poultry
+manure (2.5 t/ha) along with the basal application of Nitrogen, Phosphorus,
+Potash and Sulphur (as given in Table 3) generally provides balanced nutrition
+for harnessing the yield potential.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"In soybean, use of fertilizers is
+recommended only as basal application. Therefore, farmers are advised not
+to use any fertilizers in standing crop unless being recommended by the
+scientists.",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,28,"In general, for harvesting good soybean yield, it requires
+recommended nutritional dose which can be accordingly tailored after soil
+testing. (19) Farmers are also advised not to mix fertilizers along with seed during
+sowing of soybean. In close contact with fertilizer it gets rotten in the soil.",5,,,,
+SOYBEAN-007,soybean,disease,What causes yellow mosaic in soybean and how can it be managed?,Benchmark category: disease; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,52,"YMD caused by Mungbean Yellow Mosaic India Virus (MYMIV) is one of the
+important constraints to soybean in Central India, while Mungbean Yellow Mosaic
+Virus (MYMV) in South India. Initially small yellow patches or spots appear on
+young leaves.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,26,"(11) In areas where Yellow Mosaic Virus and Stem fly are affecting the soybean
+crop every year, farmers are recommended to carry out seed treatment with
+recommended insecticide i.e. Thiamethoxam 30 FS @10 ml/kg of seed or
+Imidacloprid 48 FS@ 1.25 ml/kg seed.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,67,"Resistant to YMV, Soybean
+Crinkle virus (SCV) and alternaria leaf spot (ALS) and bacterial pustule. Resistant / tolerant against pod borer and lepidopteron defoliators. Raj Soya 18 (RVS-18 ) : Semi-determinate, lanceolate leaves, white flower,
+glabrous, black hilum.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,63,"Integrated strategies for the management of White fly/ YMV was
+recommended as follows: Use YMV Resistant Varieties, Treat Seed with
+Thiamethoxam 30 FS @ 10 ml/kg seed, Intercrop with maize, Spray
+Thiamethoxam 25 WG at 25 DAS @ 100 g/ha, Use yellow sticky trap of 12”x10”,
+Spray 0.5% Neem kernel extract at 35 DAS, Spray Imidacloprid 17.8 SL @ 650
+ml/ha at 40-45 DAS, Cultivate virus resistant Moong bean and Urd bean during
+summer., Avoid using Synthetic pyrethroids
+Soybean entry SL 979 (Northern Plan Zone) and MAUS 612 (Southern Zone) have
+been identified.",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,52,"The virus is sap transmitted and
+spread by white fly Bemisia tabaci in semi persistence manner. The YMV has a
+wide host range, which includes pulses and weeds. Farmers are advised to carry
+out seed treatment with Thiamethoxam 30 FS @ 10 mL/kg of seed or
+Imidachloprid 48 FS @ 1.25 mL/kg seed.",5,,,,
+SOYBEAN-008,soybean,disease,How can I identify soybean rust and manage it?,Benchmark category: disease; growth stage: flowering / reproductive,soybean_management_advisory.pdf,21,"Integrated disease management: Seed treatment with Thiram at the rate of 4.5g 
+per kg of seed will control fungal diseases like Leaf Blight, Leaf Spot, Seedling Rot, 
+Frog eye spot and Rust.",1,soybean_management_advisory.pdf,16,"Soybean
+Pokkah boing Disease spray the crop with Mancozeb 75 WP @ 30 g or 
+Carbendazim 50 WP @ 10 g in 10 litre of water. For the management of Rust and 
+Leaf spot diseases spray the crop with Mancozeb 75 WP @ 30 g or Tebuconazole 25 
+EC @ 10 ml in 10 litre water.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,54,"500 ml/ha. 400 ml/ha. 300 g/ha
+
+750 ml/ha.
+1 kg/ha 
+625 ml/ha. 
+500 g/ha.
+Rust
+Rust
+Rust
+Frog eye leaf spot
+Cercospora leaf spot 
+leaf spot & Pod blight
+Anthracnose Pod Blight
+Frog eye leaf spot
+51",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,70,"Shalimar Soybean-1 : Purple flower, leaf shape intermediate, leaf colour
+green, tawny colour dense pubescence on plants and pods. Resistant to root
+rot and rust and moderately resistant to yellow mosaic virus as well as
+alternaria blight.",4,,,,,,,,
+SOYBEAN-009,soybean,disease,What are the signs of charcoal rot in soybean?,Benchmark category: disease; growth stage: grain filling,soybean_management_advisory.pdf,21,"Integrated disease management: Seed treatment with Thiram at the rate of 4.5g 
+per kg of seed will control fungal diseases like Leaf Blight, Leaf Spot, Seedling Rot, 
+Frog eye spot and Rust.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,68,"Highly resistant to YMV and pod blight, resistant to charcoal rot,
+brown spots, purple seed spot, alternaria leaf spot, bacterial pustule, Soybean
+mosaic virus. Resistant to defoliators. 65",2,soybean_management_advisory.pdf,8,"For disease management, Turcicum leaf blight can be controlled 
+with Mancozeb 75 WP at 2.5 g/litre, downy mildew with Metalaxyl + Mancozeb at 2 
+g/litre, and bacterial stalk rot with Copper hydroxide at 2 g/litre. 112",3,,,,,,,,,,,,
+SOYBEAN-010,soybean,disease,How should bacterial pustule be managed in soybean?,Benchmark category: disease; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,26,"(10) Seed treatment is very important operation in soybean considering number
+of fungal, bacterial and viral diseases which causes considerable reduction in
+plant population and thereby yield.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"Most important points for soybean cultivation 
+54",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,68,"Highly resistant to YMV and pod blight, resistant to charcoal rot,
+brown spots, purple seed spot, alternaria leaf spot, bacterial pustule, Soybean
+mosaic virus. Resistant to defoliators. 65",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,73,"Sharma, Principal Scientist (Agri Microbiology) and PI, ABI, Agri Business
+Incubation Centre, ICAR-Indian Institute of Soybean Research (IISR), Khandwa
+Road, Indore-452001, (M.P.), India
+Tel: 0731-2437971; Email:iisr.abi.soybean@gmail.com;dsriprind@gmail.com",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,70,"VL Soya- 99: 
+Him Palam Soya -1 : Released by Govt of Himachal Pradesh)
+Pant Soybean 25 (PS 1556 ) : White flower, tawny pubescence, brown
+hilum. Moderately susceptible to FLS, resistant to YMV and Bacterial
+pustule.",5,,,,
+SOYBEAN-011,soybean,pest,How can soybean semilooper be monitored and managed?,Benchmark category: pest; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,43,"If needed, apply the spray with any one of the recommeded insecticide
+(Table 8). Soybean is infested by a complex of semiloopers. Differing in colour, shape
+and size, the young larvae initially cut small holes on foliage and later on
+completely devour the plants.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,43,"Farmers
+are advised to follow control measures as given below: 
+1. 2. 3. 4. 5. 6. 7. 4.Green Semilooper 
+Gesonia gemma
+Diachrysia orichalcea
+Crysodexis acuta
+(Crysodexis acuta, Diachrysia orichalcea, Gesonia gemma)
+Damage symptoms 
+40",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,72,"10 ml/kg seed
+1.25 ml/kg seed
+1 ltr
+250 g
+150 ml 
+425 ml
+42-62 g
+1500 ml
+1500 g
+250-300 g
+150 ml
+333 ml 
+300 ml
+1500 ml
+1 litre
+450 ml
+250-300 ml
+750 ml
+350 ml
+825-875 ml
+125 ml
+200 ml
+Insect
+Shoot fly (seed dressing) 
+Jassid
+Leaf weevil
+Pod Borer 
+Green Semilooper, Stem Fly and Girdle
+Beetle 
+Green Semilooper, Pod borer, Girdle
+Beetle and Tobacco caterpillar 
+Gram Pod Borer, Tobacco caterpillar,
+Green Semilooper 
+Girdle Beetle and Stem Fly 
+Root Knot Nematode
+Tobacco caterpillar and Green
+Semilooper 
+Defoliators 
+Tobacco caterpillar, Gram Pod Borer,
+Green Semilooper and Stem Fly
+Stem Fly, Green Semilooper
+Leaf Weevil 
+Green Semilooper and Girdle Beetle 
+Tobacco caterpillar
+Girdle Beetle, Green Semilooper and
+Tobacco caterpillar 
+Girdle Beetle 
+Girdle Beetle , Green Semilooper 
+Tobacco caterpillar, Gram Pod Borer and
+Green Semilooper 
+Stem Fly, Green Semilooper and Girdle
+Beetle 
+Leaf worm, Girdle Beetle, Green
+Semilooper, Stem Fly 
+1
+2
+3
+4
+5",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,68,"NRC 132 : India’s first Lypoxygenase-2 free soybean variety Semi determinate,
+Pointed ovate leaves with brown pubescence, spherical medium seed with black
+hilum. Highly resistant to purple seed stain and moderately to pod blight. Resistant
+to tobacco caterpillar, girdle beetle and semilooper.",4,,,,,,,,
+SOYBEAN-012,soybean,pest,What should I do about girdle beetle in soybean?,Benchmark category: pest; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,44,"Use recommended seed rate. Avoid higher plant population as it attracts
+the insect causing heavy infestation. If possible, plant trap crop like Dhaincha on the field boundaries which
+attract the beetle thereby protecting the soybean crop.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,44,"The infested plants / plant parts
+show typical drooping and drying due to girdles made by the female for egg
+laying. Following control measures are suggested for management of this
+insect. 5. Girdle Beetle 
+चक्र भृंग के लक्षण 
+चक्र भृंग का प्रकोप के लक्षण
+चक्र भृंग का लार्वा
+(Obereopsis brevis)
+41",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,45,"Up to 30-45 days, remove the infested plant parts from below the
+girdles to destroyeggs and grubs of girdle beetle. Regular scouting and
+monitoring helps. Light trap: Adult moths of most of the defoliating larvae are nocturnal,
+and are attracted towards light source.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,47,"3
+4
+Insect
+Blue beetle
+Green semilooper
+Tobacco caterpillar
+Gram pod borer
+ETL and Crop Stage
+4 beetle/m row length at 7-10 days old crop stage
+4 larvae/m row length at flowering or 3 larvae/m
+row length at podding
+10 larvae/m row length before flowering
+10 larvae/m row length at pod development
+ Insecticide and quantity of spray solution : Depending upon the crop
+stage, soybean requires 500 lit spray solution per ha with knapsack
+sprayer and 120 lit/ha with power sprayer. Spraying with less quantity
+will not give desired results.
+ Time of spray and use of appropriate nozzle : Insecticides should be
+sprayed in morning or in evening. Hollow cone nozzle is found to be best
+suitable for spray of insecticides which ensure evenly distribution. Also,
+power sprayer as well as boom sprayer are the suitable alternatives for
+both required quantity of water as well as time and labor.
+ Repeating insecticide spray: Insecticides are usually effective for 10-
+15 days. If at all second spray is required, use different insecticide of the
+same category (contact or systemic). This is essential to prevent
+development of insecticide resistance in insects.
+Compatibility of insecticides with herbicides: The most suitable and
+effective combinations of chemical insecticides and post emergence
+herbicides are given in table 7. These combinations can be used at
+recommended doses of individual chemicals according to the prevailing
+conditions of insects and weeds. 
+Precautions to be followed during use of insecticides
+1.
+2.
+3.
+4.
+During last few years, the caterpillares are seen feeding on the floral part of
+soybean. Therefore it is recommended to apply the spray of recommended
+insecticides immediately even during the flowering stage. 
+44",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,69,"Moderately resistant to stem fly, girdle beetle and pest complex. DSb 32 : Semi-determinate, medium thick dark green lanceolate leaves, purple
+flower, light yellow seed, almost glabrous pods. Highly resistant to rust & MR to
+PB(Ct).",5,,,,
+SOYBEAN-013,soybean,pest,How can whitefly be managed in soybean?,Benchmark category: pest; growth stage: vegetative,soybean_management_advisory.pdf,17,"Apply water at branching 
+(30-35 DAS) & flowering (40-45 DAS). follow with hand weeding at 20-25 DAS. Monitor for sucking pests (jassids, aphids, 
+whiteflies); control using imidacloprid 0.3 ml/l or thiamethoxam 0.25 g/l. Further, install 5 pheromone traps per hectare to monitor bollworms.",1,soybean_management_advisory.pdf,2,"Both the nymphs and adults of whitefly suck the sap from the leaves, leading to 
+stunted growth and a decrease in sugar content. To control this insect, spray 
+Fenitrothion 50 EC at 2000 ml/ha at 15-day intervals.",2,,,,,,,,,,,,,,,,
+SOYBEAN-014,soybean,harvesting,How can I tell when soybean pods are ready to harvest?,Benchmark category: harvesting; growth stage: maturity / harvesting,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"To avoid shattering losses, harvest the soybean crop after immediately after
+attaining physiological maturity (turning the pod color to grey/black). The
+harvested crop should be allowed for sun-drying for 2-3 days after which can
+be shifted to threshing floor.",1,soybean_management_advisory.pdf,17,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",2,soybean_management_advisory.pdf,22,"ICAR Kharif Agro-Advisory 2025
+for optimum crop performance. Harvest mature cobs promptly to prevent 
+spoilage. For enhanced yield and soil health, adopt intercropping with soybean, 
+kholar, or other legumes.",3,,,,,,,,,,,,
+SOYBEAN-015,soybean,harvesting,When should I harvest soybean to reduce shattering losses?,Benchmark category: harvesting; growth stage: maturity / harvesting,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"To avoid shattering losses, harvest the soybean crop after immediately after
+attaining physiological maturity (turning the pod color to grey/black). The
+harvested crop should be allowed for sun-drying for 2-3 days after which can
+be shifted to threshing floor.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,59,"Harvest at the right stage of maturity to avoid the losses due to pod shattering. If the produce is to be used for seed purposes, thresh the material at the speed of
+350 to 400 rpm of thresher.",2,soybean_management_advisory.pdf,17,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",3,soybean_management_advisory.pdf,22,"ICAR Kharif Agro-Advisory 2025
+for optimum crop performance. Harvest mature cobs promptly to prevent 
+spoilage. For enhanced yield and soil health, adopt intercropping with soybean, 
+kholar, or other legumes.",4,,,,,,,,
+SOYBEAN-016,soybean,harvesting,How should soybean seed be dried and stored after harvest?,Benchmark category: harvesting; growth stage: post-harvest,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"To avoid shattering losses, harvest the soybean crop after immediately after
+attaining physiological maturity (turning the pod color to grey/black). The
+harvested crop should be allowed for sun-drying for 2-3 days after which can
+be shifted to threshing floor.",1,soybean_management_advisory.pdf,17,"Use plant growth 
+regulators like NAA to minimize flower and boll drop, if observed. Harvest mature, 
+dry bolls; avoid harvesting during or immediately after rain to prevent boll rotting.",2,soybean_management_advisory.pdf,22,"ICAR Kharif Agro-Advisory 2025
+for optimum crop performance. Harvest mature cobs promptly to prevent 
+spoilage. For enhanced yield and soil health, adopt intercropping with soybean, 
+kholar, or other legumes.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,59,"Harvest at the right stage of maturity to avoid the losses due to pod shattering. If the produce is to be used for seed purposes, thresh the material at the speed of
+350 to 400 rpm of thresher.",4,,,,,,,,
+SOYBEAN-017,soybean,growth_stage,What should I monitor in soybean at the V3 growth stage?,Benchmark category: growth_stage; growth stage: vegetative,soybean_icar_iisr_extension_bulletin_18_2023.pdf,34,"Critical growth stages for soybean for moisture management
+Seedling stage
+Flowering stage
+Pod filling stage
+Harvesting and threshing
+Harvest after change in pod color
+Threshing at 350-400 RPM
+31",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,33,"If threshing is to be performed later, the
+harvested soybean should be collected at safe place in order to avoid damage
+from rain/shattering.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,33,"Harvesting and threshing
+(25) Optimum time of harvesting is very important for soybean as it causes yield
+loss due to shattering and seed viability loss due to field weathering. The quality
+of soybean produced is adversely affected due to rains at maturity stage.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"Most important points for soybean cultivation 
+54",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,2,"Extension Bulletin-18
+Revised Edition-2023
+Improved 
+Technologies 
+and 
+Recommendations 
+for
+Maximizing Soybean Productivity 
+ICAR-Indian Institute of Soybean Research
+Khandwa Road, Indore- 452001 (M.P.)
+Directed & Published by
+Dr. K.H.",5,,,,
+SOYBEAN-018,soybean,growth_stage,What field care is important for soybean at first flowering?,Benchmark category: growth_stage; growth stage: flowering / reproductive,soybean_icar_iisr_extension_bulletin_18_2023.pdf,59,"Irrigate fields early in the morning, late in the evening or at night during long dry
+spell at critical stages i.e. seedling, flowering and pod filling. Irrigate the soybean crop before development of soil cracks. Avoid uneven application of water.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,31,"The drought or moisture stress particularly
+during critical growth stages like seedling, flowering and pod filling causes
+significant yield losses in soybean. Considering this, farmers are advised to use
+BBF or Ridge and Furrow methods for soybean planting in order to mitigate such . 28",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,34,"Critical growth stages for soybean for moisture management
+Seedling stage
+Flowering stage
+Pod filling stage
+Harvesting and threshing
+Harvest after change in pod color
+Threshing at 350-400 RPM
+31",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,57,"Most important points for soybean cultivation 
+54",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,26,"(10) Seed treatment is very important operation in soybean considering number
+of fungal, bacterial and viral diseases which causes considerable reduction in
+plant population and thereby yield.",5,,,,
+SOYBEAN-019,soybean,growth_stage,What should I watch for during soybean pod development?,Benchmark category: growth_stage; growth stage: pod formation,soybean_icar_iisr_extension_bulletin_18_2023.pdf,6,"Basic, strategic and adaptive research on soybean for improving productivity
+and quality
+Provide access to information, knowledge and genetic material to develop
+improved technology and enhance soybean production
+Coordination of applied research to develop location specific varieties and
+technologies
+Dissemination of technology and capacity building.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,64,"Dissemination of timely information on soybean using electronic media
+particularly All India Radio & Doordarshan/ Kisan Channel. Dissemination of information on improved soybean production technologies to
+the farmers’ group visited throughout the year.",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,2,"Improved 
+Technologies 
+and
+Recommendations for Maximizing Soybean Productivity. Extension Bulletin No. 18. ICAR-Indian Institute of Soybean
+Research Publication. Pp: 74
+Cover Design
+Dr. D. N. Baraskar, Chief Technical Officer
+i",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,34,"Critical growth stages for soybean for moisture management
+Seedling stage
+Flowering stage
+Pod filling stage
+Harvesting and threshing
+Harvest after change in pod color
+Threshing at 350-400 RPM
+31",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,59,"Irrigate fields early in the morning, late in the evening or at night during long dry
+spell at critical stages i.e. seedling, flowering and pod filling. Irrigate the soybean crop before development of soil cracks. Avoid uneven application of water.",5,,,,
+SOYBEAN-020,soybean,growth_stage,What should I check in soybean during seed filling?,Benchmark category: growth_stage; growth stage: grain filling,soybean_management_advisory.pdf,8,"Irrigation should be provided every 8-10 days in red soils and every 10-12 days 
+in black soils, with special attention during sowing, vegetative, and grain filling stages. Weed management includes one intercultivation at 30 DAS and hand weeding at 40 DAS.",1,soybean_icar_iisr_extension_bulletin_18_2023.pdf,31,"The drought or moisture stress particularly
+during critical growth stages like seedling, flowering and pod filling causes
+significant yield losses in soybean. Considering this, farmers are advised to use
+BBF or Ridge and Furrow methods for soybean planting in order to mitigate such . 28",2,soybean_icar_iisr_extension_bulletin_18_2023.pdf,59,"Irrigate fields early in the morning, late in the evening or at night during long dry
+spell at critical stages i.e. seedling, flowering and pod filling. Irrigate the soybean crop before development of soil cracks. Avoid uneven application of water.",3,soybean_icar_iisr_extension_bulletin_18_2023.pdf,62,"Fertigation or irrigation at all the three critical stages i.e. flowering, pod
+initiation and seed filling was found to be beneficial than flat sowing, therefore
+it is recommended for Eastern and Central zone.",4,soybean_icar_iisr_extension_bulletin_18_2023.pdf,34,"Critical growth stages for soybean for moisture management
+Seedling stage
+Flowering stage
+Pod filling stage
+Harvesting and threshing
+Harvest after change in pod color
+Threshing at 350-400 RPM
+31",5,,,,

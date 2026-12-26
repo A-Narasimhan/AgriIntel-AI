@@ -1,0 +1,24 @@
+{
+  "started_at": "2026-12-17T13:43:53.910393+00:00",
+  "execution_mode": "configured_provider",
+  "configured_provider": "groq",
+  "groq_credential_configured": true,
+  "knowledge_base_vector_count": 4303,
+  "query_count": 35,
+  "completed_query_count": 35,
+  "execution_failure_count": 0,
+  "provider_success_count": 0,
+  "provider_fallback_count": 25,
+  "weather_service_call_count": 11,
+  "intent_mismatch_ids": [
+    "COTTON-04",
+    "GROUNDNUT-05"
+  ],
+  "weather_mismatch_ids": [
+    "MAIZE-05"
+  ],
+  "recommendation_traceability_failures": [
+    "MAIZE-06",
+    "SOYBEAN-02"
+  ]
+}

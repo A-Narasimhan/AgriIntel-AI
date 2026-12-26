@@ -1,6 +1,13 @@
 {
   "description": "Evaluation benchmark queries across 5 target crops for AgriIntel AI",
-  "version": "1.0",
+  "version": "1.1",
+  "methodology_notes": [
+    "No human chunk-level relevance judgments exist yet; expected_topics act as proxy relevance keywords.",
+    "expected_source identifies the primary verified source filename currently indexed in ChromaDB.",
+    "valid_sources (when present) lists all verified indexed source PDFs for that crop that contain supporting topic evidence.",
+    "Category values align with app/services/query_service.py intent labels (e.g., nutrient_management).",
+    "Known corpus limitations: U+03D0 ligature corruption in the 5 ICAR Kharif 2025 PDFs turns 'whitefly' into 'whiteϐly' (SOYBEAN-01) and 'flowering' into 'ϐlowering' (COTTON-03); several exact terms (e.g., magnaporthe oryzae, water tube, cono-weeding, cotton leaf curl virus, square initiation, planofix, square drop, exserohilum turcicum, 60 x 20, pod enlargement) are lexically absent from the currently indexed corpus."
+  ],
   "queries": [
     {
       "id": "RICE-01",
@@ -40,7 +47,8 @@
       "category": "pest",
       "query": "What is the Economic Threshold Level (ETL) and management for Pink Bollworm in cotton?",
       "expected_topics": ["pink bollworm", "etl", "pheromone trap", "chlorantraniliprole", "spinosad"],
-      "expected_source": "cotton_production_and_protection.pdf"
+      "expected_source": "cotton_production_and_protection.pdf",
+      "valid_sources": ["cotton_production_and_protection.pdf", "cotton_cicr_technologies.pdf"]
     },
     {
       "id": "COTTON-02",
@@ -48,7 +56,8 @@
       "category": "disease",
       "query": "How does Cotton Leaf Curl Virus spread and what are the vector control measures?",
       "expected_topics": ["cotton leaf curl virus", "whitefly", "bemisia tabaci", "vector"],
-      "expected_source": "cotton_production_and_protection.pdf"
+      "expected_source": "cotton_cicr_technologies.pdf",
+      "valid_sources": ["cotton_cicr_technologies.pdf", "cotton_production_and_protection.pdf"]
     },
     {
       "id": "COTTON-03",
@@ -85,7 +94,7 @@
     {
       "id": "MAIZE-03",
       "crop": "maize",
-      "category": "nutrient",
+      "category": "nutrient_management",
       "query": "What is the balanced NPK and zinc fertilizer schedule for grain hybrid maize?",
       "expected_topics": ["npk", "urea", "zinc sulphate", "knee-high", "tasseling"],
       "expected_source": "maize_production_and_protection.pdf"
@@ -104,15 +113,17 @@
       "category": "disease",
       "query": "What causes Tikka leaf spot in groundnut and what fungicides control it?",
       "expected_topics": ["tikka", "cercospora", "tebuconazole", "chlorothalonil"],
-      "expected_source": "groundnut_production_guide.pdf"
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": ["groundnut_production_guide.pdf", "groundnut_protection_technologies_iigr.pdf"]
     },
     {
       "id": "GROUNDNUT-02",
       "crop": "groundnut",
-      "category": "nutrient",
+      "category": "nutrient_management",
       "query": "Why and when is agricultural gypsum applied in groundnut fields and at what dosage?",
       "expected_topics": ["gypsum", "calcium", "pegging", "400 kg"],
-      "expected_source": "groundnut_production_guide.pdf"
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": ["groundnut_production_guide.pdf", "groundnut_production_technologies_iigr.pdf"]
     },
     {
       "id": "GROUNDNUT-03",
@@ -120,7 +131,8 @@
       "category": "irrigation",
       "query": "At what growth stages is water stress most damaging to groundnut pod yield?",
       "expected_topics": ["flowering", "pegging", "pod enlargement", "moisture"],
-      "expected_source": "groundnut_production_guide.pdf"
+      "expected_source": "groundnut_production_guide.pdf",
+      "valid_sources": ["groundnut_production_guide.pdf", "groundnut_production_technologies_iigr.pdf"]
     },
     {
       "id": "GROUNDNUT-04",
@@ -128,7 +140,12 @@
       "category": "pest",
       "query": "How to prevent collar rot and soil-borne fungal pathogens during groundnut germination?",
       "expected_topics": ["collar rot", "trichoderma", "aspergillus niger", "seed treatment"],
-      "expected_source": "groundnut_production_guide.pdf"
+      "expected_source": "groundnut_production_technologies_iigr.pdf",
+      "valid_sources": [
+        "groundnut_production_technologies_iigr.pdf",
+        "groundnut_production_guide.pdf",
+        "groundnut_protection_technologies_iigr.pdf"
+      ]
     },
     {
       "id": "SOYBEAN-01",

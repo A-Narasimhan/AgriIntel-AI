@@ -1,0 +1,188 @@
+{
+  "query_count": 100,
+  "baseline_status_counts": {
+    "insufficient": 47,
+    "supported": 43,
+    "partial": 10
+  },
+  "post_fix_status_counts": {
+    "supported": 56,
+    "partial": 10,
+    "insufficient": 34
+  },
+  "status_transitions": {
+    "insufficient->insufficient": 34,
+    "insufficient->supported": 13,
+    "partial->partial": 10,
+    "supported->supported": 43
+  },
+  "baseline_queries_with_final_passages": 86,
+  "post_fix_queries_with_final_passages": 95,
+  "baseline_execution_errors": 0,
+  "post_fix_execution_errors": 0,
+  "baseline_configured_provider_failures": 50,
+  "post_fix_configured_provider_failures": 63,
+  "baseline_other_fallbacks": 3,
+  "post_fix_other_fallbacks": 3,
+  "previously_supported_now_insufficient": [],
+  "previously_insufficient_with_final_passages": [
+    "RICE-001",
+    "RICE-004",
+    "RICE-010",
+    "RICE-012",
+    "RICE-013",
+    "RICE-018",
+    "RICE-019",
+    "RICE-020",
+    "COTTON-001",
+    "COTTON-002",
+    "COTTON-006",
+    "COTTON-007",
+    "COTTON-012",
+    "COTTON-017",
+    "COTTON-019",
+    "COTTON-020",
+    "MAIZE-004",
+    "MAIZE-010",
+    "MAIZE-013",
+    "MAIZE-014",
+    "MAIZE-015",
+    "MAIZE-016",
+    "MAIZE-017",
+    "MAIZE-018",
+    "MAIZE-019",
+    "MAIZE-020",
+    "GROUNDNUT-004",
+    "GROUNDNUT-011",
+    "GROUNDNUT-012",
+    "GROUNDNUT-013",
+    "GROUNDNUT-014",
+    "GROUNDNUT-016",
+    "GROUNDNUT-017",
+    "GROUNDNUT-019",
+    "GROUNDNUT-020",
+    "SOYBEAN-002",
+    "SOYBEAN-010",
+    "SOYBEAN-012",
+    "SOYBEAN-017",
+    "SOYBEAN-018",
+    "SOYBEAN-019",
+    "SOYBEAN-020"
+  ],
+  "previously_insufficient_no_passage_now_has_passage": [
+    "RICE-012",
+    "COTTON-001",
+    "COTTON-002",
+    "COTTON-012",
+    "MAIZE-013",
+    "MAIZE-014",
+    "MAIZE-015",
+    "MAIZE-016",
+    "GROUNDNUT-013"
+  ],
+  "previously_insufficient_now_supported_or_partial": [
+    "RICE-001",
+    "RICE-004",
+    "RICE-012",
+    "COTTON-001",
+    "COTTON-002",
+    "COTTON-006",
+    "MAIZE-004",
+    "MAIZE-013",
+    "MAIZE-014",
+    "MAIZE-015",
+    "MAIZE-016",
+    "GROUNDNUT-013",
+    "SOYBEAN-012"
+  ],
+  "by_crop": {
+    "cotton": {
+      "query_count": 20,
+      "baseline_retrieved": 14,
+      "post_fix_retrieved": 17,
+      "baseline_statuses": {
+        "insufficient": 11,
+        "supported": 7,
+        "partial": 2
+      },
+      "post_fix_statuses": {
+        "supported": 10,
+        "insufficient": 8,
+        "partial": 2
+      },
+      "execution_errors_baseline": 0,
+      "execution_errors_post_fix": 0
+    },
+    "groundnut": {
+      "query_count": 20,
+      "baseline_retrieved": 19,
+      "post_fix_retrieved": 20,
+      "baseline_statuses": {
+        "supported": 9,
+        "insufficient": 9,
+        "partial": 2
+      },
+      "post_fix_statuses": {
+        "supported": 10,
+        "insufficient": 8,
+        "partial": 2
+      },
+      "execution_errors_baseline": 0,
+      "execution_errors_post_fix": 0
+    },
+    "maize": {
+      "query_count": 20,
+      "baseline_retrieved": 14,
+      "post_fix_retrieved": 18,
+      "baseline_statuses": {
+        "supported": 7,
+        "insufficient": 12,
+        "partial": 1
+      },
+      "post_fix_statuses": {
+        "supported": 12,
+        "partial": 1,
+        "insufficient": 7
+      },
+      "execution_errors_baseline": 0,
+      "execution_errors_post_fix": 0
+    },
+    "rice": {
+      "query_count": 20,
+      "baseline_retrieved": 19,
+      "post_fix_retrieved": 20,
+      "baseline_statuses": {
+        "insufficient": 8,
+        "supported": 10,
+        "partial": 2
+      },
+      "post_fix_statuses": {
+        "supported": 13,
+        "partial": 2,
+        "insufficient": 5
+      },
+      "execution_errors_baseline": 0,
+      "execution_errors_post_fix": 0
+    },
+    "soybean": {
+      "query_count": 20,
+      "baseline_retrieved": 20,
+      "post_fix_retrieved": 20,
+      "baseline_statuses": {
+        "supported": 10,
+        "insufficient": 7,
+        "partial": 3
+      },
+      "post_fix_statuses": {
+        "supported": 11,
+        "insufficient": 6,
+        "partial": 3
+      },
+      "execution_errors_baseline": 0,
+      "execution_errors_post_fix": 0
+    }
+  },
+  "relevance_labels_reviewed": 0,
+  "sufficiency_labels_reviewed": 0,
+  "metrics_computed": false
+}

@@ -1,0 +1,116 @@
+{
+  "replay_type": "offline saved-response replay; no provider calls",
+  "queries": 5,
+  "accepted_by_application_guard": 1,
+  "rejected_by_application_guard": 4,
+  "execution_errors": 0,
+  "query_outcomes": [
+    {
+      "query_id": "RICE-01",
+      "accepted": false,
+      "fallback_reason": "Provider response contained claims outside validated evidence.",
+      "rejected_claims": [
+        {
+          "claim": "Reliable supporting information was not found in the curated ICAR knowledge base for this query.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity"
+          ]
+        },
+        {
+          "claim": "Grow blast‑resistant rice varieties.",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Improve field drainage to reduce disease‑favoring moisture.",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Apply the systemic fungicide Propiconazole 25 EC at 500 ml / ha to control blast disease.",
+          "reasons": [
+            "claim_numeric_values_or_units_do_not_match_evidence"
+          ]
+        },
+        {
+          "claim": "Other effective fungicides for blast include Tricyclazole (used in early growth stages when symptoms appear).",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Fungicidal sprays are recommended at four key growth stages to effectively control blast and other rice diseases.",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        }
+      ]
+    },
+    {
+      "query_id": "COTTON-04",
+      "accepted": true,
+      "fallback_reason": null,
+      "rejected_claims": []
+    },
+    {
+      "query_id": "MAIZE-03",
+      "accepted": false,
+      "fallback_reason": "Provider response contained claims outside validated evidence.",
+      "rejected_claims": [
+        {
+          "claim": "Apply irrigation now, because tasseling occurs during the flowering stage, which the ICAR guidance lists as a critical growth stage for water application. ",
+          "reasons": [
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "query_id": "GROUNDNUT-02",
+      "accepted": false,
+      "fallback_reason": "Provider response contained claims outside validated evidence.",
+      "rejected_claims": [
+        {
+          "claim": "Install yellow sticky traps at a density of 10 traps per hectare in the groundnut field to monitor aphid populations. ",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        }
+      ]
+    },
+    {
+      "query_id": "SOYBEAN-05",
+      "accepted": false,
+      "fallback_reason": "Provider response contained claims outside validated evidence.",
+      "rejected_claims": [
+        {
+          "claim": "Readiness sign: Harvest the soybean crop “immediately after attaining physiological maturity (turning the pod color to grey/black)” .",
+          "reasons": [
+            "claim_contains_terms_not_in_a_single_validated_evidence_passage"
+          ]
+        },
+        {
+          "claim": "Additional cue: Harvest at this right stage of maturity “to avoid the losses due to pod shattering” .",
+          "reasons": [
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Timing advice: “Harvest mature cobs promptly to prevent spoilage” .",
+          "reasons": [
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        },
+        {
+          "claim": "Seed‑storage recommendation: Reliable supporting information was not found in the curated ICAR knowledge base for this query.",
+          "reasons": [
+            "claim_changes_or_omits_evidence_polarity",
+            "claim_omits_a_stage_or_condition_qualifier"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "started_at": "2026-12-17T16:44:38.937432+00:00",
+  "execution_mode": "configured_provider",
+  "configured_provider": "groq",
+  "groq_credential_configured": true,
+  "knowledge_base_vector_count": 4303,
+  "query_count": 5,
+  "completed_query_count": 5,
+  "execution_failure_count": 0,
+  "groq_responses_accepted_after_grounding": 0,
+  "groq_responses_rejected_by_grounder": 0,
+  "groq_api_transport_failures": 2,
+  "multi_intent_provider_bypasses": 0,
+  "weather_service_call_count": 0,
+  "weather_network_request_count": 0,
+  "weather_data_available_count": 0,
+  "crop_mismatch_ids": [],
+  "intent_mismatch_ids": [],
+  "location_mismatch_ids": [],
+  "weather_mismatch_ids": [],
+  "recommendation_traceability_failures": []
+}

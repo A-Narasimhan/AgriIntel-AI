@@ -1,0 +1,796 @@
+{
+  "run_type": "actual_local_chromadb_advisory_api_offline_generation_post_fix",
+  "provider_mode": "mock_offline_no_external_llm_calls",
+  "query_count": 40,
+  "supported": 36,
+  "partial": 0,
+  "insufficient": 4,
+  "execution_errors": 0,
+  "human_verified_accuracy": false,
+  "failure_diagnostics": [
+    {
+      "query_id": "RICE-DISEASE",
+      "query": "How do I manage leaf spot in rice?",
+      "crop": "rice",
+      "intent": "disease",
+      "evidence_status": "insufficient",
+      "root_cause": "Corpus passage is mislabeled for crop use: rice metadata/source contains ridge-gourd leaf-spot pesticide advice. The API retrieval stage can still surface it, but the user-owned evidence guard now rejects it. Other retrieved rice passages did not yield a validated leaf-spot management action.",
+      "classification": [
+        "cross-crop corpus contamination",
+        "insufficient validated disease-management evidence"
+      ],
+      "candidate_diagnostic": {
+        "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+        "source": "rice_production_and_protection.pdf",
+        "page": 38,
+        "crop_metadata": "rice",
+        "text": "Powdery Mildew in cucurbits use Hexaconazole 5% EC @1 ml/L as Foliar spray at \ndisease onset. To control leaf spot in ridge gourd, spray 3.5 ml Indofil M-45 in 1 L water.",
+        "crop_guard_accepts": false,
+        "validated_sentences": [],
+        "chemical_dose_match_count": 2,
+        "chemical_formulation_match_count": 1,
+        "chemical_application_match_count": 3,
+        "chemical_details_valid": false
+      },
+      "retrieval_trace": [
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in rice?",
+          "stage": "lexical_candidates",
+          "rank": 9,
+          "final_rank": null,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": null,
+          "score": 9.941015442415647,
+          "score_kind": "bm25",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "primary"
+        },
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in rice?",
+          "stage": "fusion_candidates",
+          "rank": 16,
+          "final_rank": null,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.014492753623188406,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in rice?",
+          "stage": "final_candidates",
+          "rank": 1,
+          "final_rank": 1,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": "Powdery Mildew in cucurbits use Hexaconazole 5% EC @1 ml/L as Foliar spray at \ndisease onset. To control leaf spot in ridge gourd, spray 3.5 ml Indofil M-45 in 1 L water.",
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.014492753623188406,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 1,
+          "filter_decisions": [
+            {
+              "stage": "crop_context",
+              "outcome": "retained",
+              "reason": "Passed the existing crop-context check.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            },
+            {
+              "stage": "intent_filter",
+              "outcome": "retained",
+              "reason": "Passed the existing intent and growth-stage checks.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": "disease"
+            },
+            {
+              "stage": "deduplication",
+              "outcome": "retained",
+              "reason": "Passage was non-empty and distinct.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            },
+            {
+              "stage": "final_selection",
+              "outcome": "retained",
+              "reason": "Selected as final evidence after retrieval filters and ranking.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            }
+          ]
+        },
+        {
+          "attempt": 2,
+          "query_variant": "rice disease symptoms identification prevention management How do I manage leaf spot in rice?",
+          "stage": "lexical_candidates",
+          "rank": 9,
+          "final_rank": null,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": null,
+          "score": 9.941015442415647,
+          "score_kind": "bm25",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "primary"
+        },
+        {
+          "attempt": 2,
+          "query_variant": "rice disease symptoms identification prevention management How do I manage leaf spot in rice?",
+          "stage": "fusion_candidates",
+          "rank": 16,
+          "final_rank": null,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.014492753623188406,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "query_variant": "rice disease symptoms identification prevention management How do I manage leaf spot in rice?",
+          "stage": "final_candidates",
+          "rank": 1,
+          "final_rank": 1,
+          "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+          "source": "rice_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "rice",
+          "page": 38,
+          "text": "Powdery Mildew in cucurbits use Hexaconazole 5% EC @1 ml/L as Foliar spray at \ndisease onset. To control leaf spot in ridge gourd, spray 3.5 ml Indofil M-45 in 1 L water.",
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.014492753623188406,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "filter_decisions": [
+            {
+              "stage": "crop_context",
+              "outcome": "retained",
+              "reason": "Passed the existing crop-context check.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            },
+            {
+              "stage": "intent_filter",
+              "outcome": "retained",
+              "reason": "Passed the existing intent and growth-stage checks.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": "disease"
+            },
+            {
+              "stage": "deduplication",
+              "outcome": "retained",
+              "reason": "Passage was non-empty and distinct.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            },
+            {
+              "stage": "final_selection",
+              "outcome": "retained",
+              "reason": "Selected as final evidence after retrieval filters and ranking.",
+              "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+              "source": "rice_production_and_protection.pdf",
+              "page": 38,
+              "crop_metadata": "rice",
+              "intent": null
+            }
+          ]
+        }
+      ],
+      "required_handoff": "KB/retrieval owner: correct or remove the ridge-gourd passage from rice-tagged evidence and verify a source-backed rice leaf-spot management passage; do not loosen crop isolation."
+    },
+    {
+      "query_id": "COTTON-DISEASE",
+      "query": "How do I manage leaf spot in cotton?",
+      "crop": "cotton",
+      "intent": "disease",
+      "evidence_status": "insufficient",
+      "root_cause": "An indexed Cotton passage at page 11 explicitly names Alternaria leaf spot and says infected plants should be removed, but the retrieval intent filter rejects it: its disease-action vocabulary does not match the query verb ?manage? or the passage inflection ?removed?. The candidate appears in fusion rank 20 but not in final candidates. The LLM-side regression now preserves the nonchemical removal action and still rejects the incompletely specified Mancozeb dose if that passage reaches generation.",
+      "classification": [
+        "relevant candidate rejected by teammate-owned intent filter",
+        "mixed supported nonchemical action and unsafe/incomplete chemical detail"
+      ],
+      "candidate_diagnostic": {
+        "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+        "source": "cotton_production_and_protection.pdf",
+        "page": 11,
+        "crop_metadata": "cotton",
+        "text": "To manage diseases like Alternaria leaf spot or Phyllody, infected plants \nshould be removed and, if necessary, Mancozeb 0.2% should be applied.",
+        "crop_guard_accepts": true,
+        "validated_sentences": [
+          "To manage diseases like Alternaria leaf spot or Phyllody, infected plants should be removed"
+        ],
+        "chemical_formulation_match_count": 0,
+        "chemical_application_match_count": 1,
+        "chemical_details_valid": false,
+        "validator_dose_pattern_matches": 1,
+        "raw_chemical_quantity_mentions": []
+      },
+      "retrieval_trace": [
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in cotton?",
+          "stage": "semantic_candidates",
+          "rank": 12,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 11,
+          "text": null,
+          "score": 0.4634,
+          "score_kind": "cosine_similarity",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "crop_filtered"
+        },
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in cotton?",
+          "stage": "fusion_candidates",
+          "rank": 20,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 11,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.013888888888888888,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 1,
+          "filter_decisions": [
+            {
+              "stage": "lexical_crop_filter",
+              "outcome": "rejected",
+              "reason": "Candidate matched query terms but failed the existing crop-context filter.",
+              "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 11,
+              "crop_metadata": "cotton",
+              "intent": null
+            },
+            {
+              "stage": "crop_context",
+              "outcome": "rejected",
+              "reason": "Failed the existing crop-context check.",
+              "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 11,
+              "crop_metadata": "cotton",
+              "intent": null
+            }
+          ]
+        },
+        {
+          "attempt": 2,
+          "query_variant": "cotton disease symptoms identification prevention management How do I manage leaf spot in cotton?",
+          "stage": "semantic_candidates",
+          "rank": 12,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 11,
+          "text": null,
+          "score": 0.4634,
+          "score_kind": "cosine_similarity",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "crop_filtered"
+        },
+        {
+          "attempt": 2,
+          "query_variant": "cotton disease symptoms identification prevention management How do I manage leaf spot in cotton?",
+          "stage": "fusion_candidates",
+          "rank": 20,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 11,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.013888888888888888,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "filter_decisions": [
+            {
+              "stage": "lexical_crop_filter",
+              "outcome": "rejected",
+              "reason": "Candidate matched query terms but failed the existing crop-context filter.",
+              "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 11,
+              "crop_metadata": "cotton",
+              "intent": null
+            },
+            {
+              "stage": "crop_context",
+              "outcome": "rejected",
+              "reason": "Failed the existing crop-context check.",
+              "chunk_id": "cotton_production_and_protection_p11_c5_c72ddf73",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 11,
+              "crop_metadata": "cotton",
+              "intent": null
+            }
+          ]
+        }
+      ],
+      "required_handoff": "Retrieval owner: make disease-action matching inflection-aware for manage/managed/management and remove/removed, then verify the candidate remains crop-compatible. No retrieval code was changed."
+    },
+    {
+      "query_id": "COTTON-PEST",
+      "query": "How can aphids be managed in cotton?",
+      "crop": "cotton",
+      "intent": "pest",
+      "evidence_status": "insufficient",
+      "root_cause": "The retrieved page 21 sentence bundles three pesticide rate mentions and three formulation mentions across a common-pest group and a separate whitefly recommendation. It contains no explicit application verb, so the chemical validator cannot safely bind one pest-specific dose, formulation, and method to an aphid recommendation and abstains.",
+      "classification": [
+        "compound chemical evidence cannot be safely segmented",
+        "application method is not explicit"
+      ],
+      "candidate_diagnostic": {
+        "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+        "source": "cotton_production_and_protection.pdf",
+        "page": 21,
+        "crop_metadata": "cotton",
+        "text": "Common pests like Jassid, Thrips, Aphids, and Mites are managed with Dimethoate 30 EC \n(10 ml/10 L) or Acetamiprid 20 SP (1.5 g/10 L), while whiteflies are controlled using yellow \nsticky traps (5 per acre) and Dimethoate 30 EC (33 ml/10 L).",
+        "crop_guard_accepts": true,
+        "validated_sentences": [],
+        "chemical_formulation_match_count": 3,
+        "chemical_application_match_count": 0,
+        "chemical_details_valid": false,
+        "validator_dose_pattern_matches": 0,
+        "raw_chemical_quantity_mentions": [
+          "10 ml",
+          "10 L",
+          "1.5 g",
+          "10 L",
+          "33 ml",
+          "10 L"
+        ],
+        "chemical_formulation_matches": [
+          "30 EC",
+          "20 SP",
+          "30 EC"
+        ],
+        "explicit_application_matches": []
+      },
+      "retrieval_trace": [
+        {
+          "attempt": 2,
+          "query_variant": "cotton pest insect monitoring integrated management control How can aphids be managed in cotton?",
+          "stage": "semantic_candidates",
+          "rank": 15,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 21,
+          "text": null,
+          "score": 0.4564,
+          "score_kind": "cosine_similarity",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "crop_filtered"
+        },
+        {
+          "attempt": 2,
+          "query_variant": "cotton pest insect monitoring integrated management control How can aphids be managed in cotton?",
+          "stage": "lexical_candidates",
+          "rank": 18,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 21,
+          "text": null,
+          "score": 7.636742106092833,
+          "score_kind": "bm25",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "primary"
+        },
+        {
+          "attempt": 2,
+          "query_variant": "cotton pest insect monitoring integrated management control How can aphids be managed in cotton?",
+          "stage": "fusion_candidates",
+          "rank": 7,
+          "final_rank": null,
+          "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 21,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.026153846153846153,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "query_variant": "cotton pest insect monitoring integrated management control How can aphids be managed in cotton?",
+          "stage": "final_candidates",
+          "rank": 1,
+          "final_rank": 1,
+          "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+          "source": "cotton_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "cotton",
+          "page": 21,
+          "text": "Common pests like Jassid, Thrips, Aphids, and Mites are managed with Dimethoate 30 EC \n(10 ml/10 L) or Acetamiprid 20 SP (1.5 g/10 L), while whiteflies are controlled using yellow \nsticky traps (5 per acre) and Dimethoate 30 EC (33 ml/10 L).",
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.026153846153846153,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "filter_decisions": [
+            {
+              "stage": "crop_context",
+              "outcome": "retained",
+              "reason": "Passed the existing crop-context check.",
+              "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 21,
+              "crop_metadata": "cotton",
+              "intent": null
+            },
+            {
+              "stage": "intent_filter",
+              "outcome": "retained",
+              "reason": "Passed the existing intent and growth-stage checks.",
+              "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 21,
+              "crop_metadata": "cotton",
+              "intent": "pest"
+            },
+            {
+              "stage": "deduplication",
+              "outcome": "retained",
+              "reason": "Passage was non-empty and distinct.",
+              "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 21,
+              "crop_metadata": "cotton",
+              "intent": null
+            },
+            {
+              "stage": "final_selection",
+              "outcome": "retained",
+              "reason": "Selected as final evidence after retrieval filters and ranking.",
+              "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+              "source": "cotton_production_and_protection.pdf",
+              "page": 21,
+              "crop_metadata": "cotton",
+              "intent": null
+            }
+          ]
+        }
+      ],
+      "required_handoff": "KB owner: provide a source passage that unambiguously maps the aphid control method, product formulation, and rate. Do not infer spray/application method."
+    },
+    {
+      "query_id": "MAIZE-DISEASE",
+      "query": "How do I manage leaf spot in maize?",
+      "crop": "maize",
+      "intent": "disease",
+      "evidence_status": "insufficient",
+      "root_cause": "The retrieved page 27 passage supports Brown leaf spot management by spraying Carbendazim at 1 g/L but does not state a formulation. For the targeted claim, the validator finds one rate and one application verb but zero formulation matches, so it safely rejects the chemical recommendation.",
+      "classification": [
+        "evidence is partially relevant but chemical detail is incomplete",
+        "safe chemical abstention"
+      ],
+      "candidate_diagnostic": {
+        "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+        "source": "maize_production_and_protection.pdf",
+        "page": 27,
+        "crop_metadata": "maize",
+        "text": "In terms of disease \nmanagement, blast is addressed through seed treatment with Carbendazim and \nspraying Tricyclazole 75 WP at 0.6 to 1 g per litre or Propiconazole 25 EC at 1 ml per \nlitre. Brown leaf spot is managed by spraying Carbendazim at 1 g per litre.",
+        "crop_guard_accepts": true,
+        "validated_sentences": [],
+        "chemical_formulation_match_count": 2,
+        "chemical_application_match_count": 3,
+        "chemical_details_valid": false,
+        "validator_dose_pattern_matches": 3,
+        "raw_chemical_quantity_mentions": [
+          "1 g",
+          "1 ml",
+          "1 g"
+        ],
+        "targeted_chemical_claim": "Brown leaf spot is managed by spraying Carbendazim at 1 g per litre.",
+        "targeted_claim_validator_matches": {
+          "dose_pattern_matches": [
+            "1 g per litre"
+          ],
+          "formulation_matches": [],
+          "application_matches": [
+            "spraying"
+          ],
+          "details_valid": false
+        }
+      },
+      "retrieval_trace": [
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in maize?",
+          "stage": "lexical_candidates",
+          "rank": 3,
+          "final_rank": null,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": null,
+          "score": 10.574971291306731,
+          "score_kind": "bm25",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "primary"
+        },
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in maize?",
+          "stage": "fusion_candidates",
+          "rank": 6,
+          "final_rank": null,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.015873015873015872,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 1,
+          "query_variant": "How do I manage leaf spot in maize?",
+          "stage": "final_candidates",
+          "rank": 1,
+          "final_rank": 1,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": "In terms of disease \nmanagement, blast is addressed through seed treatment with Carbendazim and \nspraying Tricyclazole 75 WP at 0.6 to 1 g per litre or Propiconazole 25 EC at 1 ml per \nlitre. Brown leaf spot is managed by spraying Carbendazim at 1 g per litre.",
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.015873015873015872,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 1,
+          "filter_decisions": [
+            {
+              "stage": "crop_context",
+              "outcome": "retained",
+              "reason": "Passed the existing crop-context check.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            },
+            {
+              "stage": "intent_filter",
+              "outcome": "retained",
+              "reason": "Passed the existing intent and growth-stage checks.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": "disease"
+            },
+            {
+              "stage": "deduplication",
+              "outcome": "retained",
+              "reason": "Passage was non-empty and distinct.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            },
+            {
+              "stage": "final_selection",
+              "outcome": "retained",
+              "reason": "Selected as final evidence after retrieval filters and ranking.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            }
+          ]
+        },
+        {
+          "attempt": 2,
+          "query_variant": "maize disease symptoms identification prevention management How do I manage leaf spot in maize?",
+          "stage": "lexical_candidates",
+          "rank": 3,
+          "final_rank": null,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": null,
+          "score": 10.574971291306731,
+          "score_kind": "bm25",
+          "fusion_score": null,
+          "rerank_score": null,
+          "retrieval_pass": "primary"
+        },
+        {
+          "attempt": 2,
+          "query_variant": "maize disease symptoms identification prevention management How do I manage leaf spot in maize?",
+          "stage": "fusion_candidates",
+          "rank": 6,
+          "final_rank": null,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": null,
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.015873015873015872,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "query_variant": "maize disease symptoms identification prevention management How do I manage leaf spot in maize?",
+          "stage": "final_candidates",
+          "rank": 1,
+          "final_rank": 1,
+          "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+          "source": "maize_production_and_protection.pdf",
+          "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+          "crop": "maize",
+          "page": 27,
+          "text": "In terms of disease \nmanagement, blast is addressed through seed treatment with Carbendazim and \nspraying Tricyclazole 75 WP at 0.6 to 1 g per litre or Propiconazole 25 EC at 1 ml per \nlitre. Brown leaf spot is managed by spraying Carbendazim at 1 g per litre.",
+          "score": null,
+          "score_kind": null,
+          "fusion_score": 0.015873015873015872,
+          "rerank_score": null,
+          "retrieval_pass": null
+        },
+        {
+          "attempt": 2,
+          "filter_decisions": [
+            {
+              "stage": "crop_context",
+              "outcome": "retained",
+              "reason": "Passed the existing crop-context check.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            },
+            {
+              "stage": "intent_filter",
+              "outcome": "retained",
+              "reason": "Passed the existing intent and growth-stage checks.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": "disease"
+            },
+            {
+              "stage": "deduplication",
+              "outcome": "retained",
+              "reason": "Passage was non-empty and distinct.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            },
+            {
+              "stage": "final_selection",
+              "outcome": "retained",
+              "reason": "Selected as final evidence after retrieval filters and ranking.",
+              "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+              "source": "maize_production_and_protection.pdf",
+              "page": 27,
+              "crop_metadata": "maize",
+              "intent": null
+            }
+          ]
+        }
+      ],
+      "required_handoff": "KB owner: verify whether the source has an approved formulation and crop-specific label direction for this recommendation; otherwise retain abstention."
+    }
+  ],
+  "limitations": [
+    "Live weather was stubbed; no external weather request was made.",
+    "Evidence status and trace diagnostics are automated; no agronomic expert relevance/accuracy labels were available."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "review_type": "original_pdf_source_context_check",
+  "baseline_artifact": "evaluation/local_kb_validation/post_fix/summary.json",
+  "baseline_scope": {
+    "queries": 40,
+    "crops": ["rice", "cotton", "maize", "groundnut", "soybean"],
+    "execution": "actual_local_chromadb_advisory_api_offline_generation",
+    "supported": 36,
+    "partial": 0,
+    "insufficient": 4,
+    "execution_errors": 0,
+    "human_verified_accuracy": false
+  },
+  "source_reviews": [
+    {
+      "query_id": "RICE-DISEASE",
+      "query": "How do I manage leaf spot in rice?",
+      "source": "rice_production_and_protection.pdf",
+      "page": 38,
+      "chunk_id": "rice_production_and_protection_p38_c6_d13a1251",
+      "indexed_crop": "rice",
+      "pdf_context": "Mixed-crop page; the retrieved leaf-spot recommendation explicitly names ridge gourd, not rice.",
+      "pipeline_finding": "The retrieval trace shows the passage retained through crop and intent filters and selected as final evidence. The LLM crop guard rejects it, so the advisory safely abstains.",
+      "owner": "Akhila - source processing, metadata, and retrieval",
+      "handoff": "Associate crop metadata at page/section level, not from the crop-named duplicate PDF alone. Reindex after verifying original PDF page boundaries. Keep this passage unavailable to rice queries."
+    },
+    {
+      "query_id": "COTTON-DISEASE",
+      "source": "cotton_production_and_protection.pdf",
+      "page": 11,
+      "chunk_id": "cotton_production_and_protection_p11_c5_72ddf73",
+      "indexed_crop": "cotton",
+      "pdf_context": "The original page begins with mixed Gujarat advisory material, including Groundnut/Sesame sections; the leaf-spot passage is not established as Cotton evidence.",
+      "pipeline_finding": "The earlier claim that valid Cotton leaf-spot evidence was excluded by the intent filter is not supported by the original-page context. Do not use this passage for Cotton until its section is verified.",
+      "owner": "Akhila - source processing, metadata, and retrieval",
+      "handoff": "Verify the heading and crop section for this exact chunk, then correct page/section crop metadata or mark it ambiguous. Add a regression that rejects the passage for Cotton unless the source section is verified as Cotton."
+    },
+    {
+      "query_id": "COTTON-PEST",
+      "source": "cotton_production_and_protection.pdf",
+      "page": 21,
+      "chunk_id": "cotton_production_and_protection_p21_c10_1b7906e4",
+      "indexed_crop": "cotton",
+      "pdf_context": "The original page contains a Cotton section and aphid guidance. The cited chemical rates are present, but the passage does not specify an application method.",
+      "pipeline_finding": "Do not infer a spray or other application method. The available passage alone does not support a complete chemical recommendation.",
+      "owner": "Akhila - source processing and retrieval",
+      "handoff": "Search all indexed Cotton documents and sections for an explicit, crop-matched application method. If none exists, preserve safe abstention for chemical treatment and report the missing detail."
+    },
+    {
+      "query_id": "MAIZE-DISEASE",
+      "source": "maize_production_and_protection.pdf",
+      "page": 27,
+      "chunk_id": "maize_production_and_protection_p27_c10_a06723a5",
+      "indexed_crop": "maize",
+      "pdf_context": "The original page is mixed Karnataka/Paddy advisory material; the brown-leaf-spot passage is not established as Maize evidence.",
+      "pipeline_finding": "The passage's Carbendazim rate does not establish a Maize recommendation, and the formulation is absent. Do not fill in either crop attribution or formulation.",
+      "owner": "Akhila - source processing, metadata, and retrieval",
+      "handoff": "Verify the original section and correct page/section crop metadata. Search verified Maize sources for a complete recommendation; retain abstention if formulation and crop applicability remain unsupported."
+    }
+  ],
+  "validation_limitations": [
+    "The 40-query result is a historical pipeline baseline, not a human-verified accuracy score.",
+    "A new local ChromaDB/API evaluation and a full source search across the Cotton PDFs could not be completed in this run because the command environment blocked local proxy access."
+  ]
+}

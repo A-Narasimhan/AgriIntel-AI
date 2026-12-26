@@ -1,0 +1,14 @@
+{
+  "queries": 5,
+  "completed": 5,
+  "execution_errors": 0,
+  "groq_responses_received": 4,
+  "groq_responses_accepted": 1,
+  "groq_grounding_rejections": 3,
+  "groq_http_failures": 1,
+  "grounding_fallbacks": 3,
+  "http_failure_fallbacks": 1,
+  "multi_intent_bypasses": 0,
+  "all_safe_fallback_or_abstention_responses": 4,
+  "no_provider_call_or_pre_provider_abstention": 0
+}

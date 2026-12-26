@@ -1,0 +1,74 @@
+{
+  "run_type": "actual_local_chromadb_advisory_api_offline_generation_post_fix",
+  "provider_mode": "mock_offline_no_external_llm_calls",
+  "collection_count": 4303,
+  "indexed_chunks_by_crop": {
+    "rice": 1056,
+    "cotton": 560,
+    "maize": 889,
+    "groundnut": 1024,
+    "soybean": 774
+  },
+  "query_count": 40,
+  "unique_query_ids": 40,
+  "weather_service_calls": 10,
+  "weather_external_calls": 0,
+  "weather_contexts_available": 0,
+  "crop_summary_by_evidence_status": {
+    "cotton": {
+      "insufficient": 2,
+      "supported": 6
+    },
+    "groundnut": {
+      "supported": 8
+    },
+    "maize": {
+      "insufficient": 1,
+      "supported": 7
+    },
+    "rice": {
+      "insufficient": 1,
+      "supported": 7
+    },
+    "soybean": {
+      "supported": 8
+    }
+  },
+  "category_summary_by_evidence_status": {
+    "cultivation": {
+      "supported": 5
+    },
+    "disease": {
+      "insufficient": 3,
+      "supported": 2
+    },
+    "harvesting": {
+      "supported": 5
+    },
+    "irrigation": {
+      "supported": 5
+    },
+    "nutrient_management": {
+      "supported": 5
+    },
+    "pest": {
+      "supported": 4,
+      "insufficient": 1
+    },
+    "weather": {
+      "supported": 5
+    },
+    "weed": {
+      "supported": 5
+    }
+  },
+  "failure_query_ids": [
+    "RICE-DISEASE",
+    "COTTON-DISEASE",
+    "COTTON-PEST",
+    "MAIZE-DISEASE"
+  ],
+  "error_count": 0,
+  "results_file": "evaluation/local_kb_validation/post_fix/advisory_results.jsonl",
+  "accuracy_note": "Automated evidence-status and source-trace assessment only; not human-verified agronomic accuracy."
+}
