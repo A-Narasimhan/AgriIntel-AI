@@ -36,9 +36,7 @@ from app.services.evidence_validation import (
 )
 
 SOIL_MOISTURE_NOTICE = (
-    "No field soil moisture sensor measurement is available. This decision support "
-    "does not invent or claim measured soil moisture values; verify actual root-zone "
-    "soil moisture directly in the field before irrigating."
+    "Verify root-zone soil moisture in the field before irrigating."
 )
 
 # Explicit weather thresholds used by the decision rules.

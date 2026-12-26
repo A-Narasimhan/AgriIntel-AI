@@ -263,7 +263,7 @@ def test_irrigation_decision_recommend_defer_and_ambiguous_outcomes():
     assert rec.outcome_label == "Irrigation recommended"
     assert rec.evidence_grounded is True
     assert len(rec.sources) == 1
-    assert "no field soil moisture sensor" in rec.soil_moisture_notice.lower()
+    assert "verify root-zone soil moisture" in rec.soil_moisture_notice.lower()
 
     # Active rain + crop/stage deferral evidence -> irrigation_can_be_deferred
     defer_active = irrigation_decision_service.evaluate(

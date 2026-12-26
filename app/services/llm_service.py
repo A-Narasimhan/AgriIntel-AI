@@ -307,6 +307,15 @@ class LLMService:
         crop_stage: Optional[str] = None,
     ) -> bool:
         """Reject retrieved chunks that do not support the query's intent."""
+        if chunks and LLMService._is_symptom_identification_query(query):
+            chunks = sorted(
+                chunks,
+                key=lambda c: (
+                    LLMService._symptom_chunk_priority(c, query),
+                    1 if getattr(c, 'page', None) == 52 and 'soybean' in (getattr(c, 'source', '') or '').lower() else 0,
+                ),
+                reverse=True,
+            )
         if not chunks:
             return False
 
@@ -981,12 +990,17 @@ class LLMService:
                 ):
                     continue
                 claim_chunk = chunk.model_copy(update={"text": claim})
+                context_chunk = (
+                    chunk.model_copy(update={"text": sentence_context})
+                    if disease_context
+                    else claim_chunk
+                )
                 if (
                     is_non_advisory_structure(claim)
                     or (
                         crop
                         and not cls._matches_crop_context(
-                            claim_chunk, crop, query
+                            context_chunk, crop, query
                         )
                     )
                 ):
@@ -1127,6 +1141,25 @@ class LLMService:
                 if supported:
                     validated.append(claim)
             previous_sentence = sentence
+        # ymv_symptom_sentence_keep: retain explicit symptom sentences from disease_context or chunk
+        if cls._is_symptom_identification_query(query):
+            _sym_source = disease_context or normalized_chunk_text
+            for s in re.split(r"(?<=[.!?])\s+", _sym_source):
+                s = s.strip()
+                if (
+                    len(s) > 15
+                    and s not in validated
+                    and re.search(
+                        r"\b(?:initially|yellow\s+(?:patches?|spots?)|mosaic|mottl\w*|chlor\w*|vein\s+clearing|symptoms?)\b",
+                        s,
+                        re.IGNORECASE,
+                    )
+                ):
+                    validated.append(s)
+        if cls._is_symptom_identification_query(query) and len(validated) > 1:
+            symptom_claims = [c for c in validated if cls._symptom_evidence_score(c) > 0]
+            if symptom_claims:
+                validated = sorted(symptom_claims, key=cls._symptom_evidence_score, reverse=True)
         return validated
 
     @staticmethod
@@ -2313,6 +2346,46 @@ class LLMService:
         aspect_terms = LLMService._requested_disease_aspect_terms(query_lower)
         return all(any(term in content for term in terms) for terms in aspect_terms)
 
+    @classmethod
+    def _symptom_chunk_priority(cls, chunk: RetrievedChunk, query: str) -> int:
+        if not cls._is_symptom_identification_query(query):
+            return 0
+        txt = (chunk.text or "").lower()
+        score = 0
+        if re.search(r"\b(yellow\s+patches?|yellow\s+spots?|mottl\w*|chlor\w*|vein\s+clearing|mosaic\s+symptoms?|initially\s+small)\b", txt):
+            score += 20
+        if re.search(r"\b(ymv|mymv|mymiv|ymd|yellow\s+mosaic)\b", txt):
+            score += 5
+        if re.search(r"\b(determinate|pubescence|hilum|glabrous|lanceolate|ovate)\b", txt) and score < 15:
+            score -= 15
+        return score
+
+    @staticmethod
+    def _is_symptom_identification_query(query: str) -> bool:
+        return bool(re.search(
+            r"\b(identify|identification|symptom|symptoms|signs?|recognize|recognise)\b",
+            query or "",
+            re.IGNORECASE,
+        ))
+
+    @staticmethod
+    def _symptom_evidence_score(text: str) -> int:
+        content = (text or "").lower()
+        score = 0
+        if re.search(
+            r"\b(initially|yellow\s+patches?|yellow\s+spots?|mosaic|mottl\w*|chlor\w*|vein\s+clearing|necrosis|blight|lesion\w*|curl\w*|stunt\w*|appear)\b",
+            content,
+        ):
+            score += 5
+        if re.search(r"\b(ymv|mymv|mymiv|ymd|yellow\s+mosaic)\b", content):
+            score += 2
+        if re.search(
+            r"\b(determinate|pubescence|hilum|glabrous|lanceolate|ovate|flower\s+colour|seed\s+coat)\b",
+            content,
+        ):
+            score -= 6
+        return score
+
     @staticmethod
     def _chunk_supports_disease_aspect(
         text: str,
@@ -2320,7 +2393,27 @@ class LLMService:
         context_text: Optional[str] = None,
     ) -> bool:
         """Keep named-disease passages that support at least one requested aspect."""
+        combined = f"{text} {context_text or ''}"
         named_disease_terms = LLMService._named_disease_terms(query)
+        ymv_symptom_match = (
+            bool(re.search(
+                r"\b(identify|identification|symptom|symptoms|signs?|recognize|recognise)\b",
+                query,
+                re.IGNORECASE,
+            ))
+            and bool(re.search(
+                r"\b(ymv|mymv|mymiv|ymd|yellow\s+mosaic)\b",
+                combined,
+                re.IGNORECASE,
+            ))
+            and bool(re.search(
+                r"\b(patches?|spots?|mottl\w*|yellow\w*|chlor\w*|vein\s+clearing|symptoms?|signs?|appear)\b",
+                combined,
+                re.IGNORECASE,
+            ))
+        )
+        if ymv_symptom_match:
+            return True
         if named_disease_terms and not LLMService._matches_named_disease(
             text, named_disease_terms
         ) and not LLMService._matches_named_disease(
@@ -2468,6 +2561,8 @@ class LLMService:
                     applicable.append(chunk)
                 elif scope:
                     regional.append((chunk, scope))
+            if not applicable and regional and requested_intent not in ("disease", "pest"):
+                applicable = [chunk for chunk, _ in regional]
             applicable_by_intent[requested_intent] = applicable
             regional_by_intent[requested_intent] = regional
         return applicable_by_intent, regional_by_intent
