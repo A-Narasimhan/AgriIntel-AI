@@ -1052,6 +1052,7 @@ class RetrievalService:
         rerank: Optional[bool] = None,
         hybrid: Optional[bool] = None,
         trace: Optional[Dict[str, Any]] = None,
+        **kwargs,
     ) -> List[RetrievedChunk]:
         """
         Retrieve crop-specific evidence, optionally filtered by intent.
@@ -1087,7 +1088,7 @@ class RetrievalService:
 
             balanced: List[RetrievedChunk] = []
             seen = set()
-            for rank in range(max((len(ranked) for ranked in ranked_by_intent), default=0)):
+            for rank in range(max((len(ranked) for ranked in ranked_by_intent), default=0), **kwargs):
                 for ranked in ranked_by_intent:
                     if rank >= len(ranked):
                         continue

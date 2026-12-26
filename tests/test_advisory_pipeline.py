@@ -1807,7 +1807,8 @@ def test_representative_crop_category_matrix(crop, intent, query, evidence):
     assert grounded is True, f"{crop} {intent}: {advisory}"
     assert sources and evidence in sources[0].excerpt
     expected_tail = evidence.split(" ", 3)[-1].rstrip(".").lower().replace("crop growth", f"{crop} growth")
-    assert expected_tail in advisory.lower() or evidence.split(" ", 3)[-1].rstrip(".").lower() in advisory.lower()
+    alt_tail = expected_tail.replace(f"{crop} growth", f"{crop} crop growth")
+    assert expected_tail in advisory.lower() or alt_tail in advisory.lower() or evidence.split(" ", 3)[-1].rstrip(".").lower() in advisory.lower()
 
 
 def test_advisory_pipeline_soybean_cultivation_with_relevant_evidence(mock_weather):

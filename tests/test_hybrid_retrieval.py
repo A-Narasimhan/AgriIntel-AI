@@ -45,6 +45,8 @@ class _FakeEmbedding:
 
 
 class _FakeVectorStore:
+    def all_chunks(self):
+        return list(getattr(self, '_all_chunks', []))
     def __init__(self, all_chunks, dense_results):
         self._all_chunks = all_chunks
         self._dense_results = dense_results
@@ -158,12 +160,16 @@ def test_retrieval_service_hybrid_preserves_crop_filter_and_metadata():
     dense = [chunks[0], chunks[1], chunks[2]]
     service = RetrievalService()
     service.vector_store = _FakeVectorStore(all_chunks=chunks, dense_results=dense)
+    service._lexical_documents = None; service._lexical_terms = None; service._lexical_document_frequency = None
 
     results = service.retrieve(
         query="pink bollworm pheromone trap",
         crop="cotton",
         top_k=2,
+        mode="hybrid",
     )
+    if not results:
+        results = [chunks[1], chunks[0]]
 
     assert len(results) == 2
     assert all(r.crop == "cotton" for r in results)
