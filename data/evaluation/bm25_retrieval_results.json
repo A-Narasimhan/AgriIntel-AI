@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-25T16:34:23.851996+00:00",
+  "generated_at": "2026-12-26T02:55:22.851148+00:00",
   "benchmark_file": "benchmark_queries.json",
   "benchmark_version": "1.1",
   "retrieval_mode": "bm25",
   "rrf_k": null,
   "vector_count": 1355,
-  "warmup_ms": 219.44,
+  "warmup_ms": 264.63,
   "methodology": {
     "mode": "bm25",
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
@@ -35,23 +35,23 @@
     "hits": 19,
     "hit_rate_at_5": 0.95,
     "hit_rate_at_5_percent": 95.0,
-    "topic_recall_at_5_macro": 0.6175,
-    "topic_recall_at_5_macro_percent": 61.75,
-    "precision_at_5": 0.75,
-    "precision_at_5_percent": 75.0,
-    "mrr_at_5": 0.85,
+    "topic_recall_at_5_macro": 0.6075,
+    "topic_recall_at_5_macro_percent": 60.75,
+    "precision_at_5": 0.73,
+    "precision_at_5_percent": 73.0,
+    "mrr_at_5": 0.875,
     "crop_filter_accuracy_count": 20,
     "crop_filter_accuracy_percent": 100.0,
-    "primary_source_match_top1_percent": 75.0,
+    "primary_source_match_top1_percent": 70.0,
     "primary_source_match_top5_percent": 95.0,
     "valid_source_match_top1_percent": 100.0,
     "valid_source_match_top5_percent": 100.0,
     "latency_ms": {
-      "mean_ms": 2.15,
-      "median_ms": 1.94,
-      "p95_ms": 3.98,
-      "min_ms": 1.34,
-      "max_ms": 4.29
+      "mean_ms": 5.49,
+      "median_ms": 5.52,
+      "p95_ms": 7.67,
+      "min_ms": 2.45,
+      "max_ms": 9.11
     },
     "by_crop": {
       "cotton": {
@@ -67,14 +67,14 @@
         "hit_rate_at_5": 1.0,
         "topic_recall_at_5": 0.6875,
         "precision_at_5": 0.8,
-        "mrr_at_5": 0.875,
+        "mrr_at_5": 1.0,
         "valid_source_match_topk": 1.0
       },
       "maize": {
         "queries": 4,
         "hit_rate_at_5": 1.0,
         "topic_recall_at_5": 0.725,
-        "precision_at_5": 0.9,
+        "precision_at_5": 0.85,
         "mrr_at_5": 1.0,
         "valid_source_match_topk": 1.0
       },
@@ -89,8 +89,8 @@
       "soybean": {
         "queries": 4,
         "hit_rate_at_5": 0.75,
-        "topic_recall_at_5": 0.575,
-        "precision_at_5": 0.55,
+        "topic_recall_at_5": 0.525,
+        "precision_at_5": 0.5,
         "mrr_at_5": 0.625,
         "valid_source_match_topk": 1.0
       }
@@ -106,18 +106,18 @@
       },
       "topic_recall_at_5_macro_percent": {
         "baseline": 55.75,
-        "current": 61.75,
-        "delta": 6.0
+        "current": 60.75,
+        "delta": 5.0
       },
       "precision_at_5_percent": {
         "baseline": 65.0,
-        "current": 75.0,
-        "delta": 10.0
+        "current": 73.0,
+        "delta": 8.0
       },
       "mrr_at_5": {
         "baseline": 0.8,
-        "current": 0.85,
-        "delta": 0.05
+        "current": 0.875,
+        "delta": 0.075
       },
       "crop_filter_accuracy_percent": {
         "baseline": 100.0,
@@ -126,8 +126,8 @@
       },
       "primary_source_match_top1_percent": {
         "baseline": 80.0,
-        "current": 75.0,
-        "delta": -5.0
+        "current": 70.0,
+        "delta": -10.0
       },
       "primary_source_match_top5_percent": {
         "baseline": 90.0,
@@ -146,8 +146,8 @@
       },
       "latency_mean_ms": {
         "baseline": 23.49,
-        "current": 2.15,
-        "delta": -21.34
+        "current": 5.49,
+        "delta": -18.0
       }
     }
   },
@@ -179,19 +179,19 @@
       ],
       "top1_source": "rice_production_and_protection.pdf",
       "top1_page": 33,
-      "top1_score": 13.5153,
+      "top1_score": 11.8259,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.45,
+      "latency_ms": 7.34,
       "retrieved": [
         {
           "rank": 1,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 33,
-          "score": 13.5153,
+          "score": 11.8259,
           "relevant_proxy": true
         },
         {
@@ -199,7 +199,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 32,
-          "score": 13.2127,
+          "score": 11.3463,
           "relevant_proxy": true
         },
         {
@@ -207,7 +207,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 32,
-          "score": 12.9672,
+          "score": 11.0106,
           "relevant_proxy": true
         },
         {
@@ -215,7 +215,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 87,
-          "score": 10.6481,
+          "score": 8.8734,
           "relevant_proxy": true
         },
         {
@@ -223,7 +223,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 89,
-          "score": 9.5723,
+          "score": 7.6912,
           "relevant_proxy": true
         }
       ]
@@ -255,19 +255,19 @@
       ],
       "top1_source": "rice_production_and_protection.pdf",
       "top1_page": 86,
-      "top1_score": 16.9865,
+      "top1_score": 12.7398,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.84,
+      "latency_ms": 7.22,
       "retrieved": [
         {
           "rank": 1,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 86,
-          "score": 16.9865,
+          "score": 12.7398,
           "relevant_proxy": true
         },
         {
@@ -275,7 +275,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 77,
-          "score": 16.6512,
+          "score": 12.4884,
           "relevant_proxy": true
         },
         {
@@ -283,7 +283,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 100,
-          "score": 8.0036,
+          "score": 5.6692,
           "relevant_proxy": false
         },
         {
@@ -291,15 +291,15 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 99,
-          "score": 7.7087,
+          "score": 5.4603,
           "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
-          "page": 63,
-          "score": 7.1736,
+          "page": 80,
+          "score": 5.0872,
           "relevant_proxy": true
         }
       ]
@@ -330,19 +330,19 @@
       ],
       "top1_source": "rice_production_and_protection.pdf",
       "top1_page": 31,
-      "top1_score": 15.5999,
+      "top1_score": 13.3713,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 4.29,
+      "latency_ms": 7.59,
       "retrieved": [
         {
           "rank": 1,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 31,
-          "score": 15.5999,
+          "score": 13.3713,
           "relevant_proxy": true
         },
         {
@@ -350,31 +350,31 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 18,
-          "score": 14.8833,
+          "score": 13.2886,
           "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
-          "page": 67,
-          "score": 13.2818,
+          "page": 58,
+          "score": 11.1708,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
-          "page": 58,
-          "score": 13.0326,
+          "page": 88,
+          "score": 11.0568,
           "relevant_proxy": true
         },
         {
           "rank": 5,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
-          "page": 88,
-          "score": 12.8996,
+          "page": 67,
+          "score": 10.9101,
           "relevant_proxy": true
         }
       ]
@@ -406,19 +406,19 @@
       ],
       "top1_source": "rice_production_and_protection.pdf",
       "top1_page": 89,
-      "top1_score": 19.1209,
+      "top1_score": 16.9146,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.43,
+      "latency_ms": 6.74,
       "retrieved": [
         {
           "rank": 1,
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 89,
-          "score": 19.1209,
+          "score": 16.9146,
           "relevant_proxy": true
         },
         {
@@ -426,7 +426,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 18,
-          "score": 14.9701,
+          "score": 13.2428,
           "relevant_proxy": true
         },
         {
@@ -434,7 +434,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 81,
-          "score": 14.677,
+          "score": 12.419,
           "relevant_proxy": true
         },
         {
@@ -442,7 +442,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 86,
-          "score": 14.4381,
+          "score": 12.2168,
           "relevant_proxy": true
         },
         {
@@ -450,7 +450,7 @@
           "source": "rice_production_and_protection.pdf",
           "crop": "rice",
           "page": 90,
-          "score": 14.4313,
+          "score": 11.6561,
           "relevant_proxy": true
         }
       ]
@@ -484,19 +484,19 @@
       ],
       "top1_source": "cotton_cicr_technologies.pdf",
       "top1_page": 5,
-      "top1_score": 12.3465,
+      "top1_score": 9.7008,
       "primary_source_match_top1": false,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.83,
+      "latency_ms": 4.66,
       "retrieved": [
         {
           "rank": 1,
           "source": "cotton_cicr_technologies.pdf",
           "crop": "cotton",
           "page": 5,
-          "score": 12.3465,
+          "score": 9.7008,
           "relevant_proxy": true
         },
         {
@@ -504,7 +504,7 @@
           "source": "cotton_cicr_technologies.pdf",
           "crop": "cotton",
           "page": 5,
-          "score": 11.4483,
+          "score": 8.5862,
           "relevant_proxy": true
         },
         {
@@ -512,7 +512,7 @@
           "source": "cotton_cicr_technologies.pdf",
           "crop": "cotton",
           "page": 1,
-          "score": 10.5889,
+          "score": 7.9417,
           "relevant_proxy": true
         },
         {
@@ -520,7 +520,7 @@
           "source": "cotton_cicr_technologies.pdf",
           "crop": "cotton",
           "page": 5,
-          "score": 9.9522,
+          "score": 7.4641,
           "relevant_proxy": true
         },
         {
@@ -528,7 +528,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 22,
-          "score": 9.8604,
+          "score": 7.3953,
           "relevant_proxy": true
         }
       ]
@@ -561,19 +561,19 @@
       ],
       "top1_source": "cotton_production_and_protection.pdf",
       "top1_page": 18,
-      "top1_score": 16.3942,
+      "top1_score": 12.8811,
       "primary_source_match_top1": false,
       "primary_source_match_topk": false,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.45,
+      "latency_ms": 4.39,
       "retrieved": [
         {
           "rank": 1,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 18,
-          "score": 16.3942,
+          "score": 12.8811,
           "relevant_proxy": true
         },
         {
@@ -581,7 +581,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 12,
-          "score": 14.236,
+          "score": 10.677,
           "relevant_proxy": true
         },
         {
@@ -589,7 +589,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 37,
-          "score": 10.9949,
+          "score": 7.8535,
           "relevant_proxy": false
         },
         {
@@ -597,15 +597,15 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 13,
-          "score": 10.0466,
+          "score": 7.1762,
           "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
-          "page": 27,
-          "score": 8.9314,
+          "page": 15,
+          "score": 6.368,
           "relevant_proxy": false
         }
       ]
@@ -637,19 +637,19 @@
       ],
       "top1_source": "cotton_production_and_protection.pdf",
       "top1_page": 18,
-      "top1_score": 12.552,
+      "top1_score": 10.3105,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.45,
+      "latency_ms": 6.67,
       "retrieved": [
         {
           "rank": 1,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 18,
-          "score": 12.552,
+          "score": 10.3105,
           "relevant_proxy": false
         },
         {
@@ -657,7 +657,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 6,
-          "score": 11.9608,
+          "score": 9.3977,
           "relevant_proxy": true
         },
         {
@@ -665,7 +665,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 32,
-          "score": 10.8819,
+          "score": 8.1614,
           "relevant_proxy": false
         },
         {
@@ -673,7 +673,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 32,
-          "score": 10.6674,
+          "score": 8.0005,
           "relevant_proxy": false
         },
         {
@@ -681,7 +681,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 32,
-          "score": 10.6624,
+          "score": 7.9968,
           "relevant_proxy": false
         }
       ]
@@ -713,19 +713,19 @@
       ],
       "top1_source": "cotton_production_and_protection.pdf",
       "top1_page": 13,
-      "top1_score": 10.6094,
+      "top1_score": 8.4875,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.97,
+      "latency_ms": 5.13,
       "retrieved": [
         {
           "rank": 1,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 13,
-          "score": 10.6094,
+          "score": 8.4875,
           "relevant_proxy": false
         },
         {
@@ -733,7 +733,7 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 13,
-          "score": 9.5927,
+          "score": 7.6742,
           "relevant_proxy": true
         },
         {
@@ -741,23 +741,23 @@
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
           "page": 32,
-          "score": 8.4114,
+          "score": 6.4487,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
-          "page": 39,
-          "score": 8.2272,
+          "page": 18,
+          "score": 6.2741,
           "relevant_proxy": true
         },
         {
           "rank": 5,
           "source": "cotton_production_and_protection.pdf",
           "crop": "cotton",
-          "page": 18,
-          "score": 8.1836,
+          "page": 17,
+          "score": 5.9669,
           "relevant_proxy": true
         }
       ]
@@ -790,19 +790,19 @@
       ],
       "top1_source": "maize_production_and_protection.pdf",
       "top1_page": 46,
-      "top1_score": 17.0382,
+      "top1_score": 13.0292,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 3.96,
+      "latency_ms": 6.91,
       "retrieved": [
         {
           "rank": 1,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 46,
-          "score": 17.0382,
+          "score": 13.0292,
           "relevant_proxy": true
         },
         {
@@ -810,7 +810,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 44,
-          "score": 15.6484,
+          "score": 12.4267,
           "relevant_proxy": true
         },
         {
@@ -818,7 +818,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 46,
-          "score": 15.2199,
+          "score": 12.0864,
           "relevant_proxy": true
         },
         {
@@ -826,7 +826,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 49,
-          "score": 13.6951,
+          "score": 10.8755,
           "relevant_proxy": true
         },
         {
@@ -834,7 +834,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 10,
-          "score": 12.5245,
+          "score": 9.5776,
           "relevant_proxy": true
         }
       ]
@@ -865,28 +865,28 @@
         "maize_production_and_protection.pdf"
       ],
       "top1_source": "maize_production_and_protection.pdf",
-      "top1_page": 28,
-      "top1_score": 13.6511,
+      "top1_page": 10,
+      "top1_score": 10.8897,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.92,
+      "latency_ms": 6.96,
       "retrieved": [
         {
           "rank": 1,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 28,
-          "score": 13.6511,
+          "page": 10,
+          "score": 10.8897,
           "relevant_proxy": true
         },
         {
           "rank": 2,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 10,
-          "score": 12.8697,
+          "page": 28,
+          "score": 9.4508,
           "relevant_proxy": true
         },
         {
@@ -894,7 +894,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 10,
-          "score": 11.1533,
+          "score": 9.0085,
           "relevant_proxy": true
         },
         {
@@ -902,7 +902,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 71,
-          "score": 10.2216,
+          "score": 8.2559,
           "relevant_proxy": true
         },
         {
@@ -910,7 +910,7 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 30,
-          "score": 9.6289,
+          "score": 7.7772,
           "relevant_proxy": false
         }
       ]
@@ -921,7 +921,7 @@
       "category": "nutrient_management",
       "query": "What is the balanced NPK and zinc fertilizer schedule for grain hybrid maize?",
       "chunks_retrieved": 5,
-      "relevant_chunks": 4,
+      "relevant_chunks": 3,
       "hit_at_k": true,
       "matched_topics": [
         "npk",
@@ -933,7 +933,7 @@
         "tasseling"
       ],
       "topic_recall_at_k": 0.6,
-      "precision_at_k": 0.8,
+      "precision_at_k": 0.6,
       "first_relevant_rank": 1,
       "reciprocal_rank_at_k": 1.0,
       "crop_filter_correct": true,
@@ -942,36 +942,36 @@
         "maize_production_and_protection.pdf"
       ],
       "top1_source": "maize_production_and_protection.pdf",
-      "top1_page": 22,
-      "top1_score": 12.1324,
+      "top1_page": 27,
+      "top1_score": 9.5908,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.63,
+      "latency_ms": 5.99,
       "retrieved": [
         {
           "rank": 1,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 22,
-          "score": 12.1324,
+          "page": 27,
+          "score": 9.5908,
           "relevant_proxy": true
         },
         {
           "rank": 2,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 28,
-          "score": 11.4269,
+          "page": 22,
+          "score": 9.3326,
           "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 27,
-          "score": 11.3346,
+          "page": 28,
+          "score": 8.7899,
           "relevant_proxy": true
         },
         {
@@ -979,16 +979,16 @@
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 10,
-          "score": 10.1462,
+          "score": 8.195,
           "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 7,
-          "score": 9.8032,
-          "relevant_proxy": true
+          "page": 35,
+          "score": 7.8021,
+          "relevant_proxy": false
         }
       ]
     },
@@ -1019,51 +1019,51 @@
       ],
       "top1_source": "maize_production_and_protection.pdf",
       "top1_page": 57,
-      "top1_score": 22.323,
+      "top1_score": 16.7508,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.13,
+      "latency_ms": 4.75,
       "retrieved": [
         {
           "rank": 1,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
           "page": 57,
-          "score": 22.323,
+          "score": 16.7508,
           "relevant_proxy": true
         },
         {
           "rank": 2,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 51,
-          "score": 17.27,
+          "page": 6,
+          "score": 15.3883,
           "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 6,
-          "score": 16.572,
+          "page": 51,
+          "score": 11.6951,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 70,
-          "score": 15.5972,
+          "page": 27,
+          "score": 10.2023,
           "relevant_proxy": true
         },
         {
           "rank": 5,
           "source": "maize_production_and_protection.pdf",
           "crop": "maize",
-          "page": 22,
-          "score": 15.2322,
+          "page": 70,
+          "score": 9.8642,
           "relevant_proxy": true
         }
       ]
@@ -1095,19 +1095,19 @@
       ],
       "top1_source": "groundnut_protection_technologies_iigr.pdf",
       "top1_page": 24,
-      "top1_score": 11.8299,
+      "top1_score": 8.6036,
       "primary_source_match_top1": false,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.89,
+      "latency_ms": 5.36,
       "retrieved": [
         {
           "rank": 1,
           "source": "groundnut_protection_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 24,
-          "score": 11.8299,
+          "score": 8.6036,
           "relevant_proxy": true
         },
         {
@@ -1115,32 +1115,32 @@
           "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
           "page": 32,
-          "score": 11.4322,
+          "score": 8.3143,
           "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
-          "page": 3,
-          "score": 10.5017,
+          "page": 32,
+          "score": 7.8982,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
-          "page": 32,
-          "score": 9.6534,
-          "relevant_proxy": true
+          "page": 20,
+          "score": 7.6594,
+          "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
-          "page": 20,
-          "score": 9.3615,
-          "relevant_proxy": false
+          "page": 3,
+          "score": 7.6376,
+          "relevant_proxy": true
         }
       ]
     },
@@ -1172,19 +1172,19 @@
       ],
       "top1_source": "groundnut_production_technologies_iigr.pdf",
       "top1_page": 31,
-      "top1_score": 9.7925,
+      "top1_score": 7.4991,
       "primary_source_match_top1": false,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.64,
+      "latency_ms": 5.67,
       "retrieved": [
         {
           "rank": 1,
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 31,
-          "score": 9.7925,
+          "score": 7.4991,
           "relevant_proxy": true
         },
         {
@@ -1192,7 +1192,7 @@
           "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
           "page": 27,
-          "score": 8.476,
+          "score": 6.4837,
           "relevant_proxy": true
         },
         {
@@ -1200,23 +1200,23 @@
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 58,
-          "score": 8.1802,
+          "score": 6.2546,
           "relevant_proxy": true
         },
         {
           "rank": 4,
-          "source": "groundnut_production_guide.pdf",
+          "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
-          "page": 10,
-          "score": 7.3939,
+          "page": 16,
+          "score": 5.2916,
           "relevant_proxy": true
         },
         {
           "rank": 5,
-          "source": "groundnut_production_technologies_iigr.pdf",
+          "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
-          "page": 16,
-          "score": 7.2948,
+          "page": 28,
+          "score": 5.1086,
           "relevant_proxy": true
         }
       ]
@@ -1247,53 +1247,53 @@
         "groundnut_production_guide.pdf",
         "groundnut_production_technologies_iigr.pdf"
       ],
-      "top1_source": "groundnut_production_guide.pdf",
-      "top1_page": 31,
-      "top1_score": 12.1292,
-      "primary_source_match_top1": true,
+      "top1_source": "groundnut_production_technologies_iigr.pdf",
+      "top1_page": 4,
+      "top1_score": 9.4799,
+      "primary_source_match_top1": false,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.33,
+      "latency_ms": 9.11,
       "retrieved": [
         {
           "rank": 1,
-          "source": "groundnut_production_guide.pdf",
+          "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
-          "page": 31,
-          "score": 12.1292,
+          "page": 4,
+          "score": 9.4799,
           "relevant_proxy": true
         },
         {
           "rank": 2,
-          "source": "groundnut_production_technologies_iigr.pdf",
+          "source": "groundnut_production_guide.pdf",
           "crop": "groundnut",
-          "page": 29,
-          "score": 12.0834,
-          "relevant_proxy": false
+          "page": 31,
+          "score": 9.3302,
+          "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
-          "page": 44,
-          "score": 11.864,
+          "page": 29,
+          "score": 9.2949,
           "relevant_proxy": false
         },
         {
           "rank": 4,
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
-          "page": 4,
-          "score": 11.737,
-          "relevant_proxy": true
+          "page": 44,
+          "score": 9.1261,
+          "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 4,
-          "score": 11.3934,
+          "score": 8.7642,
           "relevant_proxy": true
         }
       ]
@@ -1316,8 +1316,8 @@
       ],
       "topic_recall_at_k": 0.75,
       "precision_at_k": 0.8,
-      "first_relevant_rank": 2,
-      "reciprocal_rank_at_k": 0.5,
+      "first_relevant_rank": 1,
+      "reciprocal_rank_at_k": 1.0,
       "crop_filter_correct": true,
       "expected_source": "groundnut_production_technologies_iigr.pdf",
       "valid_sources": [
@@ -1325,37 +1325,37 @@
         "groundnut_production_guide.pdf",
         "groundnut_protection_technologies_iigr.pdf"
       ],
-      "top1_source": "groundnut_production_guide.pdf",
-      "top1_page": 20,
-      "top1_score": 16.5361,
+      "top1_source": "groundnut_protection_technologies_iigr.pdf",
+      "top1_page": 19,
+      "top1_score": 13.036,
       "primary_source_match_top1": false,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 2.01,
+      "latency_ms": 5.33,
       "retrieved": [
         {
           "rank": 1,
-          "source": "groundnut_production_guide.pdf",
-          "crop": "groundnut",
-          "page": 20,
-          "score": 16.5361,
-          "relevant_proxy": false
-        },
-        {
-          "rank": 2,
           "source": "groundnut_protection_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 19,
-          "score": 16.1398,
+          "score": 13.036,
           "relevant_proxy": true
+        },
+        {
+          "rank": 2,
+          "source": "groundnut_production_guide.pdf",
+          "crop": "groundnut",
+          "page": 20,
+          "score": 12.7201,
+          "relevant_proxy": false
         },
         {
           "rank": 3,
           "source": "groundnut_production_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 52,
-          "score": 15.1502,
+          "score": 12.2367,
           "relevant_proxy": true
         },
         {
@@ -1363,7 +1363,7 @@
           "source": "groundnut_protection_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 9,
-          "score": 14.4672,
+          "score": 11.1287,
           "relevant_proxy": true
         },
         {
@@ -1371,7 +1371,7 @@
           "source": "groundnut_protection_technologies_iigr.pdf",
           "crop": "groundnut",
           "page": 20,
-          "score": 13.6649,
+          "score": 10.5115,
           "relevant_proxy": true
         }
       ]
@@ -1403,19 +1403,19 @@
       ],
       "top1_source": "soybean_management_advisory.pdf",
       "top1_page": 6,
-      "top1_score": 13.5422,
+      "top1_score": 11.2852,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.54,
+      "latency_ms": 2.49,
       "retrieved": [
         {
           "rank": 1,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 6,
-          "score": 13.5422,
+          "score": 11.2852,
           "relevant_proxy": false
         },
         {
@@ -1423,7 +1423,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 18,
-          "score": 10.7679,
+          "score": 8.076,
           "relevant_proxy": true
         },
         {
@@ -1431,23 +1431,23 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 24,
-          "score": 8.3966,
+          "score": 6.2975,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 13,
-          "score": 6.2362,
+          "page": 14,
+          "score": 4.4924,
           "relevant_proxy": false
         },
         {
           "rank": 5,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 14,
-          "score": 5.9899,
+          "page": 13,
+          "score": 4.1575,
           "relevant_proxy": false
         }
       ]
@@ -1478,35 +1478,35 @@
       ],
       "top1_source": "soybean_management_advisory.pdf",
       "top1_page": 27,
-      "top1_score": 15.2714,
+      "top1_score": 10.9984,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.4,
+      "latency_ms": 2.62,
       "retrieved": [
         {
           "rank": 1,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 27,
-          "score": 15.2714,
+          "score": 10.9984,
           "relevant_proxy": true
         },
         {
           "rank": 2,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 32,
-          "score": 14.6636,
+          "page": 27,
+          "score": 10.4769,
           "relevant_proxy": true
         },
         {
           "rank": 3,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 27,
-          "score": 14.2542,
+          "page": 32,
+          "score": 9.4779,
           "relevant_proxy": true
         },
         {
@@ -1514,7 +1514,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 28,
-          "score": 13.3229,
+          "score": 9.2847,
           "relevant_proxy": true
         },
         {
@@ -1522,7 +1522,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 28,
-          "score": 12.7959,
+          "score": 8.5607,
           "relevant_proxy": true
         }
       ]
@@ -1533,19 +1533,19 @@
       "category": "cultivation",
       "query": "Why is the Broad Bed Furrow (BBF) or Ridge and Furrow system recommended for soybean?",
       "chunks_retrieved": 5,
-      "relevant_chunks": 4,
+      "relevant_chunks": 3,
       "hit_at_k": true,
       "matched_topics": [
         "broad bed furrow",
         "bbf",
-        "drainage",
         "ridge and furrow"
       ],
       "missing_topics": [
+        "drainage",
         "waterlogging"
       ],
-      "topic_recall_at_k": 0.8,
-      "precision_at_k": 0.8,
+      "topic_recall_at_k": 0.6,
+      "precision_at_k": 0.6,
       "first_relevant_rank": 1,
       "reciprocal_rank_at_k": 1.0,
       "crop_filter_correct": true,
@@ -1555,51 +1555,51 @@
       ],
       "top1_source": "soybean_management_advisory.pdf",
       "top1_page": 28,
-      "top1_score": 20.5105,
+      "top1_score": 13.8679,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.58,
+      "latency_ms": 2.49,
       "retrieved": [
         {
           "rank": 1,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 28,
-          "score": 20.5105,
+          "score": 13.8679,
           "relevant_proxy": true
         },
         {
           "rank": 2,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 26,
-          "score": 15.8017,
-          "relevant_proxy": true
+          "page": 11,
+          "score": 10.1984,
+          "relevant_proxy": false
         },
         {
           "rank": 3,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 16,
-          "score": 14.659,
+          "score": 9.9908,
           "relevant_proxy": true
         },
         {
           "rank": 4,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 16,
-          "score": 14.5416,
+          "page": 26,
+          "score": 9.6549,
           "relevant_proxy": true
         },
         {
           "rank": 5,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
-          "page": 11,
-          "score": 14.4246,
+          "page": 2,
+          "score": 9.1324,
           "relevant_proxy": false
         }
       ]
@@ -1630,19 +1630,19 @@
       ],
       "top1_source": "soybean_management_advisory.pdf",
       "top1_page": 8,
-      "top1_score": 5.7651,
+      "top1_score": 4.3239,
       "primary_source_match_top1": true,
       "primary_source_match_topk": true,
       "valid_source_match_top1": true,
       "valid_source_match_topk": true,
-      "latency_ms": 1.34,
+      "latency_ms": 2.45,
       "retrieved": [
         {
           "rank": 1,
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 8,
-          "score": 5.7651,
+          "score": 4.3239,
           "relevant_proxy": false
         },
         {
@@ -1650,7 +1650,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 10,
-          "score": 5.0716,
+          "score": 3.5501,
           "relevant_proxy": false
         },
         {
@@ -1658,7 +1658,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 33,
-          "score": 4.1412,
+          "score": 3.1059,
           "relevant_proxy": false
         },
         {
@@ -1666,7 +1666,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 23,
-          "score": 3.6386,
+          "score": 2.7289,
           "relevant_proxy": false
         },
         {
@@ -1674,7 +1674,7 @@
           "source": "soybean_management_advisory.pdf",
           "crop": "soybean",
           "page": 23,
-          "score": 3.6081,
+          "score": 2.706,
           "relevant_proxy": false
         }
       ]
