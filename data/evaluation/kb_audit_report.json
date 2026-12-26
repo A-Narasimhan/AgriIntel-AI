@@ -1,0 +1,688 @@
+{
+  "generated_at": "2026-12-25T16:26:38.487838+00:00",
+  "sources_json_valid": true,
+  "verified_documents_count": 9,
+  "rejected_documents_count": 0,
+  "verified_documents": [
+    {
+      "crop": "rice",
+      "filename": "rice_production_and_protection.pdf",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "size_kb": 14968.8,
+      "pages": 101,
+      "pages_under_40_chars": 0,
+      "text_chars": 261645,
+      "url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf"
+    },
+    {
+      "crop": "cotton",
+      "filename": "cotton_production_and_protection.pdf",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "size_kb": 5283.8,
+      "pages": 47,
+      "pages_under_40_chars": 0,
+      "text_chars": 135107,
+      "url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf"
+    },
+    {
+      "crop": "cotton",
+      "filename": "cotton_cicr_technologies.pdf",
+      "title": "ICAR Certified Technologies of CICR",
+      "institution": "ICAR-CICR",
+      "year": 2024,
+      "size_kb": 668.3,
+      "pages": 6,
+      "pages_under_40_chars": 0,
+      "text_chars": 8536,
+      "url": "https://cicr.org.in/wp-content/uploads/2026/01/CICR-Technologies.pdf"
+    },
+    {
+      "crop": "cotton",
+      "filename": "cotton_pbw_management_cicr.pdf",
+      "title": "ICAR-CICR Pink Bollworm Technology Leaflet",
+      "institution": "ICAR-CICR",
+      "year": 2023,
+      "size_kb": 308.2,
+      "pages": 1,
+      "pages_under_40_chars": 1,
+      "text_chars": 0,
+      "url": "https://cicr.org.in/wp-content/uploads/2026/05/Technology-PBW-Babasaheb-Fand.pdf"
+    },
+    {
+      "crop": "maize",
+      "filename": "maize_production_and_protection.pdf",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "size_kb": 10168.7,
+      "pages": 81,
+      "pages_under_40_chars": 0,
+      "text_chars": 227676,
+      "url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf"
+    },
+    {
+      "crop": "groundnut",
+      "filename": "groundnut_production_guide.pdf",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "size_kb": 4182.6,
+      "pages": 35,
+      "pages_under_40_chars": 0,
+      "text_chars": 98585,
+      "url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf"
+    },
+    {
+      "crop": "groundnut",
+      "filename": "groundnut_production_technologies_iigr.pdf",
+      "title": "Improved Crop Production Technologies for Higher and Sustained Yield of Groundnut",
+      "institution": "ICAR-DGR",
+      "year": 2020,
+      "size_kb": 4986.0,
+      "pages": 78,
+      "pages_under_40_chars": 1,
+      "text_chars": 145077,
+      "url": "https://www.icar-iigr.org.in/wp-content/uploads/2021/07/production-technlogies.pdf"
+    },
+    {
+      "crop": "groundnut",
+      "filename": "groundnut_protection_technologies_iigr.pdf",
+      "title": "Crop protection technologies generated through AICRP on Groundnut",
+      "institution": "ICAR-DGR",
+      "year": 2020,
+      "size_kb": 3199.8,
+      "pages": 32,
+      "pages_under_40_chars": 4,
+      "text_chars": 35835,
+      "url": "https://www.icar-iigr.org.in/wp-content/uploads/2021/07/protection-technlogies.pdf"
+    },
+    {
+      "crop": "soybean",
+      "filename": "soybean_management_advisory.pdf",
+      "title": "ICAR Kharif Agro-Advisories for Farmers 2025",
+      "institution": "ICAR",
+      "year": 2025,
+      "size_kb": 4119.5,
+      "pages": 34,
+      "pages_under_40_chars": 0,
+      "text_chars": 100898,
+      "url": "https://icar.org.in/sites/default/files/Circulars/ICAR-En-Kharif-Agro-Advisories-for-Farmers-2025.pdf"
+    }
+  ],
+  "rejected_documents": [],
+  "crop_document_counts": {
+    "rice": 1,
+    "cotton": 3,
+    "maize": 1,
+    "groundnut": 3,
+    "soybean": 1
+  },
+  "chromadb_audit": {
+    "total_chunks": 1355,
+    "counts_by_crop": {
+      "cotton": 191,
+      "groundnut": 386,
+      "maize": 297,
+      "rice": 347,
+      "soybean": 134
+    },
+    "counts_by_source": {
+      "cotton_cicr_technologies.pdf": 13,
+      "cotton_production_and_protection.pdf": 178,
+      "groundnut_production_guide.pdf": 129,
+      "groundnut_production_technologies_iigr.pdf": 203,
+      "groundnut_protection_technologies_iigr.pdf": 54,
+      "maize_production_and_protection.pdf": 297,
+      "rice_production_and_protection.pdf": 347,
+      "soybean_management_advisory.pdf": 134
+    },
+    "registered_sources_with_zero_chunks": [
+      "cotton_pbw_management_cicr.pdf"
+    ],
+    "metadata_completeness": {
+      "missing_counts_by_field": {
+        "chroma:document": 0,
+        "crop": 0,
+        "source": 0,
+        "title": 0,
+        "institution": 0,
+        "year": 0,
+        "topic": 0,
+        "page": 0,
+        "chunk_index": 0
+      },
+      "all_required_fields_present": true,
+      "institutions": {
+        "ICAR": 1085,
+        "ICAR-DGR": 257,
+        "ICAR-CICR": 13
+      },
+      "years": {
+        "2025": 1085,
+        "2020": 257,
+        "2024": 13
+      }
+    },
+    "duplicates": {
+      "unique_duplicate_text_groups": 249,
+      "same_source_duplicate_groups": 0,
+      "cross_source_duplicate_groups": 249,
+      "extra_duplicate_chunk_copies": 378,
+      "by_source": {
+        "cotton_cicr_technologies.pdf": {
+          "shared_chunks": 0,
+          "total_chunks": 13,
+          "shared_percent": 0.0
+        },
+        "cotton_production_and_protection.pdf": {
+          "shared_chunks": 118,
+          "total_chunks": 178,
+          "shared_percent": 66.3
+        },
+        "groundnut_production_guide.pdf": {
+          "shared_chunks": 93,
+          "total_chunks": 129,
+          "shared_percent": 72.1
+        },
+        "groundnut_production_technologies_iigr.pdf": {
+          "shared_chunks": 0,
+          "total_chunks": 203,
+          "shared_percent": 0.0
+        },
+        "groundnut_protection_technologies_iigr.pdf": {
+          "shared_chunks": 0,
+          "total_chunks": 54,
+          "shared_percent": 0.0
+        },
+        "maize_production_and_protection.pdf": {
+          "shared_chunks": 153,
+          "total_chunks": 297,
+          "shared_percent": 51.5
+        },
+        "rice_production_and_protection.pdf": {
+          "shared_chunks": 156,
+          "total_chunks": 347,
+          "shared_percent": 45.0
+        },
+        "soybean_management_advisory.pdf": {
+          "shared_chunks": 107,
+          "total_chunks": 134,
+          "shared_percent": 79.9
+        }
+      }
+    },
+    "unicode_corruption": {
+      "affected_chunks": 827,
+      "affected_percent": 61.0,
+      "char_counts": {
+        "ϐ (U+03D0)": 1720,
+        "ﬀ (U+FB00)": 357,
+        "ﬁ (U+FB01)": 2
+      },
+      "u03d0_token_counts_by_source": {
+        "rice_production_and_protection.pdf": 563,
+        "maize_production_and_protection.pdf": 452,
+        "cotton_production_and_protection.pdf": 304,
+        "groundnut_production_guide.pdf": 203,
+        "soybean_management_advisory.pdf": 196
+      },
+      "top_u03d0_tokens": [
+        {
+          "token": "ϐield",
+          "count": 243
+        },
+        {
+          "token": "ϐirst",
+          "count": 162
+        },
+        {
+          "token": "ϐlowering",
+          "count": 132
+        },
+        {
+          "token": "ϐields",
+          "count": 90
+        },
+        {
+          "token": "ϐish",
+          "count": 75
+        },
+        {
+          "token": "ϐly",
+          "count": 56
+        },
+        {
+          "token": "sufϐicient",
+          "count": 50
+        },
+        {
+          "token": "deϐiciency",
+          "count": 43
+        },
+        {
+          "token": "ϐilling",
+          "count": 38
+        },
+        {
+          "token": "beneϐicial",
+          "count": 24
+        },
+        {
+          "token": "ϐlood",
+          "count": 23
+        },
+        {
+          "token": "whiteϐly",
+          "count": 23
+        },
+        {
+          "token": "ϐingerlings",
+          "count": 22
+        },
+        {
+          "token": "sunϐlower",
+          "count": 22
+        },
+        {
+          "token": "ϐlies",
+          "count": 22
+        },
+        {
+          "token": "ϐinal",
+          "count": 21
+        },
+        {
+          "token": "ϐlower",
+          "count": 20
+        },
+        {
+          "token": "efϐiciency",
+          "count": 18
+        },
+        {
+          "token": "ϐlowers",
+          "count": 18
+        },
+        {
+          "token": "ϐluctuations",
+          "count": 16
+        }
+      ]
+    },
+    "chunk_lengths": {
+      "min": 2,
+      "max": 2747,
+      "avg": 815.2,
+      "below_40_count": 3,
+      "below_100_count": 4,
+      "above_1000_count": 5,
+      "above_1200_count": 1,
+      "tiny_chunks": [
+        {
+          "id": "groundnut_production_technologies_iigr_p12_c0_c0154226",
+          "crop": "groundnut",
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "page": 12,
+          "length": 33,
+          "preview": "Sr. List of Figures \nPage\nNo. No."
+        },
+        {
+          "id": "groundnut_protection_technologies_iigr_p14_c0_d9cb7414",
+          "crop": "groundnut",
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "page": 14,
+          "length": 2,
+          "preview": "3."
+        },
+        {
+          "id": "groundnut_protection_technologies_iigr_p18_c0_947ec8a6",
+          "crop": "groundnut",
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "page": 18,
+          "length": 2,
+          "preview": "7."
+        }
+      ],
+      "oversized_chunks": [
+        {
+          "id": "groundnut_production_technologies_iigr_p12_c1_6d15b579",
+          "crop": "groundnut",
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "page": 12,
+          "length": 2747,
+          "preview": "1 \nSkip row planting of groundnut under rainfed condition \n9\n2 \nGroundnut under rainfed condition with PGPR seed treatme"
+        },
+        {
+          "id": "groundnut_production_technologies_iigr_p58_c2_ef5691e9",
+          "crop": "groundnut",
+          "source": "groundnut_production_technologies_iigr.pdf",
+          "page": 58,
+          "length": 1019,
+          "preview": "t 30 DAS and booster dose of 8:16:39 at 45 DAS is\nrecommended for higher yield and economic returns. Application of wate"
+        },
+        {
+          "id": "groundnut_protection_technologies_iigr_p14_c1_3213aa00",
+          "crop": "groundnut",
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "page": 14,
+          "length": 1013,
+          "preview": "LEAF MINER MANAGEMENT IN GROUNDNUT USING\n \nINSECTICIDES (Karnataka and Tamil Nadu)\nName of the \n: Insecticides for manag"
+        },
+        {
+          "id": "groundnut_protection_technologies_iigr_p18_c1_490be4fd",
+          "crop": "groundnut",
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "page": 18,
+          "length": 1031,
+          "preview": "BRUCHID MANAGEMENT IN GROUNDNUT BY DISINFECTING\n \nSTORAGE BAGS (Andhra Pradesh and Karnataka)\nName of the \n: Disinfectin"
+        },
+        {
+          "id": "groundnut_protection_technologies_iigr_p30_c1_4c541201",
+          "crop": "groundnut",
+          "source": "groundnut_protection_technologies_iigr.pdf",
+          "page": 30,
+          "length": 1199,
+          "preview": "-pests and diseases of\ntechnology \n groundnut \nDetails of the \n: Seed treatment with Trichoderma sp. @ 10 g/kg\ntechnolog"
+        }
+      ],
+      "continuation_chunks": 946,
+      "continuation_lowercase_starts": 784,
+      "continuation_lowercase_start_percent": 82.9
+    },
+    "heuristic_relevance_by_crop": {
+      "cotton": {
+        "total_chunks": 191,
+        "mentions_own_crop": 90,
+        "mentions_own_crop_percent": 47.1,
+        "other_target_crop_only_count": 27,
+        "non_target_domain_only_count": 30,
+        "sample_other_crop_only": [
+          {
+            "id": "cotton_production_and_protection_p5_c1_d40fa3b4",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 5,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "mulation in the spikelets, would also result in reduced  fertilization and formation of chaﬀy seeds. Spraying with Carbe"
+          },
+          {
+            "id": "cotton_production_and_protection_p5_c2_7bdbf7fb",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 5,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "the dose should be applied during puddling and the  remaining half at the panicle initiation stage. Weed Control: In wet"
+          },
+          {
+            "id": "cotton_production_and_protection_p7_c1_851509ab",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 7,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "tion through farm mechanization, crop diversiϐication, processing, value  addition, organic farming. Take up Agro based "
+          }
+        ],
+        "sample_non_target_only": [
+          {
+            "id": "cotton_production_and_protection_p6_c3_bfe98230",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 6,
+            "preview": "ter waterlogging followed by 2 % of KNO (13:0:45) after  3 three days of salicylic acid application. Sugarcane Varieties"
+          },
+          {
+            "id": "cotton_production_and_protection_p7_c0_66d82d35",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 7,
+            "preview": "Andhra Pradesh Fruit Crops A milking machine is beneϐicial for farmers with more than 4-5 dairy cows as it  extracts mil"
+          },
+          {
+            "id": "cotton_production_and_protection_p8_c1_20e16acc",
+            "source": "cotton_production_and_protection.pdf",
+            "page": 8,
+            "preview": "method of cultivation is recommended for vegetable  cultivation along with proper drainage of water. Farmers are advised"
+          }
+        ]
+      },
+      "groundnut": {
+        "total_chunks": 386,
+        "mentions_own_crop": 284,
+        "mentions_own_crop_percent": 73.6,
+        "other_target_crop_only_count": 26,
+        "non_target_domain_only_count": 17,
+        "sample_other_crop_only": [
+          {
+            "id": "groundnut_production_guide_p2_c0_33b819cd",
+            "source": "groundnut_production_guide.pdf",
+            "page": 2,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "Fall army worm: Summer ploughing, collection & destruction of egg masses,  installation of pheromone traps (S. frugiperd"
+          },
+          {
+            "id": "groundnut_production_guide_p2_c1_5c02e37a",
+            "source": "groundnut_production_guide.pdf",
+            "page": 2,
+            "mentioned_crops": [
+              "rice",
+              "maize"
+            ],
+            "preview": "ed and followed by tebuconazole 2 DS @ 1g or mancozeb @ 3 g/kg or  Trichoderma viride @ 10g/kg seed. Take up sowing of b"
+          },
+          {
+            "id": "groundnut_production_guide_p6_c1_851509ab",
+            "source": "groundnut_production_guide.pdf",
+            "page": 6,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "tion through farm mechanization, crop diversiϐication, processing, value  addition, organic farming. Take up Agro based "
+          }
+        ],
+        "sample_non_target_only": [
+          {
+            "id": "groundnut_production_guide_p4_c2_5b6a718a",
+            "source": "groundnut_production_guide.pdf",
+            "page": 4,
+            "preview": "st should be allowed for 50 days after harvest. Basins  should be dusted with Methyl Parathion dust. Prune crisscross an"
+          },
+          {
+            "id": "groundnut_production_guide_p6_c0_66d82d35",
+            "source": "groundnut_production_guide.pdf",
+            "page": 6,
+            "preview": "Andhra Pradesh Fruit Crops A milking machine is beneϐicial for farmers with more than 4-5 dairy cows as it  extracts mil"
+          },
+          {
+            "id": "groundnut_production_guide_p12_c1_ae2fc498",
+            "source": "groundnut_production_guide.pdf",
+            "page": 12,
+            "preview": "eb. Ensure clean cultivation practices and remove infected plants to  prevent the spread of disease. Avoid waterlogging "
+          }
+        ]
+      },
+      "maize": {
+        "total_chunks": 297,
+        "mentions_own_crop": 133,
+        "mentions_own_crop_percent": 44.8,
+        "other_target_crop_only_count": 35,
+        "non_target_domain_only_count": 56,
+        "sample_other_crop_only": [
+          {
+            "id": "maize_production_and_protection_p3_c0_33b819cd",
+            "source": "maize_production_and_protection.pdf",
+            "page": 3,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "Fall army worm: Summer ploughing, collection & destruction of egg masses,  installation of pheromone traps (S. frugiperd"
+          },
+          {
+            "id": "maize_production_and_protection_p4_c1_833733b9",
+            "source": "maize_production_and_protection.pdf",
+            "page": 4,
+            "mentioned_crops": [
+              "rice",
+              "groundnut"
+            ],
+            "preview": "tablishment. Motor-Operated Groundnut Sheller is capable of shelling 25 to 250 kg  of pods per hour. The distance betwee"
+          },
+          {
+            "id": "maize_production_and_protection_p4_c3_2a1204fa",
+            "source": "maize_production_and_protection.pdf",
+            "page": 4,
+            "mentioned_crops": [
+              "groundnut"
+            ],
+            "preview": "guntaka (Groundnut Digger) separates  groundnut pods from the soil efϐiciently without wasting time. Built to dig up to "
+          }
+        ],
+        "sample_non_target_only": [
+          {
+            "id": "maize_production_and_protection_p5_c0_66d82d35",
+            "source": "maize_production_and_protection.pdf",
+            "page": 5,
+            "preview": "Andhra Pradesh Fruit Crops A milking machine is beneϐicial for farmers with more than 4-5 dairy cows as it  extracts mil"
+          },
+          {
+            "id": "maize_production_and_protection_p9_c2_9da61389",
+            "source": "maize_production_and_protection.pdf",
+            "page": 9,
+            "preview": "Also to maintain the proper water  quality, apply lime @250 kg/ha and Potassium permagnate 500g/ha. Harvest only  that m"
+          },
+          {
+            "id": "maize_production_and_protection_p11_c1_84f767b2",
+            "source": "maize_production_and_protection.pdf",
+            "page": 11,
+            "preview": "reathing. Housing and Environment: Keep animals in the shade and protect them from direct  sunlight. Ensure adequate spa"
+          }
+        ]
+      },
+      "rice": {
+        "total_chunks": 347,
+        "mentions_own_crop": 166,
+        "mentions_own_crop_percent": 47.8,
+        "other_target_crop_only_count": 36,
+        "non_target_domain_only_count": 61,
+        "sample_other_crop_only": [
+          {
+            "id": "rice_production_and_protection_p9_c2_e38500b9",
+            "source": "rice_production_and_protection.pdf",
+            "page": 9,
+            "mentioned_crops": [
+              "maize",
+              "groundnut"
+            ],
+            "preview": "for normal  hybrids, 7.5-10 kg/ha for sweetcorn, 12.5 kg/ha for popcorn and 25 kg/ha for baby  corn. Within two to three"
+          },
+          {
+            "id": "rice_production_and_protection_p9_c3_302274a9",
+            "source": "rice_production_and_protection.pdf",
+            "page": 9,
+            "mentioned_crops": [
+              "maize",
+              "groundnut"
+            ],
+            "preview": "thi, K-Lepakshi. The suitable time for  sowing of rainfed groundnut is July to ϐirst week of August. Farmers are advised"
+          },
+          {
+            "id": "rice_production_and_protection_p10_c0_51a47a07",
+            "source": "rice_production_and_protection.pdf",
+            "page": 10,
+            "mentioned_crops": [
+              "maize",
+              "groundnut"
+            ],
+            "preview": "ICAR Kharif Agro-Advisory 2025 enrich the soil. Tractor operated FYM Pulverizer cum spreader is useful for FYM  applicat"
+          }
+        ],
+        "sample_non_target_only": [
+          {
+            "id": "rice_production_and_protection_p4_c0_b5bb9e2a",
+            "source": "rice_production_and_protection.pdf",
+            "page": 4,
+            "preview": "Andaman & Nicobar Islands Use raised beds or ridges for better drainage. Treat planting materials with  Trichoderma to p"
+          },
+          {
+            "id": "rice_production_and_protection_p4_c1_dc1a5544",
+            "source": "rice_production_and_protection.pdf",
+            "page": 4,
+            "preview": "before  planting to prevent fungal diseases. Apply neem cake at 2 t/ha and vermicompost at  5 t/ha. Also incorporate bio"
+          },
+          {
+            "id": "rice_production_and_protection_p4_c3_8d36b5cd",
+            "source": "rice_production_and_protection.pdf",
+            "page": 4,
+            "preview": "ry leaves to retain moisture and  suppress weeds. Irrigate during dry spells but avoid waterlogging. Turmeric  Ginger  R"
+          }
+        ]
+      },
+      "soybean": {
+        "total_chunks": 134,
+        "mentions_own_crop": 54,
+        "mentions_own_crop_percent": 40.3,
+        "other_target_crop_only_count": 30,
+        "non_target_domain_only_count": 24,
+        "sample_other_crop_only": [
+          {
+            "id": "soybean_management_advisory_p3_c2_0ebb6668",
+            "source": "soybean_management_advisory.pdf",
+            "page": 3,
+            "mentioned_crops": [
+              "cotton"
+            ],
+            "preview": "bean grows best in well-drained loamy soils and should be avoided in saline or  alkaline conditions. Deep ploughing and "
+          },
+          {
+            "id": "soybean_management_advisory_p4_c0_28f52ee5",
+            "source": "soybean_management_advisory.pdf",
+            "page": 4,
+            "mentioned_crops": [
+              "maize"
+            ],
+            "preview": "Gujarat For sowing in Central Gujarat, use improved varieties like Narmda Moti, GM-2, GM-4,  and GM-6, and hybrids such "
+          },
+          {
+            "id": "soybean_management_advisory_p4_c2_efd6fefe",
+            "source": "soybean_management_advisory.pdf",
+            "page": 4,
+            "mentioned_crops": [
+              "rice"
+            ],
+            "preview": "a seed rate of  70-80 kg/ha. Fertilizer application should be 45:60:00 (N:P:K) kg/ha before sowing. Weeding can be done "
+          }
+        ],
+        "sample_non_target_only": [
+          {
+            "id": "soybean_management_advisory_p2_c3_7c0b0b0e",
+            "source": "soybean_management_advisory.pdf",
+            "page": 2,
+            "preview": "perature, farmers can begin garlic sowing. Ensure that the soil has adequate moisture before sowing. Recommended improve"
+          },
+          {
+            "id": "soybean_management_advisory_p7_c3_7a6508f1",
+            "source": "soybean_management_advisory.pdf",
+            "page": 7,
+            "preview": "e Imidacloprid 17.8% SL  @0.5 ml per litre of water or Thiamethoxam 25%WG @0.3 g per litre of water. For  Podborer (Heli"
+          },
+          {
+            "id": "soybean_management_advisory_p9_c0_b088e682",
+            "source": "soybean_management_advisory.pdf",
+            "page": 9,
+            "preview": "Karnataka Recommended varieties are Dh 256 and Kadarilepaxi, sown during the rabi/summer  season at a seed rate of 150 k"
+          }
+        ]
+      }
+    },
+    "limitations": [
+      "Crop/off-topic flagging uses keyword heuristics only; general agronomy chunks may validly omit the crop name on continuation pages.",
+      "ChromaDB inspection is strictly read-only via SQLite URI (?mode=ro) and does not modify vector data or trigger re-ingestion."
+    ]
+  }
+}
