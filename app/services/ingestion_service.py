@@ -11,23 +11,10 @@ import json
 import pymupdf as fitz
 
 from app.core.config import settings
-from app.rag.chunker import chunk_page_text
+from app.rag.chunker import chunk_page_text, normalize_pdf_text
 from app.rag.metadata import create_chunk_id, validate_chunk_metadata, normalize_crop_name
 from app.rag.vector_store import vector_store
 from app.services.embedding_service import embedding_service
-
-
-def normalize_pdf_text(text: str) -> str:
-    """Expand PDF glyph variants for common ligatures and beta symbol encoding."""
-    replacements = {
-        "\u03d0": "f",
-        "\ufb00": "ff",
-        "\ufb01": "fi",
-        "\ufb02": "fl",
-        "\ufb03": "ffi",
-        "\ufb04": "ffl",
-    }
-    return text.translate(str.maketrans(replacements))
 
 
 class IngestionService:

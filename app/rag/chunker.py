@@ -101,6 +101,19 @@ def clean_text(text: str) -> str:
     return text.strip()
 
 
+def normalize_pdf_text(text: str) -> str:
+    """Expand PDF glyph variants for common ligatures and beta symbol encoding."""
+    replacements = {
+        "\u03d0": "f",
+        "\ufb00": "ff",
+        "\ufb01": "fi",
+        "\ufb02": "fl",
+        "\ufb03": "ffi",
+        "\ufb04": "ffl",
+    }
+    return text.translate(str.maketrans(replacements))
+
+
 def repair_chunk_start(text: str) -> str:
     """Drop a legacy overlap fragment when a stored chunk starts mid-sentence."""
     cleaned = text.strip()

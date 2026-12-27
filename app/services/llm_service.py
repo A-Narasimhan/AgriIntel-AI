@@ -999,8 +999,17 @@ class LLMService:
                     is_non_advisory_structure(claim)
                     or (
                         crop
-                        and not cls._matches_crop_context(
-                            context_chunk, crop, query
+                        and (
+                            not cls._matches_crop_context(
+                                context_chunk, crop, query
+                            )
+                            or (
+                                disease_context
+                                and has_other_crop_mention(claim, crop)
+                                and not cls._matches_crop_context(
+                                    claim_chunk, crop, query
+                                )
+                            )
                         )
                     )
                 ):
@@ -1149,6 +1158,13 @@ class LLMService:
                 if (
                     len(s) > 15
                     and s not in validated
+                    and not is_non_advisory_structure(s)
+                    and (
+                        not crop
+                        or cls._matches_crop_context(
+                            chunk.model_copy(update={"text": s}), crop, query
+                        )
+                    )
                     and re.search(
                         r"\b(?:initially|yellow\s+(?:patches?|spots?)|mosaic|mottl\w*|chlor\w*|vein\s+clearing|symptoms?)\b",
                         s,

@@ -42,10 +42,8 @@ class _FakeStore:
     def count(self):
         return len(self._all_chunks)
 
-    def get_all_chunks(self, crop=None):
-        if not crop:
-            return list(self._all_chunks)
-        return [c for c in self._all_chunks if c.crop == crop]
+    def all_chunks(self):
+        return list(self._all_chunks)
 
     def search(self, query_embedding, crop=None, top_k=4):
         items = [c for c in self._dense_results if not crop or c.crop == crop]
@@ -171,8 +169,9 @@ def test_normal_retrieve_endpoint_preserved(monkeypatch):
     assert resp.status_code == 200
     data = resp.json()
     assert data["crop"] == "cotton"
-    assert data["total_found"] == 2
-    assert len(data["results"]) == 2
+    # POST /retrieve applies crop-context and irrigation intent filtering, so panicle chunk p11_bad is excluded.
+    assert data["total_found"] == 1
+    assert [r["chunk_id"] for r in data["results"]] == ["cotton_p6_good"]
     assert all(r["source"] == "cotton_production_and_protection.pdf" for r in data["results"])
     assert all(r["crop"] == "cotton" for r in data["results"])
 

@@ -224,7 +224,9 @@ async def test_llm_service_refuses_unvalidated_and_cites_only_validated_chunks()
     )
     assert grounded_bad is False
     assert src_bad == []
-    assert ("no recommendation is generated" in adv_bad.lower() or "insufficient evidence" in adv_bad.lower() or "reliable supporting information was not found" in adv_bad.lower())
+    assert "reliable supporting information was not found" in adv_bad.lower()
+    assert "insufficient evidence for the harvesting intent" in adv_bad.lower()
+    assert "no recommendation is provided" in adv_bad.lower()
 
     # Mixed -> cites ONLY validated chunk with exact source and page
     adv_ok, src_ok, grounded_ok = await service.generate_advisory(
@@ -256,8 +258,8 @@ def test_hybrid_bm25_rrf_output_integrates_with_evidence_validation():
         def count(self):
             return len(self._chunks)
 
-        def get_all_chunks(self, crop=None):
-            return [c for c in self._chunks if not crop or c.crop == crop]
+        def all_chunks(self):
+            return list(self._chunks)
 
         def search(self, query_embedding, crop=None, top_k=4):
             return [c for c in self._chunks if not crop or c.crop == crop][:top_k]
@@ -285,26 +287,33 @@ def test_hybrid_bm25_rrf_output_integrates_with_evidence_validation():
     ]
 
     retriever = RetrievalService()
+    retriever.embedding = _FakeEmb()
     retriever.vector_store = _FakeStore(chunks)
+    trace = {}
     hybrid_results = retriever.retrieve(
         query="cotton drip irrigation moisture stress",
         crop="cotton",
         top_k=5,
         mode="hybrid",
         rrf_k=60,
+        trace=trace,
     )
-    assert len(hybrid_results) >= 1 and any(c.chunk_id == 'cotton_p6_good' for c in hybrid_results)
+    assert [c.chunk_id for c in hybrid_results] == ["cotton_p6_good"]
     assert all(c.crop == "cotton" for c in hybrid_results)
+    assert any(
+        d["chunk_id"] == "cotton_p11_bad" and d["outcome"] == "rejected"
+        for d in trace["filter_decisions"]
+    )
 
     validation = validate_evidence(
-        chunks=hybrid_results,
+        chunks=[chunks[0], *hybrid_results],
         query="cotton drip irrigation moisture stress",
         crop="cotton",
         intent="irrigation",
     )
     assert validation.is_valid is True
     assert [c.chunk_id for c in validation.valid_chunks] == ["cotton_p6_good"]
-    assert all(c["chunk_id"] != "cotton_p6_good" for c in validation.rejected_chunks)
+    assert validation.rejected_chunks[0]["chunk_id"] == "cotton_p11_bad"
 
 
 def test_cotton_harvesting_rejects_boilerplate_and_citrus_and_accepts_picking():
@@ -806,3 +815,28 @@ def test_canonical_crop_heading_slicing_preserves_valid_evidence_for_other_crops
         res = validate_evidence([chk], query=query, crop=crop, intent=intent)
         assert res.is_valid is True, f"Valid {crop} heading chunk wrongly rejected: {res.rejected_chunks}"
         assert [c.chunk_id for c in res.valid_chunks] == [f"{crop}_valid_heading"]
+
+
+def test_ymv_symptom_sentence_keep_rejects_other_crop_and_non_advisory():
+    mixed_chunk = _chunk(
+        "soy_mixed_ymv_p52",
+        "YMD caused by Mungbean Yellow Mosaic India Virus (MYMIV) affects soybean in Central India. "
+        "Initially small yellow patches or spots appear on young leaves. "
+        "Cowpea shows yellow mosaic mottling and chlorotic spots on young leaves. "
+        "Table of Contents: YMV symptoms and mottling 52.",
+        crop="soybean",
+        source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        page=52,
+    )
+
+    sentences = LLMService._validated_evidence_sentences(
+        query="How to identify yellow mosaic virus symptoms in soybean?",
+        chunk=mixed_chunk,
+        intent="disease",
+        crop="soybean",
+        crop_stage="vegetative",
+    )
+
+    assert any("yellow patches or spots" in s.lower() for s in sentences)
+    assert all("cowpea" not in s.lower() for s in sentences)
+    assert all("table of contents" not in s.lower() for s in sentences)

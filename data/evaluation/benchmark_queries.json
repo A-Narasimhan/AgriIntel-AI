@@ -178,6 +178,30 @@
       "query": "How to manage semiloopers and defoliating caterpillars in soybean fields?",
       "expected_topics": ["semilooper", "chlorantraniliprole", "indoxacarb", "defoliator"],
       "expected_source": "soybean_management_advisory.pdf"
+    },
+    {
+      "id": "SOYBEAN-05",
+      "crop": "soybean",
+      "category": "disease",
+      "query": "How to identify yellow mosaic virus symptoms in soybean?",
+      "expected_topics": ["yellow mosaic", "yellow patches", "mottling", "crinkling", "ymv"],
+      "expected_source": "soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+      "valid_sources": [
+        "soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        "soybean_management_advisory.pdf"
+      ]
+    },
+    {
+      "id": "GROUNDNUT-05",
+      "crop": "groundnut",
+      "category": "disease",
+      "query": "How to identify tikka leaf spot symptoms in groundnut?",
+      "expected_topics": ["tikka", "leaf spot", "early leaf spot", "late leaf spot", "cercospora"],
+      "expected_source": "groundnut_protection_technologies_iigr.pdf",
+      "valid_sources": [
+        "groundnut_protection_technologies_iigr.pdf",
+        "groundnut_production_guide.pdf"
+      ]
     }
   ]
 }

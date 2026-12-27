@@ -11,7 +11,7 @@ _ACTION_VERBS = re.compile(
     re.IGNORECASE,
 )
 _SHORT_PREDICATE = re.compile(
-    r"\b(?:is|are|was|were|cause|causes|include|includes|use|uses|has|have|"
+    r"\b(?:is|are|was|were|appear|appears|cause|causes|include|includes|use|uses|has|have|"
     r"require|requires|prevent|prevents|reduce|reduces|increase|increases|"
     r"show|shows|should|must|recommended|necessary|important|critical|crucial)\b",
     re.IGNORECASE,

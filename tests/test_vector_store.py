@@ -64,3 +64,49 @@ def test_counts_by_crop_uses_vector_metadata(tmp_path):
         "cotton": 1,
         "maize": 0,
     }
+
+
+def test_read_time_normalization_in_search_and_all_chunks(tmp_path):
+    store = ChromaVectorStore(
+        persist_directory=str(tmp_path),
+        collection_name="normalization_test",
+    )
+    raw_text = (
+        "During the \u03d0inal ploughing in the \u03d0ield, control white\u03d0ly "
+        "and note \ufb00 \ufb01 \ufb02 \ufb03 \ufb04 ligatures plus \u03b2-carotene."
+    )
+    expected_text = (
+        "During the final ploughing in the field, control whitefly "
+        "and note ff fi fl ffi ffl ligatures plus \u03b2-carotene."
+    )
+    store.add_chunks(
+        chunk_ids=["soy-norm-1"],
+        texts=[raw_text],
+        embeddings=[[1.0, 0.0]],
+        metadatas=[{
+            "source": "soybean_management_advisory.pdf",
+            "title": "Soybean Advisory",
+            "crop": "soybean",
+            "page": 6,
+            "year": 2025,
+            "topic": "management",
+        }],
+    )
+
+    all_docs = store.all_chunks()
+    assert len(all_docs) == 1
+    assert all_docs[0].chunk_id == "soy-norm-1"
+    assert all_docs[0].page == 6
+    assert all_docs[0].source == "soybean_management_advisory.pdf"
+    assert all_docs[0].text == expected_text
+    assert "\u03d0" not in all_docs[0].text
+    assert "\u03b2-carotene" in all_docs[0].text
+
+    search_docs = store.search(query_embedding=[1.0, 0.0], crop="soybean", top_k=1)
+    assert len(search_docs) == 1
+    assert search_docs[0].chunk_id == "soy-norm-1"
+    assert search_docs[0].page == 6
+    assert search_docs[0].score == 1.0
+    assert search_docs[0].text == expected_text
+    assert "\u03d0" not in search_docs[0].text
+    assert "\u03b2-carotene" in search_docs[0].text

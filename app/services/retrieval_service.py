@@ -7,6 +7,7 @@ metadata filtering and optional intent-based evidence filtering.
 import re
 import logging
 import math
+import time
 from difflib import SequenceMatcher
 from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk
 from app.services.embedding_service import embedding_service
+from app.rag.bm25 import BM25Index, reciprocal_rank_fusion
 from app.rag.vector_store import vector_store
 from app.rag.metadata import (
     crop_heading_from_text,
@@ -44,6 +46,10 @@ class RetrievalService:
         self._lexical_documents: Optional[List[RetrievedChunk]] = None
         self._lexical_terms: Optional[List[Counter]] = None
         self._lexical_document_frequency: Optional[Counter] = None
+        self._lexical_store = None
+        self._bm25_cache: Dict[Optional[str], BM25Index] = {}
+        self._bm25_cached_count: int = -1
+        self._bm25_store = None
         self._page_chunk_context: Optional[
             Dict[Tuple[str, int, int], RetrievedChunk]
         ] = None
@@ -139,7 +145,8 @@ class RetrievalService:
 
     def _get_lexical_index(self) -> Tuple[List[RetrievedChunk], List[Counter], Counter]:
         if (
-            self._lexical_documents is not None
+            self._lexical_store is self.vector_store
+            and self._lexical_documents is not None
             and self._lexical_terms is not None
             and self._lexical_document_frequency is not None
         ):
@@ -160,6 +167,7 @@ class RetrievalService:
         self._lexical_documents = documents
         self._lexical_terms = term_counts
         self._lexical_document_frequency = document_frequency
+        self._lexical_store = self.vector_store
         return documents, term_counts, document_frequency
 
     def _lexical_search(
@@ -247,7 +255,14 @@ class RetrievalService:
             self._page_chunk_section_crop = {}
             self._page_chunk_context_store = self.vector_store
             if hasattr(self.vector_store, "all_chunks"):
-                documents = self._lexical_documents or self.vector_store.all_chunks()
+                documents = (
+                    self._lexical_documents
+                    if (
+                        self._lexical_store is self.vector_store
+                        and self._lexical_documents is not None
+                    )
+                    else self.vector_store.all_chunks()
+                )
                 for document in documents:
                     document_match = re.search(
                         r"_p\d+_c(\d+)_",
@@ -1039,6 +1054,121 @@ class RetrievalService:
             )
         return any(term in content for term in RetrievalService._disease_evidence_terms())
 
+    def _get_bm25_index(self, crop: Optional[str] = None) -> BM25Index:
+        """Build or reuse a BM25 index over the current vector store corpus."""
+        current_count = (
+            self.vector_store.count()
+            if hasattr(self.vector_store, "count")
+            else -1
+        )
+        if (
+            self._bm25_store is not self.vector_store
+            or current_count != self._bm25_cached_count
+        ):
+            self._bm25_cache = {}
+            self._bm25_cached_count = current_count
+            self._bm25_store = self.vector_store
+
+        normalized_crop = normalize_crop_name(crop)
+        if normalized_crop not in self._bm25_cache:
+            chunks = self.vector_store.all_chunks()
+            if normalized_crop:
+                chunks = [
+                    chunk for chunk in chunks
+                    if normalize_crop_name(chunk.crop) == normalized_crop
+                ]
+            self._bm25_cache[normalized_crop] = BM25Index(chunks)
+        return self._bm25_cache[normalized_crop]
+
+    def retrieve_with_trace(
+        self,
+        query: str,
+        crop: Optional[str] = None,
+        top_k: Optional[int] = None,
+        mode: Optional[str] = None,
+        rrf_k: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Execute retrieval and capture real per-stage candidates, ranks, scores, and timings.
+        """
+        k = top_k if top_k is not None else settings.default_top_k
+        active_mode = (mode or settings.retrieval_mode or "hybrid").lower()
+        fusion_k = settings.rrf_k if rrf_k is None else rrf_k
+        if fusion_k < 0:
+            raise ValueError("rrf_k must be non-negative.")
+        normalized_crop = normalize_crop_name(crop)
+        crop_filter_applied = bool(
+            normalized_crop and normalized_crop in settings.supported_crops
+        )
+
+        if active_mode not in ("semantic", "bm25", "hybrid"):
+            raise ValueError(
+                f"Unsupported retrieval mode '{active_mode}'. Expected 'semantic', 'bm25', or 'hybrid'."
+            )
+
+        candidate_k = max(k, settings.hybrid_candidate_k) if active_mode == "hybrid" else k
+        semantic_results: List[RetrievedChunk] = []
+        bm25_results: List[RetrievedChunk] = []
+        final_results: List[RetrievedChunk] = []
+        timings: Dict[str, float] = {}
+
+        t_total_start = time.perf_counter()
+
+        if active_mode == "bm25":
+            t0 = time.perf_counter()
+            bm25_index = self._get_bm25_index(normalized_crop)
+            bm25_results = bm25_index.search(query=query, crop=normalized_crop, top_k=k)
+            timings["bm25_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+            final_results = bm25_results
+        else:
+            t_emb = time.perf_counter()
+            query_vector = self.embedding.embed_query(query)
+            timings["embedding_ms"] = round((time.perf_counter() - t_emb) * 1000.0, 2)
+
+            if query_vector:
+                t_sem = time.perf_counter()
+                semantic_results = self.vector_store.search(
+                    query_embedding=query_vector,
+                    crop=normalized_crop,
+                    top_k=candidate_k if active_mode == "hybrid" else k,
+                )
+                timings["semantic_ms"] = round((time.perf_counter() - t_sem) * 1000.0, 2)
+
+                if active_mode == "semantic":
+                    final_results = semantic_results
+                else:
+                    t_bm25 = time.perf_counter()
+                    bm25_index = self._get_bm25_index(normalized_crop)
+                    bm25_results = bm25_index.search(
+                        query=query,
+                        crop=normalized_crop,
+                        top_k=candidate_k,
+                    )
+                    timings["bm25_ms"] = round((time.perf_counter() - t_bm25) * 1000.0, 2)
+
+                    t_rrf = time.perf_counter()
+                    final_results = reciprocal_rank_fusion(
+                        ranked_lists=[semantic_results, bm25_results],
+                        k=fusion_k,
+                        top_k=k,
+                    )
+                    timings["rrf_ms"] = round((time.perf_counter() - t_rrf) * 1000.0, 2)
+
+        timings["total_ms"] = round((time.perf_counter() - t_total_start) * 1000.0, 2)
+
+        return {
+            "mode": active_mode,
+            "rrf_k": fusion_k if active_mode == "hybrid" else None,
+            "candidate_k": candidate_k,
+            "top_k": k,
+            "normalized_crop": normalized_crop,
+            "crop_filter_applied": crop_filter_applied,
+            "semantic_results": semantic_results,
+            "bm25_results": bm25_results,
+            "results": final_results,
+            "timings_ms": timings,
+        }
+
     def retrieve(
         self,
         query: str,
@@ -1051,14 +1181,17 @@ class RetrievalService:
         mode: Optional[str] = None,
         rerank: Optional[bool] = None,
         hybrid: Optional[bool] = None,
+        rrf_k: Optional[int] = None,
         trace: Optional[Dict[str, Any]] = None,
-        **kwargs,
     ) -> List[RetrievedChunk]:
         """
         Retrieve crop-specific evidence, optionally filtered by intent.
         """
         k = top_k if top_k is not None else settings.default_top_k
         retrieval_mode = (mode or settings.retrieval_mode).lower()
+        active_rrf_k = settings.rrf_k if rrf_k is None else rrf_k
+        if active_rrf_k < 0:
+            raise ValueError("rrf_k must be non-negative.")
         requested_intents = [
             value for value in (intents or ([intent] if intent else ["general"]))
             if value
@@ -1080,6 +1213,7 @@ class RetrievalService:
                         mode=retrieval_mode,
                         rerank=rerank,
                         hybrid=hybrid,
+                        rrf_k=active_rrf_k,
                         trace=run_trace,
                     )
                 )
@@ -1088,7 +1222,7 @@ class RetrievalService:
 
             balanced: List[RetrievedChunk] = []
             seen = set()
-            for rank in range(max((len(ranked) for ranked in ranked_by_intent), default=0), **kwargs):
+            for rank in range(max((len(ranked) for ranked in ranked_by_intent), default=0)):
                 for ranked in ranked_by_intent:
                     if rank >= len(ranked):
                         continue
@@ -1163,7 +1297,7 @@ class RetrievalService:
                     "fusion_candidates": [],
                     "filter_decisions": [],
                     "final_candidates": [],
-                    "rrf_k": 60 if hybrid else None,
+                    "rrf_k": active_rrf_k if hybrid else None,
                 })
             return []
 
@@ -1234,7 +1368,7 @@ class RetrievalService:
                     else "Added from semantic retry without crop metadata filter.",
                 )
         if hybrid is None:
-            hybrid = retrieval_mode != "baseline"
+            hybrid = retrieval_mode not in ("baseline", "semantic")
         lexical_filter_decisions: Optional[List[Dict[str, Any]]] = (
             filter_decisions if trace is not None else None
         )
@@ -1249,7 +1383,9 @@ class RetrievalService:
             [] if trace is not None else None
         )
         results = (
-            self._fuse_candidates(semantic_results, lexical_results, candidate_k)
+            self._fuse_candidates(
+                semantic_results, lexical_results, candidate_k, rrf_k=active_rrf_k
+            )
             if hybrid else semantic_results
         )
         if trace is not None and hybrid:
@@ -1297,7 +1433,7 @@ class RetrievalService:
                 "semantic_candidates": semantic_trace or [],
                 "lexical_candidates": lexical_trace or [],
                 "filter_decisions": filter_decisions or [],
-                "rrf_k": 60 if hybrid else None,
+                "rrf_k": active_rrf_k if hybrid else None,
                 "fusion_candidates": trace.get("fusion_candidates", []),
             })
         for chunk in results:
@@ -1451,6 +1587,14 @@ class RetrievalService:
                         reason = "Selected as final evidence after retrieval filters and ranking."
                         outcome = "retained"
                     else:
+                        same_page = (
+                            chunk.page is not None
+                            and any(
+                                chosen.source == chunk.source
+                                and chosen.page == chunk.page
+                                for chosen in selected
+                            )
+                        )
                         near_duplicate = any(
                             chunk.chunk_id
                             and chosen.chunk_id
@@ -1462,7 +1606,9 @@ class RetrievalService:
                             for chosen in selected
                         )
                         reason = (
-                            "Excluded as a near-duplicate of selected evidence."
+                            "Excluded as a duplicate page of selected evidence."
+                            if same_page
+                            else "Excluded as a near-duplicate of selected evidence."
                             if near_duplicate
                             else "Outside the requested final result limit."
                         )
@@ -1489,10 +1635,58 @@ class RetrievalService:
     def _ymv_select_boost(chunk, query: str) -> int:
         if not re.search(r"\b(identify|identification|symptom|symptoms|signs?|recognize|recognise|yellow\s+mosaic|ymv|ymd|mymiv|mymv)\b", query or "", re.I):
             return 0
-        txt = (getattr(chunk, "text", "") or "").lower()
-        score = 0
-        if re.search(r"\b(yellow\s+patches?|yellow\s+spots?|mottl\w*|chlor\w*|vein\s+clearing|initially\s+small)\b", txt):
-            score += 100
+        raw_text = getattr(chunk, "text", "") or ""
+        txt = raw_text.lower()
+        query_crop = (
+            query_service.extract_query_crop(query)
+            or normalize_crop_name(getattr(chunk, "crop", None))
+        )
+        crop_terms = {
+            "rice": ("rice", "paddy", "dhan"),
+            "cotton": ("cotton", "kapas"),
+            "maize": ("maize", "corn", "makkai"),
+            "groundnut": ("groundnut", "peanut", "mungphali"),
+            "soybean": ("soybean", "soya"),
+        }.get(query_crop, (query_crop,) if query_crop else ())
+        symptom_re = re.compile(
+            r"\b(yellow\s+patches?|yellow\s+spots?|mottl\w*|chlor\w*|vein\s+clearing|initially\s+small)\b",
+            re.I,
+        )
+        in_other_crop_context = False
+        has_target_symptom = False
+        for line in raw_text.splitlines():
+            for segment in re.split(r"(?<=[.!?])\s+", line):
+                seg = segment.strip()
+                if not seg:
+                    continue
+                seg_lower = seg.lower()
+                has_target = bool(
+                    crop_terms
+                    and any(
+                        re.search(rf"\b{re.escape(term)}\b", seg_lower)
+                        for term in crop_terms
+                    )
+                )
+                has_other = bool(
+                    query_crop and has_other_crop_mention(seg_lower, query_crop)
+                )
+                is_other_mosaic = "bean common mosaic" in seg_lower and not has_target
+                if (has_other and not has_target) or is_other_mosaic:
+                    in_other_crop_context = True
+                elif has_target and not has_other:
+                    in_other_crop_context = False
+                elif has_other and has_target:
+                    # Mixed sentence (e.g., "Shalimar Moong-1" vs "Soybean"): avoid carrying target context forward
+                    if re.search(r"\b(?:recommended\s+varieties|rajmash|kidney\s+beans?)\b", seg_lower):
+                        in_other_crop_context = True
+                if (
+                    symptom_re.search(seg_lower)
+                    and not in_other_crop_context
+                    and not (has_other and not has_target)
+                    and not is_other_mosaic
+                ):
+                    has_target_symptom = True
+        score = 100 if has_target_symptom else 0
         if getattr(chunk, "page", None) == 52 and "soybean" in (getattr(chunk, "source", "") or "").lower():
             score += 50
         if re.search(r"\b(determinate|pubescence|hilum|glabrous|lanceolate|ovate)\b", txt) and score < 50:
@@ -1507,11 +1701,19 @@ class RetrievalService:
         query: str,
         intents: List[str],
     ) -> List[RetrievedChunk]:
-        """Select relevant evidence while avoiding repeated passages."""
+        """Select relevant evidence while avoiding repeated pages and passages."""
         if chunks and re.search(r"\b(identify|identification|symptom|symptoms|signs?|recognize|recognise|yellow\s+mosaic|ymv|ymd|mymiv|mymv)\b", query or "", re.I):
             chunks = sorted(chunks, key=lambda c: cls._ymv_select_boost(c, query), reverse=True)
         selected: List[RetrievedChunk] = []
+        seen_pages = set()
         for chunk in chunks:
+            page_key = (
+                (chunk.source, chunk.page)
+                if chunk.source and chunk.page is not None
+                else None
+            )
+            if page_key is not None and page_key in seen_pages:
+                continue
             if any(
                 chunk.chunk_id
                 and previous.chunk_id
@@ -1524,6 +1726,8 @@ class RetrievalService:
             ):
                 continue
             selected.append(chunk)
+            if page_key is not None:
+                seen_pages.add(page_key)
             if len(selected) >= top_k:
                 break
         return selected

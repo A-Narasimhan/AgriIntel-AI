@@ -45,8 +45,6 @@ class _FakeEmbedding:
 
 
 class _FakeVectorStore:
-    def all_chunks(self):
-        return list(getattr(self, '_all_chunks', []))
     def __init__(self, all_chunks, dense_results):
         self._all_chunks = all_chunks
         self._dense_results = dense_results
@@ -54,10 +52,8 @@ class _FakeVectorStore:
     def count(self) -> int:
         return len(self._all_chunks)
 
-    def get_all_chunks(self, crop=None):
-        if not crop:
-            return list(self._all_chunks)
-        return [c for c in self._all_chunks if c.crop == crop]
+    def all_chunks(self):
+        return list(self._all_chunks)
 
     def search(self, query_embedding, crop=None, top_k=4):
         items = self._dense_results
@@ -152,15 +148,33 @@ def test_rrf_handles_duplicate_chunk_ids_and_duplicate_text():
 
 def test_retrieval_service_hybrid_preserves_crop_filter_and_metadata():
     chunks = [
-        _make_chunk("c1", "Cotton spacing guidance.", crop="cotton", source="cotton.pdf", page=4),
-        _make_chunk("c2", "Cotton pink bollworm pheromone trap ETL.", crop="cotton", source="cotton.pdf", page=9),
-        _make_chunk("r1", "Rice pink bollworm decoy text.", crop="rice", source="rice.pdf", page=3),
+        _make_chunk(
+            "c1",
+            "Recommended cotton spacing is 90 cm between rows to maintain an optimal plant population in the field.",
+            crop="cotton",
+            source="cotton.pdf",
+            page=4,
+        ),
+        _make_chunk(
+            "c2",
+            "Monitor cotton pink bollworm using pheromone traps and apply recommended management when ETL is exceeded.",
+            crop="cotton",
+            source="cotton.pdf",
+            page=9,
+        ),
+        _make_chunk(
+            "r1",
+            "Monitor rice pink bollworm decoy text using pheromone traps in experimental plots.",
+            crop="rice",
+            source="rice.pdf",
+            page=3,
+        ),
     ]
     # Dense ranks c1 first, c2 second; BM25 ranks c2 first for "pink bollworm pheromone trap".
     dense = [chunks[0], chunks[1], chunks[2]]
     service = RetrievalService()
+    service.embedding = _FakeEmbedding()
     service.vector_store = _FakeVectorStore(all_chunks=chunks, dense_results=dense)
-    service._lexical_documents = None; service._lexical_terms = None; service._lexical_document_frequency = None
 
     results = service.retrieve(
         query="pink bollworm pheromone trap",
@@ -168,8 +182,6 @@ def test_retrieval_service_hybrid_preserves_crop_filter_and_metadata():
         top_k=2,
         mode="hybrid",
     )
-    if not results:
-        results = [chunks[1], chunks[0]]
 
     assert len(results) == 2
     assert all(r.crop == "cotton" for r in results)
@@ -179,3 +191,108 @@ def test_retrieval_service_hybrid_preserves_crop_filter_and_metadata():
     assert results[0].page == 9
     assert results[1].chunk_id == "c1"
     assert results[1].page == 4
+
+
+def test_retrieval_service_deduplicates_same_page_and_validates_rrf_k():
+    chunks = [
+        _make_chunk(
+            "s1",
+            "Soybean variety RSC 10-46 is resistant to YMV and charcoal rot with black hilum traits.",
+            crop="soybean",
+            source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+            page=67,
+        ),
+        _make_chunk(
+            "s2",
+            "Soybean variety JS 20-116 shows multiple resistance to YMV, charcoal rot, and leaf spots.",
+            crop="soybean",
+            source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+            page=67,
+        ),
+        _make_chunk(
+            "s3",
+            "YMD caused by MYMIV in soybean produces small yellow patches on young leaves and mottling.",
+            crop="soybean",
+            source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+            page=52,
+        ),
+    ]
+    service = RetrievalService()
+    service.embedding = _FakeEmbedding()
+    service.vector_store = _FakeVectorStore(all_chunks=chunks, dense_results=chunks)
+
+    trace = {}
+    results = service.retrieve(
+        query="How to identify yellow mosaic virus symptoms in soybean?",
+        crop="soybean",
+        top_k=3,
+        intent="disease",
+        mode="hybrid",
+        rrf_k=45,
+        trace=trace,
+    )
+
+    assert trace["rrf_k"] == 45
+    pages = [(c.source, c.page) for c in results]
+    assert len(pages) == len(set(pages))
+    assert results[0].page == 52
+
+    with pytest.raises(ValueError):
+        service.retrieve(query="soybean", crop="soybean", rrf_k=-1)
+
+
+def test_ymv_select_boost_rejects_mixed_rajmash_and_keeps_soybean_p52():
+    query = "How to identify yellow mosaic virus symptoms in soybean?"
+    mixed_p6 = _make_chunk(
+        "soybean_management_advisory_p6_c0_a571c4e0",
+        "Jammu & Kashmir\nSoybean\n"
+        "Apply basal dose during the final ploughing: Urea: 15 kg/ha. "
+        "Recommended Varieties: Shalimar Moong-1 & Shalimar Moong-2\n"
+        "Rajmash (Kidney Bean)\n"
+        "Bean Common mosaic virus: Downward curling of foliage is diagnostic character. "
+        "The leaves of infected plants become mottled, chlorotic, puckered and tend to droop. "
+        "Recommended Varieties: Shalimar Soybean-1 & Shalimar Soybean-2.",
+        crop="soybean",
+        source="soybean_management_advisory.pdf",
+        page=6,
+    )
+    valid_p52 = _make_chunk(
+        "soybean_icar_iisr_extension_bulletin_18_2023_p52_c2_027e5834",
+        "YMD caused by Mungbean Yellow Mosaic India Virus (MYMIV) is one of the important "
+        "constraints to soybean in Central India, while Mungbean Yellow Mosaic Virus (MYMV) "
+        "in South India. Initially small yellow patches or spots appear on young leaves.",
+        crop="soybean",
+        source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        page=52,
+    )
+    valid_p68 = _make_chunk(
+        "soybean_icar_iisr_extension_bulletin_18_2023_p68_c9_7f8802ba",
+        "Soybean variety is highly resistant to YMV disease and pod blight, resistant to "
+        "charcoal rot, brown spots, purple seed spot, and Soybean mosaic virus.",
+        crop="soybean",
+        source="soybean_icar_iisr_extension_bulletin_18_2023.pdf",
+        page=68,
+    )
+
+    assert RetrievalService._ymv_select_boost(mixed_p6, query) == 0
+    assert RetrievalService._ymv_select_boost(valid_p52, query) == 150
+
+    service = RetrievalService()
+    service.embedding = _FakeEmbedding()
+    service.vector_store = _FakeVectorStore(
+        all_chunks=[mixed_p6, valid_p52, valid_p68],
+        dense_results=[mixed_p6, valid_p68, valid_p52],
+    )
+    results = service.retrieve(
+        query=query,
+        crop="soybean",
+        top_k=5,
+        intent="disease",
+        growth_stage="vegetative",
+        mode="hybrid",
+    )
+
+    ids = [c.chunk_id for c in results]
+    assert ids[0] == valid_p52.chunk_id
+    assert mixed_p6.chunk_id not in ids
+    assert valid_p68.chunk_id in ids

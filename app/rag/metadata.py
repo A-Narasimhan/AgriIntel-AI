@@ -24,7 +24,7 @@ _OTHER_CROP_TERMS = (
     "pigeonpea", "pigeon pea", "arhar", "redgram", "red gram",
     "chickpea", "green gram", "black gram", "cowpea", "mung bean",
     "lentil", "jowar", "sorghum", "wheat", "barley", "moong",
-    "summer moong",
+    "summer moong", "rajmash", "kidney bean", "kidney beans",
 )
 _CROP_SECTION_CATEGORIES = {
     "oilseed crops": {"groundnut", "soybean"},

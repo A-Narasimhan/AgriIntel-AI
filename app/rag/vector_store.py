@@ -10,7 +10,7 @@ from chromadb.config import Settings as ChromaSettings
 
 from app.core.config import settings
 from app.core.schemas import RetrievedChunk
-from app.rag.chunker import repair_chunk_start
+from app.rag.chunker import normalize_pdf_text, repair_chunk_start
 from app.rag.metadata import normalize_crop_name
 
 
@@ -151,7 +151,7 @@ class ChromaVectorStore:
         distances = results["distances"][0] if results.get("distances") else []
 
         for i, text in enumerate(docs):
-            text = repair_chunk_start(text)
+            text = normalize_pdf_text(repair_chunk_start(text))
             meta = metas[i] if i < len(metas) else {}
             # For cosine distance, similarity can be estimated as 1 - distance
             dist = distances[i] if i < len(distances) else 1.0
@@ -216,7 +216,7 @@ class ChromaVectorStore:
         ids = rows.get("ids") or []
         return [
             RetrievedChunk(
-                text=repair_chunk_start(text),
+                text=normalize_pdf_text(repair_chunk_start(text)),
                 source=(metadatas[index] or {}).get("source", "unknown"),
                 title=(metadatas[index] or {}).get(
                     "title", "Agricultural Advisory Document"
