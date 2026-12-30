@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import Header from './components/Header'
 import WeatherCard from './components/WeatherCard'
 import AdvisoryCard from './components/AdvisoryCard'
+import AdvisoryOutputView from './components/AdvisoryOutputView'
 import ResponseContextCard from './components/ResponseContextCard'
 import SourcesCard from './components/SourcesCard'
 import KnowledgeBaseStatus from './components/KnowledgeBaseStatus'
@@ -535,6 +536,24 @@ export default function App() {
                   <IrrigationDecisionCard decision={result.irrigation_decision} />
                 )}
                 <ResponseContextCard data={result} />
+                <AdvisoryOutputView
+                  data={result}
+                  sourcesSlot={
+                    <div className="advisory-disclaimer-box">
+                      <BookOpenIcon size={14} className="disclaimer-icon text-muted" />
+                      <span className="disclaimer-text">
+                        Sources panel slot ({Array.isArray(result.sources) ? result.sources.length : 0} citation(s) rendered below).
+                      </span>
+                    </div>
+                  }
+                  cvUploadSlot={
+                    <div className="advisory-disclaimer-box">
+                      <span className="disclaimer-text">
+                        CV Upload panel slot (optional image analysis — defaults to text-only fallback).
+                      </span>
+                    </div>
+                  }
+                />
                 <AdvisoryCard data={result} />
                 <SourcesCard sources={result.sources} />
               </div>

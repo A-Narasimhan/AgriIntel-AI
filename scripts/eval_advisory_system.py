@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -199,11 +200,49 @@ class _NullContext:
         return False
 
 
-def write_outputs(rows: List[Dict[str, Any]], out_dir: Path, prefix: str) -> tuple[Path, Path]:
-    """Write deterministic JSONL and CSV evaluation logs."""
+def _percentile(values: List[float], pct: float) -> float:
+    """Compute linear-interpolated percentile for a non-empty sorted list."""
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    idx = (len(ordered) - 1) * (pct / 100.0)
+    low = math.floor(idx)
+    high = math.ceil(idx)
+    if low == high:
+        return round(ordered[low], 2)
+    weight = idx - low
+    return round(ordered[low] * (1.0 - weight) + ordered[high] * weight, 2)
+
+
+def compute_summary(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Compute concise grounding, latency, and rejection summary metrics."""
+    total = len(rows)
+    grounded_count = sum(1 for row in rows if row.get("evidence_grounded") is True)
+    latencies = [float(row.get("latency_ms") or 0.0) for row in rows]
+    return {
+        "total": total,
+        "grounded_rate": round(grounded_count / total, 4) if total else 0.0,
+        "p50_latency_ms": _percentile(latencies, 50.0),
+        "p95_latency_ms": _percentile(latencies, 95.0),
+        "total_rejected_claims": sum(
+            int(row.get("rejected_claims_count") or 0) for row in rows
+        ),
+        "total_citation_rejections": sum(
+            int(row.get("citation_rejections_count") or 0) for row in rows
+        ),
+    }
+
+
+def write_outputs(
+    rows: List[Dict[str, Any]],
+    out_dir: Path,
+    prefix: str,
+) -> tuple[Path, Path, Path]:
+    """Write deterministic JSONL, CSV, and summary.json evaluation artifacts."""
     out_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = out_dir / f"{prefix}.jsonl"
     csv_path = out_dir / f"{prefix}.csv"
+    summary_path = out_dir / "summary.json"
 
     with jsonl_path.open("w", encoding="utf-8") as jf:
         for row in rows:
@@ -219,7 +258,10 @@ def write_outputs(rows: List[Dict[str, Any]], out_dir: Path, prefix: str) -> tup
             )
             writer.writerow(csv_row)
 
-    return jsonl_path, csv_path
+    summary = compute_summary(rows)
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+
+    return jsonl_path, csv_path, summary_path
 
 
 def main() -> int:
@@ -259,7 +301,8 @@ def main() -> int:
     queries = load_queries(args.queries)
     prefix = args.prefix or f"advisory_eval_{args.mode.replace('-', '_')}"
     rows = run_evaluation(queries, mode=args.mode, keep_db=args.keep_db)
-    jsonl_path, csv_path = write_outputs(rows, args.out_dir, prefix)
+    jsonl_path, csv_path, summary_path = write_outputs(rows, args.out_dir, prefix)
+    summary = compute_summary(rows)
 
     print(f"Executed {len(rows)} queries in mode={args.mode}")
     for row in rows:
@@ -268,8 +311,10 @@ def main() -> int:
             f"grounded={row['evidence_grounded']} ev={row['evidence_status']} "
             f"pages={row['source_pages']} latency={row['latency_ms']}ms"
         )
-    print(f"JSONL: {jsonl_path}")
-    print(f"CSV:   {csv_path}")
+    print(f"Summary: {json.dumps(summary)}")
+    print(f"JSONL:   {jsonl_path}")
+    print(f"CSV:     {csv_path}")
+    print(f"Summary: {summary_path}")
     return 0
 
 
