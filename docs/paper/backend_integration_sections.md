@@ -12,6 +12,14 @@ AgriIntel AI is implemented as a modular FastAPI backend orchestrating query und
 
 Each incoming `AdvisoryRequest` passes through six sequential stages:
 
+```mermaid
+flowchart LR
+    A["Request (POST /advisory)"] --> B["_resolve_cv_hints"]
+    B --> C["Hybrid RRF Retrieval"]
+    C --> D["Evidence Gate"]
+    D --> E["Groq / Offline Fallback + Trace"]
+```
+
 1. **Query Understanding and Input Guardrails:** `QueryUnderstandingService` normalizes spelling variants and extracts the target crop, agricultural intents, growth stage, location, and named pest/disease terms. Requests that reference unsupported crops, mix multiple supported crops, conflict between the explicit crop selector and the query text, or lack an identifiable crop are rejected with `HTTP 400`. An optional, guarded `cv_context` hook accepts image-derived hints (`crop`, `growth_stage`, `detected_issue`, `intent`, `confidence`, `fallback_to_text`) only when `fallback_to_text` is `false` and `confidence >= 0.60`, without overriding explicit farmer inputs.
 2. **Hybrid Retrieval:** Dense vector search uses normalized `all-MiniLM-L6-v2` embeddings over a persistent ChromaDB HNSW cosine collection (`metadata={"hnsw:space": "cosine"}`). Lexical search runs BM25 scoring over indexed chunks. Ranked candidate lists are combined using Reciprocal Rank Fusion (RRF, $k=60$), followed by crop-context checks, intent-specific filtering, deduplication, and diversity selection.
 3. **Intent-Aware Weather Policy:** `evaluate_weather_policy` triggers Open-Meteo geocoding and 3-day forecasting only when weather is agronomically relevant (e.g., irrigation, weather, or spraying/harvesting under weather conditions). Non-weather queries skip external weather fetches explicitly, recording `weather_policy` and `weather_reason`.
@@ -44,12 +52,12 @@ Two execution modes are compared without altering retrieval or validation rules:
 
 Database writes are suppressed by default during evaluation runs so logged production/demo interactions remain uncontaminated.
 
-| Metric | Offline Deterministic | Guarded LLM |
+| Metric | Offline Deterministic (*Pre-Freeze Baseline, 5-crop smoke set*) | Guarded LLM |
 |---|---|---|
-| Queries executed (`200 OK`) | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
-| `evidence_grounded == True` rate | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
-| Supported / partial / insufficient counts | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
-| Total `rejected_claims_count` | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
-| Total `citation_rejections_count` | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
-| Median / P95 latency (ms) | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |
+| Queries executed (`total`, `200 OK`) | `5` | `[TBD: Day 6 frozen commit]` |
+| `grounded_rate` (`evidence_grounded == True`) | `1.0` | `[TBD: Day 6 frozen commit]` |
+| `total_rejected_claims` | `0` | `[TBD: Day 6 frozen commit]` |
+| `total_citation_rejections` | `0` | `[TBD: Day 6 frozen commit]` |
+| `p50_latency_ms` / `p95_latency_ms` | `1828.69` / `11716.9` | `[TBD: Day 6 frozen commit]` |
+| Supported / partial / insufficient counts | `5 / 0 / 0` | `[TBD: Day 6 frozen commit]` |
 | Benchmark Retrieval Recall@5 / MRR@5 | `[TBD: Day 6 frozen commit]` | `[TBD: Day 6 frozen commit]` |

@@ -1,0 +1,8 @@
+{
+  "total": 5,
+  "grounded_rate": 1.0,
+  "p50_latency_ms": 1828.69,
+  "p95_latency_ms": 11716.9,
+  "total_rejected_claims": 0,
+  "total_citation_rejections": 0
+}
