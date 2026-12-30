@@ -46,6 +46,30 @@ _BROAD_ADVISORY_INTENTS = (
 )
 
 
+_CV_MIN_CONFIDENCE = 0.60
+
+
+def _resolve_cv_hints(request: AdvisoryRequest) -> tuple[Optional[str], Optional[str]]:
+    """Safely extract optional CV crop/stage hints without overriding explicit inputs."""
+    cv = request.cv_context
+    if cv is None or cv.fallback_to_text:
+        return request.crop, request.crop_stage
+    if cv.confidence is None or cv.confidence < _CV_MIN_CONFIDENCE:
+        return request.crop, request.crop_stage
+
+    effective_crop = request.crop
+    if not effective_crop and cv.crop and not query_service.extract_query_crop(request.query):
+        candidate_crop = normalize_crop_name(cv.crop)
+        if candidate_crop and candidate_crop in settings.supported_crops:
+            effective_crop = candidate_crop
+
+    effective_stage = request.crop_stage
+    if not effective_stage and cv.growth_stage and cv.growth_stage.strip():
+        effective_stage = cv.growth_stage.strip()
+
+    return effective_crop, effective_stage
+
+
 def _is_broad_advisory_query(query: str) -> bool:
     return query_service.is_broad_advisory_query(query)
 
@@ -90,11 +114,12 @@ async def generate_advisory(
     5. Run structured irrigation decision support when irrigation intent applies
     6. Persist interaction into SQLite (privately scoped when authenticated)
     """
-    # 1. Query understanding & context extraction
+    # 1. Query understanding & context extraction (with guarded optional CV hints)
+    effective_crop, effective_stage = _resolve_cv_hints(request)
     detected_crop, intent, detected_stage = query_service.extract_context(
         query=request.query,
-        explicit_crop=request.crop,
-        explicit_stage=request.crop_stage,
+        explicit_crop=effective_crop,
+        explicit_stage=effective_stage,
     )
     detected_intents = query_service.extract_intents(request.query)
     broad_advisory_query = (

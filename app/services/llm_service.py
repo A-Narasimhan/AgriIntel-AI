@@ -3320,16 +3320,20 @@ class LLMService:
             provider_source_references,
         ) if provider_response else None
         if provider_response and not provider_grounding_diagnostics["accepted"]:
+            rejected_claims_count = sum(
+                bool(claim["rejection_reasons"])
+                for claim in provider_grounding_diagnostics["claims"]
+            )
+            citation_rejections_count = len(
+                provider_grounding_diagnostics["citation_rejections"]
+            )
             logger.warning(
                 "%s response contained claims outside validated evidence; "
                 "using grounded offline fallback (rejected_claims=%d, "
                 "citation_rejections=%d)",
                 self.provider,
-                sum(
-                    bool(claim["rejection_reasons"])
-                    for claim in provider_grounding_diagnostics["claims"]
-                ),
-                len(provider_grounding_diagnostics["citation_rejections"]),
+                rejected_claims_count,
+                citation_rejections_count,
             )
             if trace is not None:
                 trace["advisory_generation"]["method"] = (
@@ -3337,6 +3341,12 @@ class LLMService:
                 )
                 trace["advisory_generation"]["fallback_reason"] = (
                     "Provider response contained claims outside validated evidence."
+                )
+                trace["advisory_generation"]["rejected_claims_count"] = (
+                    rejected_claims_count
+                )
+                trace["advisory_generation"]["citation_rejections_count"] = (
+                    citation_rejections_count
                 )
             advisory = self._generate_grounded_synthesis(
                 query=query,

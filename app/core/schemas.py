@@ -245,12 +245,29 @@ class IrrigationDecisionResponse(BaseModel):
 # Advisory
 # ---------------------------------------------------------
 
+class CVContext(BaseModel):
+    """Optional CV image-analysis handoff payload (stubbed/guarded contract)."""
+    crop: Optional[str] = Field(None, description="Predicted crop label from CV model.")
+    growth_stage: Optional[str] = Field(None, description="Predicted crop growth stage.")
+    detected_issue: Optional[str] = Field(None, description="Detected pest, disease, or visual symptom.")
+    intent: Optional[str] = Field(None, description="Suggested advisory intent derived from image.")
+    confidence: Optional[float] = Field(None, ge=0.0, le=1.0, description="Model confidence score in [0, 1].")
+    fallback_to_text: bool = Field(
+        default=False,
+        description="When True, bypass CV hints and process the request as text-only.",
+    )
+
+
 class AdvisoryRequest(BaseModel):
     """Farmer request for agricultural advisory."""
     query: str = Field(..., min_length=2, description="Farmer's query.")
     crop: Optional[str] = Field(None, description="Crop name. If omitted, will be inferred from query.")
     location: Optional[str] = Field(None, description="Location (e.g. Warangal, Hyderabad, Guntur).")
     crop_stage: Optional[str] = Field(None, description="Optional crop growth stage (e.g. vegetative, flowering, boll formation).")
+    cv_context: Optional[CVContext] = Field(
+        default=None,
+        description="Optional CV payload; ignored safely when absent, low-confidence, or fallback_to_text=True.",
+    )
 
 
 class SourceReference(BaseModel):
@@ -332,6 +349,8 @@ class AdvisoryGenerationTrace(BaseModel):
     configured_provider: Optional[str] = None
     method: Optional[str] = None
     fallback_reason: Optional[str] = None
+    rejected_claims_count: int = 0
+    citation_rejections_count: int = 0
 
 
 class RetrievalAlgorithmTrace(BaseModel):
